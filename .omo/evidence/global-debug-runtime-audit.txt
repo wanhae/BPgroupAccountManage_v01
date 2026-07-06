@@ -1,0 +1,90 @@
+﻿<verdict>PASS</verdict>
+
+Global Debugging Gate runtime audit
+Worktree: D:/vibecoding/BPgroupAccountManage_v01
+Date: 2026-07-03 Asia/Seoul
+Runtime: Node v24.16.0, npm.cmd 11.13.0, Next.js 16.2.10, Prisma SQLite DATABASE_URL=file:./prisma/dev.db
+
+Hypotheses and verdicts
+1. Full-flow can pass only on a clean DB or leaks fixture state, causing false-positive QA/stale state.
+   Verdict: Refuted for the audited flow. Before full-flow: upload_batches=2, tax_invoices=1, bank_transactions=1, transaction_annotations=0. After Playwright full-flow and afterEach cleanup: identical counts. Preview dir was missing before/after cleanup. Final cleanup kept the same baseline counts.
+2. Excel/user text or tag payloads can cause non-tag mutation, XSS, or raw field mutation despite API/UI claims.
+   Verdict: Refuted for tested API/UI paths. Strict extra-field annotation payload returned HTTP/1.1 400 with unrecognized keys memo/categoryL1. HTML-like tag payload returned HTTP/1.1 200 and persisted only as tags; readback showed bank raw fields unchanged, annotation memo/categoryL1/businessNumberOverride null, audit fieldName only tags. Chromium render saw {"events":[],"eventCount":0} while literal <img ...> tag and Alpha <script> text were visible.
+3. Preview artifacts, server processes, or ports can leak across runs and make stale previews/ports hide failures.
+   Verdict: Refuted for the audited run. Port 3138 was free before start, served the app during QA, then NO_LISTENER_ON_3138_AFTER_CLEANUP / NO_LISTENER_ON_3138 after process cleanup. .data/upload-previews was missing after full-flow and after final cleanup.
+4. Design-token/no-chart check may miss a real app chart import or may falsely pass due generated/transitive dependencies.
+   Verdict: Downgraded to non-blocking with evidence. Direct app import scan found NO_DIRECT_CHART_IMPORTS_FOUND. npm ls found chart.js only through prisma -> @prisma/studio-core -> chart.js. Built artifact string scan found @visx/visx/recharts only in .next required-server-files framework metadata among many known externals, not in app chunks. node scripts/qa/check-design-tokens.mjs passed and explicitly reported installed chart packages are limited to allowed transitive dev tooling.
+
+Exact checks and observed values
+- Environment snapshot: `node --version; npm.cmd --version; Get-Content -Raw package.json; git status --short; git rev-parse --short HEAD; port snapshot; preview dir snapshot` -> Node v24.16.0, npm 11.13.0, HEAD 31e77c4, no checked listeners, .data/upload-previews missing.
+- Verify gate: `cmd.exe /c "npm.cmd run verify"` -> typecheck passed, eslint 0 errors/1 warning, Vitest 7 files / 29 tests passed, Next build compiled successfully.
+- Explicit build: `cmd.exe /c "npm.cmd run build"` -> Next build compiled successfully and listed app/API routes.
+- Design token check: `cmd.exe /c "node scripts/qa/check-design-tokens.mjs"` -> passed with allowed Prisma Studio transitive chart.js only.
+- Full browser flow: `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3138 npx.cmd playwright test tests/e2e/full-flow.spec.ts --project=chromium --workers=1` -> 1 passed. Screenshots captured for upload/table/tags.
+- Strict API probe: `curl.exe -i -sS -X POST http://127.0.0.1:3138/api/annotations/tags -H "Content-Type: application/json" --data-binary @strict-extra-field-payload.json` -> HTTP/1.1 400, unrecognized keys memo/categoryL1.
+- XSS/tag API probe: `curl.exe -i -sS -X POST http://127.0.0.1:3138/api/annotations/tags -H "Content-Type: application/json" --data-binary @xss-tag-payload.json` -> HTTP/1.1 200, response tags ["<img src=x onerror=alert(1)>","safe-tag"].
+- DB readback: `npx.cmd tsx .omo/evidence/global-debug-runtime-audit/readback.ts <bankTransactionId>` -> raw bank summary/bankName/accountNumber unchanged; annotation non-tag fields null; one audit row with fieldName tags.
+- Adversarial browser render: `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3138 npx.cmd playwright test adversarial-render.spec.ts --config=.omo/evidence/global-debug-runtime-audit/playwright-audit.config.ts --project=chromium --workers=1` -> 1 passed, events empty.
+- Cleanup: stopped listener PID 24760 and recorded cmd PID 11740; ran full-flow cleanup and E2E reset; final port check NO_LISTENER_ON_3138; DB baseline counts restored.
+
+manualQa
+surfaceEvidence:
+| scenario id | criterion reference | surface | exact invocation | verdict | artifactRefs |
+|---|---|---|---|---|---|
+| S1 | H1 full-flow state isolation | Browser UI + DB | `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3138 npx.cmd playwright test tests/e2e/full-flow.spec.ts --project=chromium --workers=1` plus DB summaries before/after | PASS | A09,A11,A12,A13,A29,A30,A31 |
+| S2 | H3 real production server/port cleanup | Next production server | `npm.cmd run start -- -p 3138`; cleanup with `Stop-Process`; `Get-NetTCPConnection -LocalPort 3138` | PASS | A10,A26,A28 |
+| S3 | H4 automated gates | CLI scripts | `npm.cmd run verify`; `npm.cmd run build`; `node scripts/qa/check-design-tokens.mjs` | PASS | A01,A02,A03 |
+| S4 | H4 chart import/build artifact distinction | CLI search + npm tree | `rg ... src package.json package-lock.json`; `npm.cmd ls ... --depth=99`; `rg ... .next`; `Select-String ... .next/required-server-files.*` | PASS | A04,A05,A06 |
+| S5 | H2 annotation API strict schema | HTTP API | `curl.exe -i -sS -X POST http://127.0.0.1:3138/api/annotations/tags -H "Content-Type: application/json" --data-binary @strict-extra-field-payload.json` | PASS | A15,A19,A32 |
+| S6 | H2 tag-only persistence/readback | HTTP API + DB | `curl.exe -i ... --data-binary @xss-tag-payload.json`; `npx.cmd tsx .../readback.ts <id>` | PASS | A20,A21,A33 |
+| S7 | H2 browser rendering of adversarial strings | Browser UI | `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3138 npx.cmd playwright test adversarial-render.spec.ts --config=.omo/evidence/global-debug-runtime-audit/playwright-audit.config.ts --project=chromium --workers=1` | PASS | A25,A22,A23 |
+
+adversarialCases:
+| scenario id | criterion reference | adversarial class | expected behavior | verdict | artifactRefs |
+|---|---|---|---|---|---|
+| ADV1 | H1 | Dirty/stale fixture state | Full-flow prepare/test/afterEach cleanup must not depend on or leave Task 8 fixture rows/previews | PASS | A09,A11,A12,A13,A26 |
+| ADV2 | H2 | Extra non-tag JSON fields | API rejects strict payload and does not mutate memo/category/raw fields | PASS | A19,A21,A32 |
+| ADV3 | H2 | HTML/script text in tags and uploaded row text | Browser renders literals as text; no dialog/pageerror/console error events | PASS | A20,A22,A23,A25,A33 |
+| ADV4 | H3 | Stale production listener | Port 3138 must be free after server cleanup | PASS | A10,A26,A28 |
+| ADV5 | H4 | Transitive/generated chart false positive | Dependency tree may include chart.js via dev tooling, but app source and actual app bundle must not import chart libraries | PASS | A03,A04,A05,A06 |
+
+artifactRefs:
+| id | kind | description | path |
+|---|---|---|---|
+| A00 | text | Environment snapshot, scripts, git state, port and preview baseline | .omo/evidence/global-debug-runtime-audit/00-env-snapshot.txt |
+| A01 | text | npm verify full output | .omo/evidence/global-debug-runtime-audit/01-npm-verify.txt |
+| A02 | text | explicit npm build output | .omo/evidence/global-debug-runtime-audit/02-npm-build.txt |
+| A03 | text | design-token/no-chart command output | .omo/evidence/global-debug-runtime-audit/03-design-tokens.txt |
+| A04 | text | direct chart import scan and npm chart dependency tree | .omo/evidence/global-debug-runtime-audit/04-chart-import-scan.txt |
+| A05 | text | .next built artifact chart signature scan | .omo/evidence/global-debug-runtime-audit/05-built-artifact-chart-scan.txt |
+| A06 | text | context proving .next chart hits are required-server-files metadata | .omo/evidence/global-debug-runtime-audit/06-built-chart-context.txt |
+| A09 | text | DB summary before full-flow | .omo/evidence/global-debug-runtime-audit/09-db-summary-before.txt |
+| A10 | text | server start record and listener evidence | .omo/evidence/global-debug-runtime-audit/10-server-start.txt |
+| A11 | text | Playwright full-flow run output | .omo/evidence/global-debug-runtime-audit/11-playwright-full-flow.txt |
+| A12 | text | DB summary after full-flow | .omo/evidence/global-debug-runtime-audit/12-db-summary-after-full-flow.txt |
+| A13 | text | preview dir after full-flow | .omo/evidence/global-debug-runtime-audit/13-preview-after-full-flow.txt |
+| A15 | json | seeded probe ids for API/browser adversarial checks | .omo/evidence/global-debug-runtime-audit/15-probe-ids.json |
+| A19 | text | strict extra-field curl response using real row id | .omo/evidence/global-debug-runtime-audit/19-curl-strict-extra-field-real-id.txt |
+| A20 | text | XSS-like tag curl response using real row id | .omo/evidence/global-debug-runtime-audit/20-curl-xss-tag-real-id.txt |
+| A21 | json | DB readback after XSS-like tag probe | .omo/evidence/global-debug-runtime-audit/21-api-readback-after-xss.json |
+| A22 | png | browser screenshot of literal HTML-like tag rendering | .omo/evidence/global-debug-runtime-audit/22-xss-tag-render.png |
+| A23 | png | browser screenshot of literal script text row rendering | .omo/evidence/global-debug-runtime-audit/23-script-text-render.png |
+| A25 | text | adversarial Playwright rerun output with empty event list | .omo/evidence/global-debug-runtime-audit/25-playwright-adversarial-render-rerun.txt |
+| A26 | text | cleanup transcript: stopped listener, reset fixtures, no preview dir, DB baseline | .omo/evidence/global-debug-runtime-audit/26-cleanup.txt |
+| A28 | text | post-journal cleanup git/port state | .omo/evidence/global-debug-runtime-audit/28-post-journal-cleanup.txt |
+| A29 | png | full-flow upload screenshot copied to audit evidence | .omo/evidence/global-debug-runtime-audit/full-flow-upload-375.png |
+| A30 | png | full-flow table screenshot copied to audit evidence | .omo/evidence/global-debug-runtime-audit/full-flow-table-768.png |
+| A31 | png | full-flow tags screenshot copied to audit evidence | .omo/evidence/global-debug-runtime-audit/full-flow-tags-1280.png |
+| A32 | json | strict extra-field request body | .omo/evidence/global-debug-runtime-audit/strict-extra-field-payload.json |
+| A33 | json | XSS-like tag request body | .omo/evidence/global-debug-runtime-audit/xss-tag-payload.json |
+
+Artifacts/cleanup
+- Retained deliverable report: .omo/evidence/global-debug-runtime-audit.txt
+- Retained evidence directory: .omo/evidence/global-debug-runtime-audit/
+- Removed .debug-journal.md and its .git/info/exclude entry.
+- Stopped the production server and verified no listener remains on port 3138.
+- Ran both fixture cleanup paths; DB returned to baseline seed counts.
+- No product files were edited by this audit.
+
+Root cause/fix needed
+No blocking runtime bug was confirmed. No product fix is needed from this audit.

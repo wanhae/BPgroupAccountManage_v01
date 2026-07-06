@@ -1,0 +1,349 @@
+﻿Final Verification F3 manual QA rerun
+Workspace: D:\vibecoding\BPgroupAccountManage_v01
+Timestamp: 2026-07-03T19:41:54.5753476+09:00
+Base URL: http://127.0.0.1:3107
+Initial listener check: no listener on port 3107
+Started controlled Next dev server job id=3 on port 3107
+Server readiness: HTTP 200 after 2s
+
+[playwright command]
+PLAYWRIGHT_BASE_URL=http://127.0.0.1:3107 npx.cmd playwright test tests/e2e/full-flow.spec.ts --project=chromium --reporter=line
+exit=1
+
+[playwright output]
+
+Running 1 test using 1 worker
+
+
+(node:11460) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/1] [chromium] › tests\e2e\full-flow.spec.ts:21:5 › drives upload import table and tag annotations through the production UI
+
+[chromium] › tests\e2e\full-flow.spec.ts:21:5 › drives upload import table and tag annotations through the production UI
+(node:28288) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2456) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19776) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:30784) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27728) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29280) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5136) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:9844) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2152) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  1) [chromium] › tests\e2e\full-flow.spec.ts:21:5 › drives upload import table and tag annotations through the production UI 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Preview workbook' })
+        - locator resolved to <button disabled type="submit" class="upload-center-module__Ucs4nq__primaryButton">…</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+          - waiting 100ms
+        53 × waiting for element to be visible, enabled and stable
+           - element is not enabled
+         - retrying click action
+           - waiting 500ms
+
+
+      29 |   await page.getByLabel("Source type").selectOption("tax_invoice")
+      30 |   await page.getByLabel("Excel workbook").setInputFiles(sampleTaxWorkbook)
+    > 31 |   await page.getByRole("button", { name: "Preview workbook" }).click()
+         |                                                                ^
+      32 |
+      33 |   // Then: the upload surface is readable at 375px and tax rows are importable.
+      34 |   await expect(page.getByTestId("new-row-count")).toContainText("2")
+        at D:\vibecoding\BPgroupAccountManage_v01\tests\e2e\full-flow.spec.ts:31:64
+
+    Error Context: test-results\full-flow-drives-upload-im-688e6-s-through-the-production-UI-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\full-flow-drives-upload-im-688e6-s-through-the-production-UI-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\full-flow-drives-upload-im-688e6-s-through-the-production-UI-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [chromium] › tests\e2e\full-flow.spec.ts:21:5 › drives upload import table and tag annotations through the production UI 
+
+[cleanup command]
+npx.cmd tsx scripts/qa/full-flow.ts cleanup
+exit=0
+
+[cleanup output]
+cleanup removed Task 8 full-flow fixtures and preview artifacts
+
+[server output before stop]
+??Next.js 16.2.10 (Turbopack)
+- Local:         http://localhost:3107
+- Network:       http://192.168.0.117:3107
+- Environments: .env
+??Ready in 533ms
+Creating turbopack project { dir: 'D:\\vibecoding\\BPgroupAccountManage_v01', testMode: true }
+
+ GET / 200 in 626ms (next.js: 457ms, application-code: 169ms)
+ GET / 200 in 53ms (next.js: 5ms, application-code: 49ms)
+ GET /uploads 200 in 961ms (next.js: 685ms, application-code: 276ms)
+??Blocked cross-origin request to Next.js dev resource /_next/webpack-hmr from "127.0.0.1".
+Cross-origin access to Next.js dev resources is blocked by default for safety.
+NotSpecified: (:String) [], RemoteException
+To allow this host in development, add it to "allowedDevOrigins" in next.config.js and restart the dev server:
+NotSpecified: (:String) [], RemoteException
+// next.config.js
+module.exports = {
+  allowedDevOrigins: ['127.0.0.1'],
+}
+NotSpecified: (:String) [], RemoteException
+Read more: https://nextjs.org/docs/app/api-reference/config/next-config-js/allowedDevOrigins
+
+[server output after stop]
+??Next.js 16.2.10 (Turbopack)
+- Local:         http://localhost:3107
+- Network:       http://192.168.0.117:3107
+- Environments: .env
+??Ready in 533ms
+Creating turbopack project { dir: 'D:\\vibecoding\\BPgroupAccountManage_v01', testMode: true }
+
+ GET / 200 in 626ms (next.js: 457ms, application-code: 169ms)
+ GET / 200 in 53ms (next.js: 5ms, application-code: 49ms)
+ GET /uploads 200 in 961ms (next.js: 685ms, application-code: 276ms)
+??Blocked cross-origin request to Next.js dev resource /_next/webpack-hmr from "127.0.0.1".
+Cross-origin access to Next.js dev resources is blocked by default for safety.
+NotSpecified: (:String) [], RemoteException
+To allow this host in development, add it to "allowedDevOrigins" in next.config.js and restart the dev server:
+NotSpecified: (:String) [], RemoteException
+// next.config.js
+module.exports = {
+  allowedDevOrigins: ['127.0.0.1'],
+}
+NotSpecified: (:String) [], RemoteException
+Read more: https://nextjs.org/docs/app/api-reference/config/next-config-js/allowedDevOrigins
+Stopped and removed controlled server job id=3
+Final listener check: no listener on port 3107
+Preview artifact check: .data/upload-previews absent
+Root artifact check: no root preview/sample/task artifacts
+
+[post-cleanup db residual query]
+exit=0
+
+[post-cleanup db residual output]
+{"orgRows":0,"taskBatches":0,"taxRows":0,"bankRows":0,"annotations":0,"auditLogs":0,"batchFiles":[]}
+Screenshot: .omo/evidence/task-8-upload-375.png length=38142 lastWrite=2026-07-03T19:36:27.5727114+09:00
+Screenshot: .omo/evidence/task-8-table-768.png length=64312 lastWrite=2026-07-03T19:36:28.2038206+09:00
+Screenshot: .omo/evidence/task-8-tags-1280.png length=84614 lastWrite=2026-07-03T19:36:28.9411639+09:00
+
+[full-flow db assertion artifact]
+full-flow assertions passed
+taxRows=Alpha Co|Beta Co
+bankRows=Customer deposit|Vendor payout
+uploadBatches=tax_invoice:2|bank_transaction:2
+bankAnnotations=遺꾨쪟?꾨즺|寃??urgent+遺꾨쪟?꾨즺
+bankTagAuditLogs=3
+
+[overfit scan]
+tests/e2e/full-flow.spec.ts:10:const fullFlowOrganizationId = "org-task-8-full-flow"
+tests/e2e/full-flow.spec.ts:28:  await page.getByLabel("Organization").selectOption(fullFlowOrganizationId)
+tests/e2e/full-flow.spec.ts:59:  await page.goto(`/transactions?source=tax_invoice&organizationId=${fullFlowOrganizationId}&search=Co`)
+tests/e2e/full-flow.spec.ts:60:  await expect(page.getByLabel("Organization")).toHaveValue(fullFlowOrganizationId)
+tests/e2e/full-flow.spec.ts:71:  await page.goto(`/transactions?source=bank_transaction&organizationId=${fullFlowOrganizationId}&search=Bank%20A`)
+tests/e2e/full-flow.spec.ts:72:  await expect(page.getByLabel("Organization")).toHaveValue(fullFlowOrganizationId)
+scripts/qa/full-flow.ts:10:const taskOrganizationId = "org-task-8-full-flow"
+scripts/qa/full-flow.ts:45:    prisma.taxInvoice.findMany({
+scripts/qa/full-flow.ts:50:    prisma.bankTransaction.findMany({
+scripts/qa/full-flow.ts:55:    prisma.uploadBatch.findMany({
+scripts/qa/full-flow.ts:80:    prisma.transactionAnnotation.findMany({
+scripts/qa/full-flow.ts:115:      prisma.taxInvoice.findMany({ select: { id: true }, where: { uploadBatchId: { in: taskBatchIds } } }),
+scripts/qa/full-flow.ts:116:      prisma.bankTransaction.findMany({ select: { id: true }, where: { uploadBatchId: { in: taskBatchIds } } })
+scripts/qa/full-flow.ts:141:  await prisma.organization.deleteMany({ where: { id: taskOrganizationId } })
+scripts/qa/full-flow.ts:147:    where: { id: taskOrganizationId },
+scripts/qa/full-flow.ts:149:      id: taskOrganizationId,
+scripts/qa/full-flow.ts:163:  return prisma.uploadBatch.findMany({
+scripts/qa/full-flow.ts:166:      organizationId: taskOrganizationId,
+scripts/qa/full-flow.ts:168:        { fileName: taskFileNames[0], sourceType: "tax_invoice" },
+scripts/qa/full-flow.ts:169:        { fileName: taskFileNames[1], sourceType: "bank_transaction" }
+Overall rerun status: FAIL
+
+===== Attempt 2: controlled rerun with localhost origin =====
+Timestamp: 2026-07-03T19:44:11.9390492+09:00
+Base URL: http://localhost:3107
+Initial listener check: no listener on port 3107
+Started controlled Next dev server job id=3 on port 3107
+Server readiness: HTTP 200 after 2s
+
+[playwright command]
+PLAYWRIGHT_BASE_URL=http://localhost:3107 npx.cmd playwright test tests/e2e/full-flow.spec.ts --project=chromium --reporter=line
+exit=0
+
+[playwright output]
+
+Running 1 test using 1 worker
+
+
+(node:25596) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/1] [chromium] › tests\e2e\full-flow.spec.ts:21:5 › drives upload import table and tag annotations through the production UI
+
+[chromium] › tests\e2e\full-flow.spec.ts:21:5 › drives upload import table and tag annotations through the production UI
+(node:12388) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31388) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29996) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:29000) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28136) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:14136) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3592) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:1628) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3284) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17760) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  1 passed (11.5s)
+
+[cleanup command]
+npx.cmd tsx scripts/qa/full-flow.ts cleanup
+exit=0
+
+[cleanup output]
+cleanup removed Task 8 full-flow fixtures and preview artifacts
+
+[server output before stop]
+??Next.js 16.2.10 (Turbopack)
+- Local:         http://localhost:3107
+- Network:       http://192.168.0.117:3107
+- Environments: .env
+??Ready in 513ms
+Creating turbopack project { dir: 'D:\\vibecoding\\BPgroupAccountManage_v01', testMode: true }
+
+ GET / 200 in 683ms (next.js: 364ms, application-code: 319ms)
+ GET / 200 in 50ms (next.js: 4ms, application-code: 46ms)
+ GET /uploads 200 in 257ms (next.js: 26ms, application-code: 231ms)
+ GET /api/uploads/batches 200 in 203ms (next.js: 183ms, application-code: 20ms)
+ POST /api/uploads/preview 200 in 502ms (next.js: 466ms, application-code: 36ms)
+ POST /api/uploads/confirm 200 in 207ms (next.js: 169ms, application-code: 37ms)
+ GET /api/uploads/batches 200 in 10ms (next.js: 3ms, application-code: 8ms)
+ POST /api/uploads/preview 200 in 20ms (next.js: 3ms, application-code: 17ms)
+ POST /api/uploads/preview 200 in 17ms (next.js: 4ms, application-code: 13ms)
+ POST /api/uploads/confirm 200 in 54ms (next.js: 3ms, application-code: 51ms)
+ GET /api/uploads/batches 200 in 16ms (next.js: 4ms, application-code: 12ms)
+ GET /transactions?source=tax_invoice&organizationId=org-task-8-full-flow&search=Co 200 in 228ms (next.js: 48ms, application-code: 180ms)
+ GET /transactions?source=bank_transaction&organizationId=org-task-8-full-flow&search=Bank%20A 200 in 81ms (next.js: 6ms, application-code: 75ms)
+ POST /api/annotations/tags 200 in 53ms (next.js: 28ms, application-code: 25ms)
+ GET /transactions?source=bank_transaction&organizationId=org-task-8-full-flow&search=Bank+A 200 in 45ms (next.js: 5ms, application-code: 40ms)
+ POST /api/annotations/tags/bulk 200 in 52ms (next.js: 32ms, application-code: 20ms)
+ GET /transactions?source=bank_transaction&organizationId=org-task-8-full-flow&search=Bank+A 200 in 124ms (next.js: 6ms, application-code: 119ms)
+ GET /transactions?source=bank_transaction&organizationId=org-task-8-full-flow&search=Bank%20A 200 in 91ms (next.js: 8ms, application-code: 83ms)
+
+[server output after stop]
+??Next.js 16.2.10 (Turbopack)
+- Local:         http://localhost:3107
+- Network:       http://192.168.0.117:3107
+- Environments: .env
+??Ready in 513ms
+Creating turbopack project { dir: 'D:\\vibecoding\\BPgroupAccountManage_v01', testMode: true }
+
+ GET / 200 in 683ms (next.js: 364ms, application-code: 319ms)
+ GET / 200 in 50ms (next.js: 4ms, application-code: 46ms)
+ GET /uploads 200 in 257ms (next.js: 26ms, application-code: 231ms)
+ GET /api/uploads/batches 200 in 203ms (next.js: 183ms, application-code: 20ms)
+ POST /api/uploads/preview 200 in 502ms (next.js: 466ms, application-code: 36ms)
+ POST /api/uploads/confirm 200 in 207ms (next.js: 169ms, application-code: 37ms)
+ GET /api/uploads/batches 200 in 10ms (next.js: 3ms, application-code: 8ms)
+ POST /api/uploads/preview 200 in 20ms (next.js: 3ms, application-code: 17ms)
+ POST /api/uploads/preview 200 in 17ms (next.js: 4ms, application-code: 13ms)
+ POST /api/uploads/confirm 200 in 54ms (next.js: 3ms, application-code: 51ms)
+ GET /api/uploads/batches 200 in 16ms (next.js: 4ms, application-code: 12ms)
+ GET /transactions?source=tax_invoice&organizationId=org-task-8-full-flow&search=Co 200 in 228ms (next.js: 48ms, application-code: 180ms)
+ GET /transactions?source=bank_transaction&organizationId=org-task-8-full-flow&search=Bank%20A 200 in 81ms (next.js: 6ms, application-code: 75ms)
+ POST /api/annotations/tags 200 in 53ms (next.js: 28ms, application-code: 25ms)
+ GET /transactions?source=bank_transaction&organizationId=org-task-8-full-flow&search=Bank+A 200 in 45ms (next.js: 5ms, application-code: 40ms)
+ POST /api/annotations/tags/bulk 200 in 52ms (next.js: 32ms, application-code: 20ms)
+ GET /transactions?source=bank_transaction&organizationId=org-task-8-full-flow&search=Bank+A 200 in 124ms (next.js: 6ms, application-code: 119ms)
+ GET /transactions?source=bank_transaction&organizationId=org-task-8-full-flow&search=Bank%20A 200 in 91ms (next.js: 8ms, application-code: 83ms)
+Stopped and removed controlled server job id=3
+Final listener check: no listener on port 3107
+Preview artifact check: .data/upload-previews absent
+Root artifact check: no root preview/sample/task artifacts
+
+[post-cleanup db residual query]
+exit=0
+
+[post-cleanup db residual output]
+{"orgRows":0,"taskBatches":0,"taxRows":0,"bankRows":0,"annotations":0,"auditLogs":0,"batchFiles":[]}
+Screenshot: .omo/evidence/task-8-upload-375.png length=37853 lastWrite=2026-07-03T19:44:23.2891445+09:00
+Screenshot: .omo/evidence/task-8-table-768.png length=64312 lastWrite=2026-07-03T19:44:24.4856062+09:00
+Screenshot: .omo/evidence/task-8-tags-1280.png length=84614 lastWrite=2026-07-03T19:44:25.5160218+09:00
+
+[full-flow db assertion artifact]
+full-flow assertions passed
+taxRows=Alpha Co|Beta Co
+bankRows=Customer deposit|Vendor payout
+uploadBatches=tax_invoice:2|bank_transaction:2
+bankAnnotations=遺꾨쪟?꾨즺|寃??urgent+遺꾨쪟?꾨즺
+bankTagAuditLogs=3
+
+[overfit scan]
+tests/e2e/full-flow.spec.ts:10:const fullFlowOrganizationId = "org-task-8-full-flow"
+tests/e2e/full-flow.spec.ts:28:  await page.getByLabel("Organization").selectOption(fullFlowOrganizationId)
+tests/e2e/full-flow.spec.ts:59:  await page.goto(`/transactions?source=tax_invoice&organizationId=${fullFlowOrganizationId}&search=Co`)
+tests/e2e/full-flow.spec.ts:60:  await expect(page.getByLabel("Organization")).toHaveValue(fullFlowOrganizationId)
+tests/e2e/full-flow.spec.ts:71:  await page.goto(`/transactions?source=bank_transaction&organizationId=${fullFlowOrganizationId}&search=Bank%20A`)
+tests/e2e/full-flow.spec.ts:72:  await expect(page.getByLabel("Organization")).toHaveValue(fullFlowOrganizationId)
+scripts/qa/full-flow.ts:10:const taskOrganizationId = "org-task-8-full-flow"
+scripts/qa/full-flow.ts:45:    prisma.taxInvoice.findMany({
+scripts/qa/full-flow.ts:50:    prisma.bankTransaction.findMany({
+scripts/qa/full-flow.ts:55:    prisma.uploadBatch.findMany({
+scripts/qa/full-flow.ts:80:    prisma.transactionAnnotation.findMany({
+scripts/qa/full-flow.ts:115:      prisma.taxInvoice.findMany({ select: { id: true }, where: { uploadBatchId: { in: taskBatchIds } } }),
+scripts/qa/full-flow.ts:116:      prisma.bankTransaction.findMany({ select: { id: true }, where: { uploadBatchId: { in: taskBatchIds } } })
+scripts/qa/full-flow.ts:141:  await prisma.organization.deleteMany({ where: { id: taskOrganizationId } })
+scripts/qa/full-flow.ts:147:    where: { id: taskOrganizationId },
+scripts/qa/full-flow.ts:149:      id: taskOrganizationId,
+scripts/qa/full-flow.ts:163:  return prisma.uploadBatch.findMany({
+scripts/qa/full-flow.ts:166:      organizationId: taskOrganizationId,
+scripts/qa/full-flow.ts:168:        { fileName: taskFileNames[0], sourceType: "tax_invoice" },
+scripts/qa/full-flow.ts:169:        { fileName: taskFileNames[1], sourceType: "bank_transaction" }
+Attempt 2 status: PASS
+
+[visual screenshot inspection]
+task-8-upload-375.png: nonblank Upload Center capture at 375px; Task 8 Full Flow organization, tax invoice source, sample-tax.xlsx, preview/import controls, and new-row counts visible.
+task-8-table-768.png: nonblank Transactions capture at 768px; tax invoice tab, Task 8 organization filter, 2 rows, Alpha Co and Beta Co raw table display visible.
+task-8-tags-1280.png: nonblank Transactions capture at 1280px; bank transaction tab, 2 rows, Customer deposit and Vendor payout visible; single tags 검토/urgent and bulk tag 분류완료 visible.
+
+[verdict]
+confirmed: attempt 2 passed the requested full-flow QA under a controlled localhost server; cleanup checks showed no listener, no .data/upload-previews artifacts, and zero Task 8 fixture rows.

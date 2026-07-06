@@ -1,0 +1,36 @@
+
+> bpgroup-account-manage@0.1.0 build
+> next build
+
+▲ Next.js 16.2.10 (Turbopack)
+- Environments: .env
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 5.2s
+  Running TypeScript ...
+  Finished TypeScript in 9.1s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/4) ...
+  Generating static pages using 7 workers (1/4) 
+  Generating static pages using 7 workers (2/4) 
+  Generating static pages using 7 workers (3/4) 
+✓ Generating static pages using 7 workers (4/4) in 445ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/annotations/tags
+├ ƒ /api/annotations/tags/bulk
+├ ƒ /api/transactions/bank-transactions
+├ ƒ /api/transactions/tax-invoices
+├ ƒ /api/uploads/batches
+├ ƒ /api/uploads/confirm
+├ ƒ /api/uploads/preview
+├ ƒ /transactions
+└ ƒ /uploads
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

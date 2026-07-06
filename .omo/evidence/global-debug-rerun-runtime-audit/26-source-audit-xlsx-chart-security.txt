@@ -1,0 +1,89 @@
+﻿tests\uploads\parsers.test.ts:79:  const output = await workbook.xlsx.writeBuffer()
+tests\db\schema.test.ts:72:        fileName: "schema-test.xlsx",
+tests\db\schema.test.ts:115:        fileName: "bank-schema-test.xlsx",
+scripts\qa\make-sample-workbooks.ts:21:  await workbook.xlsx.writeFile(outputPath)
+scripts\qa\make-sample-workbooks.ts:102:  await writeTaxWorkbook(join(outputDir, "sample-tax.xlsx"))
+scripts\qa\make-sample-workbooks.ts:103:  await writeBankWorkbook(join(outputDir, "sample-bank.xlsx"))
+scripts\qa\make-sample-workbooks.ts:104:  await writeBadBankWorkbook(join(outputDir, "bad-bank-missing-sheet.xlsx"))
+scripts\qa\full-flow.ts:9:const taskFileNames = ["sample-tax.xlsx", "sample-bank.xlsx"] as const
+tests\api\uploads.test.ts:49:      fileName: "preview.xlsx",
+tests\api\uploads.test.ts:86:    expect(body.error).toContain("Only .xlsx Excel workbooks are supported.")
+tests\api\uploads.test.ts:100:      fileName: "valid.xlsx",
+tests\api\uploads.test.ts:137:      await makePreviewRequest({ organizationId, sourceType: "tax_invoice", fileName: "strict.xlsx", workbook })
+tests\api\uploads.test.ts:161:      await makePreviewRequest({ organizationId, sourceType: "tax_invoice", fileName: "first.xlsx", workbook })
+tests\api\uploads.test.ts:167:      await makePreviewRequest({ organizationId, sourceType: "tax_invoice", fileName: "second.xlsx", workbook })
+tests\api\uploads.test.ts:187:      await makePreviewRequest({ organizationId, sourceType: "bank_transaction", fileName: "bank-first.xlsx", workbook })
+tests\api\uploads.test.ts:194:      await makePreviewRequest({ organizationId, sourceType: "bank_transaction", fileName: "bank-second.xlsx", workbook })
+tests\api\uploads.test.ts:240:      await makePreviewRequest({ organizationId, sourceType: "tax_invoice", fileName: "invalid.xlsx", workbook })
+tests\api\uploads.test.ts:262:      await makePreviewRequest({ organizationId, sourceType: "tax_invoice", fileName: "ttl.xlsx", workbook })
+tests\api\uploads.test.ts:282:      await makePreviewRequest({ organizationId, sourceType: "tax_invoice", fileName: "double.xlsx", workbook })
+scripts\qa\parse-sample-workbooks.ts:46:    throw new Error("usage: parse-sample-workbooks.ts <tax.xlsx> <bank.xlsx> OR <bank.xlsx>")
+tests\api\upload-test-helpers.ts:133:      fileName: "existing.xlsx",
+tests\api\upload-test-helpers.ts:181:  const output = await workbook.xlsx.writeBuffer()
+scripts\qa\seed-transactions-e2e.ts:79:      fileName: "table-tax.xlsx",
+scripts\qa\seed-transactions-e2e.ts:93:      fileName: "table-bank.xlsx",
+tests\e2e\full-flow.spec.ts:8:const sampleTaxWorkbook = resolve(evidenceDir, "sample-tax.xlsx")
+tests\e2e\full-flow.spec.ts:9:const sampleBankWorkbook = resolve(evidenceDir, "sample-bank.xlsx")
+tests\api\transaction-test-helpers.ts:70:  const taxBatch = await createBatch(organization.id, "tax_invoice", "transactions-tax.xlsx")
+tests\api\transaction-test-helpers.ts:71:  const bankBatch = await createBatch(organization.id, "bank_transaction", "transactions-bank.xlsx")
+tests\e2e\upload-center.spec.ts:8:const sampleTaxWorkbook = resolve(evidenceDir, "sample-tax.xlsx")
+tests\e2e\upload-center.spec.ts:9:const sampleBankWorkbook = resolve(evidenceDir, "sample-bank.xlsx")
+tests\e2e\upload-center.spec.ts:10:const badBankWorkbook = resolve(evidenceDir, "bad-bank-missing-sheet.xlsx")
+tests\e2e\upload-center.spec.ts:79:  await expect(page.getByTestId("batch-history")).toContainText("sample-tax.xlsx")
+tests\e2e\upload-center.spec.ts:103:  await expect(page.getByTestId("batch-history")).toContainText("sample-bank.xlsx")
+src\features\uploads\parse-workbook.ts:32:  await workbook.xlsx.load(excelBuffer, {
+src\features\uploads\ui\upload-center.tsx:152:            <input accept=".xlsx" className={styles["fileInput"]} onChange={handleFileChange} type="file" />
+src\app\api\uploads\preview\route.ts:27:    if (!file.name.toLowerCase().endsWith(".xlsx")) {
+src\app\api\uploads\preview\route.ts:28:      throw new UploadApiError(400, "Only .xlsx Excel workbooks are supported.")
+package-lock.json:2156:        "chart.js": "4.5.1"
+package-lock.json:4288:    "node_modules/chart.js": {
+package-lock.json:4290:      "resolved": "https://registry.npmjs.org/chart.js/-/chart.js-4.5.1.tgz",
+scripts\qa\check-design-tokens.mjs:10:const chartPackages = [
+scripts\qa\check-design-tokens.mjs:11:  "@ant-design/charts",
+scripts\qa\check-design-tokens.mjs:15:  "apexcharts",
+scripts\qa\check-design-tokens.mjs:16:  "chart.js",
+scripts\qa\check-design-tokens.mjs:18:  "echarts",
+scripts\qa\check-design-tokens.mjs:19:  "highcharts",
+scripts\qa\check-design-tokens.mjs:21:  "react-chartjs-2",
+scripts\qa\check-design-tokens.mjs:22:  "recharts",
+scripts\qa\check-design-tokens.mjs:43:const chartImports = sourceChartImports()
+scripts\qa\check-design-tokens.mjs:44:const chartPackageReport = inspectChartPackages(chartImports)
+scripts\qa\check-design-tokens.mjs:47:  ...chartPackageReport.failures,
+scripts\qa\check-design-tokens.mjs:48:  ...chartImportFailures(chartImports),
+scripts\qa\check-design-tokens.mjs:61:for (const message of chartPackageReport.messages) {
+scripts\qa\check-design-tokens.mjs:64:console.log("- no app source imports chart packages")
+scripts\qa\check-design-tokens.mjs:68:function inspectChartPackages(chartImports) {
+scripts\qa\check-design-tokens.mjs:70:  const directPackages = declaredChartPackages()
+scripts\qa\check-design-tokens.mjs:72:    failures.push(`runtime chart package is declared in dependencies: ${packageName}`)
+scripts\qa\check-design-tokens.mjs:75:    failures.push(`chart package is declared in devDependencies: ${packageName}`)
+scripts\qa\check-design-tokens.mjs:78:  const installedPackages = installedChartPackages()
+scripts\qa\check-design-tokens.mjs:83:    if (isAllowedPrismaStudioChart(finding, chartImports)) {
+scripts\qa\check-design-tokens.mjs:87:      failures.push(`runtime transitive chart package is installed: ${finding.name} at ${finding.path}`)
+scripts\qa\check-design-tokens.mjs:89:      failures.push(`unapproved transitive chart package is installed: ${finding.name} at ${finding.path}`)
+scripts\qa\check-design-tokens.mjs:95:    messages: chartPackageMessages(installedPackages)
+scripts\qa\check-design-tokens.mjs:99:function declaredChartPackages() {
+scripts\qa\check-design-tokens.mjs:100:  const runtime = chartPackages.filter((packageName) => packageName in (packageJson.dependencies ?? {}))
+scripts\qa\check-design-tokens.mjs:101:  const dev = chartPackages.filter((packageName) => packageName in (packageJson.devDependencies ?? {}))
+scripts\qa\check-design-tokens.mjs:109:function installedChartPackages() {
+scripts\qa\check-design-tokens.mjs:119:    .filter((finding) => chartPackages.includes(finding.name))
+scripts\qa\check-design-tokens.mjs:122:function chartPackageMessages(installedPackages) {
+scripts\qa\check-design-tokens.mjs:124:    return ["no chart packages are installed in the npm tree"]
+scripts\qa\check-design-tokens.mjs:127:    .filter((finding) => isAllowedPrismaStudioChart(finding, []))
+scripts\qa\check-design-tokens.mjs:130:    "no top-level app chart dependencies are declared",
+scripts\qa\check-design-tokens.mjs:131:    `installed chart packages are limited to allowed transitive dev tooling: ${allowedPackages.join("; ")}`
+scripts\qa\check-design-tokens.mjs:135:function isAllowedPrismaStudioChart(finding, chartImports) {
+scripts\qa\check-design-tokens.mjs:136:  return finding.name === "chart.js"
+scripts\qa\check-design-tokens.mjs:139:    && !chartImports.some((chartImport) => chartImport.packageName === "chart.js")
+scripts\qa\check-design-tokens.mjs:167:function sourceChartImports() {
+scripts\qa\check-design-tokens.mjs:175:        const packageName = chartPackageForSpecifier(specifier)
+scripts\qa\check-design-tokens.mjs:194:function chartPackageForSpecifier(specifier) {
+scripts\qa\check-design-tokens.mjs:195:  return chartPackages.find((packageName) => specifier === packageName || specifier.startsWith(`${packageName}/`))
+scripts\qa\check-design-tokens.mjs:198:function chartImportFailures(chartImports) {
+scripts\qa\check-design-tokens.mjs:199:  return chartImports.map((chartImport) =>
+scripts\qa\check-design-tokens.mjs:200:    `${chartImport.relativePath}:${chartImport.lineNumber} imports chart package ${chartImport.packageName}`
+tests\api\upload-preview-id-safety.test.ts:5:import { previewArtifactPath } from "@/features/uploads/preview-store"
+tests\api\upload-preview-id-safety.test.ts:21:    const buildPath = () => previewArtifactPath(previewId)
+src\features\uploads\preview-store.ts:25:export function previewArtifactPath(previewId: string): string {
+src\features\uploads\preview-store.ts:39:  await writeFile(previewArtifactPath(artifact.previewId), JSON.stringify(artifact, null, 2), "utf8")
+src\features\uploads\preview-store.ts:49:    payload = await readFile(previewArtifactPath(previewId), "utf8")
+src\features\uploads\preview-store.ts:86:  await rm(previewArtifactPath(artifact.previewId), { force: true })

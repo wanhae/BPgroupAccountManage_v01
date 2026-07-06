@@ -1,0 +1,5 @@
+Task 7 cleanup direct DB probe
+fixtureOrganizations=0
+capturedSourceIds=["cmr4q8he60005fkvdp1me198g","cmr4q8hea0006fkvdlbl2kya4"]
+remainingAnnotationsForCapturedSourceIds=0
+remainingAuditsForCapturedSourceIds=0

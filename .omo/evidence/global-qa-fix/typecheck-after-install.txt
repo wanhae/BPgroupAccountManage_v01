@@ -1,0 +1,32 @@
+
+> bpgroup-account-manage@0.1.0 typecheck
+> tsc --noEmit
+
+scripts/qa/parse-sample-workbooks.ts(16,31): error TS2339: Property 'rows' does not exist on type 'Promise<ParseWorkbookResult<ParsedTaxInvoiceRow>>'.
+scripts/qa/parse-sample-workbooks.ts(17,33): error TS2339: Property 'errors' does not exist on type 'Promise<ParseWorkbookResult<ParsedTaxInvoiceRow>>'.
+scripts/qa/parse-sample-workbooks.ts(20,9): error TS2339: Property 'rows' does not exist on type 'Promise<ParseWorkbookResult<ParsedTaxInvoiceRow>>'.
+scripts/qa/parse-sample-workbooks.ts(20,19): error TS7006: Parameter 'row' implicitly has an 'any' type.
+scripts/qa/parse-sample-workbooks.ts(22,33): error TS2339: Property 'rows' does not exist on type 'Promise<ParseWorkbookResult<ParsedBankTransactionRow>>'.
+scripts/qa/parse-sample-workbooks.ts(23,35): error TS2339: Property 'errors' does not exist on type 'Promise<ParseWorkbookResult<ParsedBankTransactionRow>>'.
+scripts/qa/parse-sample-workbooks.ts(26,10): error TS2339: Property 'rows' does not exist on type 'Promise<ParseWorkbookResult<ParsedBankTransactionRow>>'.
+scripts/qa/parse-sample-workbooks.ts(26,20): error TS7006: Parameter 'row' implicitly has an 'any' type.
+scripts/qa/parse-sample-workbooks.ts(33,33): error TS2339: Property 'rows' does not exist on type 'Promise<ParseWorkbookResult<ParsedBankTransactionRow>>'.
+scripts/qa/parse-sample-workbooks.ts(34,35): error TS2339: Property 'errors' does not exist on type 'Promise<ParseWorkbookResult<ParsedBankTransactionRow>>'.
+scripts/qa/parse-sample-workbooks.ts(37,10): error TS2339: Property 'rows' does not exist on type 'Promise<ParseWorkbookResult<ParsedBankTransactionRow>>'.
+scripts/qa/parse-sample-workbooks.ts(37,20): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/features/uploads/parse-workbook.ts(31,28): error TS2345: Argument of type 'Buffer<ArrayBufferLike>' is not assignable to parameter of type 'Buffer'.
+  Type 'Buffer<ArrayBufferLike>' is missing the following properties from type 'Buffer': maxByteLength, resizable, resize, detached, and 2 more.
+tests/api/uploads.test.ts(39,81): error TS2339: Property 'rows' does not exist on type 'Promise<ParseWorkbookResult<ParsedTaxInvoiceRow>>'.
+tests/uploads/parsers.test.ts(134,26): error TS2339: Property 'rows' does not exist on type 'Promise<ParseWorkbookResult<ParsedTaxInvoiceRow>>'.
+tests/uploads/parsers.test.ts(135,27): error TS2339: Property 'rows' does not exist on type 'Promise<ParseWorkbookResult<ParsedTaxInvoiceRow>>'.
+tests/uploads/parsers.test.ts(136,26): error TS2339: Property 'rows' does not exist on type 'Promise<ParseWorkbookResult<ParsedTaxInvoiceRow>>'.
+tests/uploads/parsers.test.ts(139,19): error TS2339: Property 'errors' does not exist on type 'Promise<ParseWorkbookResult<ParsedTaxInvoiceRow>>'.
+tests/uploads/parsers.test.ts(140,19): error TS2339: Property 'rows' does not exist on type 'Promise<ParseWorkbookResult<ParsedTaxInvoiceRow>>'.
+tests/uploads/parsers.test.ts(182,28): error TS2339: Property 'rows' does not exist on type 'Promise<ParseWorkbookResult<ParsedBankTransactionRow>>'.
+tests/uploads/parsers.test.ts(183,31): error TS2339: Property 'rows' does not exist on type 'Promise<ParseWorkbookResult<ParsedBankTransactionRow>>'.
+tests/uploads/parsers.test.ts(186,19): error TS2339: Property 'errors' does not exist on type 'Promise<ParseWorkbookResult<ParsedBankTransactionRow>>'.
+tests/uploads/parsers.test.ts(187,19): error TS2339: Property 'rows' does not exist on type 'Promise<ParseWorkbookResult<ParsedBankTransactionRow>>'.
+tests/uploads/parsers.test.ts(231,101): error TS2339: Property 'rows' does not exist on type 'Promise<ParseWorkbookResult<ParsedBankTransactionRow>>'.
+tests/uploads/parsers.test.ts(232,103): error TS2339: Property 'rows' does not exist on type 'Promise<ParseWorkbookResult<ParsedBankTransactionRow>>'.
+tests/uploads/parsers.test.ts(296,19): error TS2339: Property 'rows' does not exist on type 'Promise<ParseWorkbookResult<ParsedTaxInvoiceRow>>'.
+tests/uploads/parsers.test.ts(297,19): error TS2339: Property 'errors' does not exist on type 'Promise<ParseWorkbookResult<ParsedTaxInvoiceRow>>'.

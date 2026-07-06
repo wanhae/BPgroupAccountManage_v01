@@ -1,0 +1,19 @@
+
+> bpgroup-account-manage@0.1.0 db:reset
+> prisma migrate reset --force
+
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": SQLite database "dev.db" at "file:./prisma/dev.db"
+
+Applying migration `20260703040016_init`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260703040016_init/
+    └─ migration.sql
+

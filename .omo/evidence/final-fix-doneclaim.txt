@@ -1,0 +1,112 @@
+DoneClaim {
+  fixes: [
+    {
+      blocker: "F2 root artifact",
+      change: "Removed zero-byte root artifact match[1]))].",
+      observable: "Root artifact absence check reports artifact_absent.",
+      evidence: ".omo/evidence/final-fix-root-artifact-check.txt"
+    },
+    {
+      blocker: "F1 oversized authored CSS",
+      change: "Split src/app/globals.css into imported responsibility files under src/app/styles while preserving DESIGN.md token values; split upload CSS by component ownership into upload center, preview table, and batch history modules.",
+      observable: "CSS pure LOC scan largest authored CSS file is src/app/styles/transactions-layout.css at 163 LOC; all authored CSS files are <=250 pure LOC.",
+      evidence: ".omo/evidence/final-fix-css-loc.txt"
+    },
+    {
+      blocker: "F3 deterministic full-flow",
+      change: "Full-flow now uses org-task-8-full-flow, scoped batch lookup by organization/file/source, exact fixture row assertions, cleanup of annotations/audit logs/tax/bank/upload rows and the scoped organization fixture, and route-level organization filters in Playwright.",
+      observable: "Full-flow DB assertion reports taxRows=Alpha Co|Beta Co, bankRows=Customer deposit|Vendor payout, uploadBatches=tax_invoice:2|bank_transaction:2, bankTagAuditLogs=3.",
+      evidence: ".omo/evidence/task-8-full-flow-db.txt"
+    },
+    {
+      blocker: "F3 production server cleanup",
+      change: "Made /uploads dynamic so production full-flow reads the prepared DB fixture; managed next start server and stopped the child listener process.",
+      observable: "Listener check reports no port 3000 listener remains after full-flow server cleanup.",
+      evidence: ".omo/evidence/final-fix-listener-check.txt"
+    }
+  ],
+  filesChanged: [
+    "src/app/globals.css",
+    "src/app/styles/tokens.css",
+    "src/app/styles/base.css",
+    "src/app/styles/shell.css",
+    "src/app/styles/home.css",
+    "src/app/styles/transactions-layout.css",
+    "src/app/styles/transactions-table.css",
+    "src/app/uploads/page.tsx",
+    "src/features/uploads/ui/upload-center.module.css",
+    "src/features/uploads/ui/upload-preview-table.module.css",
+    "src/features/uploads/ui/upload-batch-history.module.css",
+    "src/features/uploads/ui/upload-preview-table.tsx",
+    "src/features/uploads/ui/upload-batch-history.tsx",
+    "scripts/qa/full-flow.ts",
+    "scripts/qa/check-design-tokens.mjs",
+    "tests/e2e/full-flow.spec.ts",
+    "match[1]))] (deleted)"
+  ],
+  commands: [
+    {
+      invocation: "npm.cmd run typecheck",
+      result: "PASS exit 0",
+      observable: "tsc --noEmit completed with no diagnostics."
+    },
+    {
+      invocation: "npm.cmd run lint",
+      result: "PASS exit 0",
+      observable: "0 errors; one warning remains in src/features/transactions/transactions-table.tsx:98 for TanStack useReactTable incompatible-library."
+    },
+    {
+      invocation: "npm.cmd run test -- --run",
+      result: "PASS exit 0",
+      observable: "7 test files passed, 29 tests passed."
+    },
+    {
+      invocation: "npm.cmd run build",
+      result: "PASS exit 0",
+      observable: "Next build succeeded; route table shows /uploads as dynamic."
+    },
+    {
+      invocation: "npx.cmd playwright test tests/e2e/full-flow.spec.ts --project=chromium --reporter=line",
+      result: "PASS exit 0",
+      observable: "1 Chromium full-flow test passed in 9.3s against http://127.0.0.1:3000.",
+      evidence: ".omo/evidence/final-fix-full-flow-playwright.txt"
+    },
+    {
+      invocation: "node scripts/qa/check-design-tokens.mjs",
+      result: "PASS exit 0",
+      observable: "Raw hex colors stay inside DESIGN.md or CSS token definitions; spacing uses --space-* tokens."
+    },
+    {
+      invocation: "CSS pure LOC scan",
+      result: "PASS exit 0",
+      observable: "All authored CSS files <=250 pure LOC.",
+      evidence: ".omo/evidence/final-fix-css-loc.txt"
+    },
+    {
+      invocation: "rg -n \"as any|@ts-ignore|@ts-expect-error\" scripts src tests -g '*.ts' -g '*.tsx' -g '*.mts' -g '*.cts'",
+      result: "PASS exit 1",
+      observable: "No forbidden TypeScript escape hatches found."
+    }
+  ],
+  artifacts: [
+    ".omo/evidence/task-8-upload-375.png",
+    ".omo/evidence/task-8-table-768.png",
+    ".omo/evidence/task-8-tags-1280.png",
+    ".omo/evidence/task-8-full-flow-db.txt",
+    ".omo/evidence/final-fix-full-flow-playwright.txt",
+    ".omo/evidence/final-fix-listener-check.txt",
+    ".omo/evidence/final-fix-css-loc.txt",
+    ".omo/evidence/final-fix-root-artifact-check.txt",
+    ".omo/evidence/final-fix-git-status.txt",
+    ".omo/evidence/final-fix-artifact-sizes.txt",
+    ".omo/evidence/final-fix-cleanup.txt"
+  ],
+  cleanup: [
+    "scripts/qa/full-flow.ts cleanup removed preview artifacts, scoped full-flow upload rows, annotations, audit logs, batches, and org-task-8-full-flow.",
+    "Production server PID was stopped and remaining port 3000 listener owner was stopped; final listener check is clean."
+  ],
+  risks: [
+    "npm.cmd run lint exits 0 but still reports an existing TanStack React Compiler warning at src/features/transactions/transactions-table.tsx:98.",
+    "PowerShell rendered Korean evidence text with mojibake in console output; binary UI screenshots and DB assertion semantics were still produced and non-empty."
+  ]
+}

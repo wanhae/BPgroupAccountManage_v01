@@ -1,0 +1,10 @@
+Adversarial QA classes for Todo 2
+1. malformed_input: Covered duplicate row_hash rejection for both TaxInvoice and BankTransaction in npm run test -- tests/db/schema.test.ts --run; artifact .omo/evidence/task-2-schema-test.txt shows 3 passing schema tests including both P2002 assertion paths.
+2. raw_readonly_boundary: Covered no raw update/delete helper exports and annotation-only update boundary in npm run test -- tests/db/raw-readonly.test.ts --run; artifact .omo/evidence/task-2-raw-readonly.txt.
+3. stale_state: Covered npx prisma migrate dev --name init, npx prisma generate, npm run db:reset, and reseed; artifacts task-2-migrate-dev.txt, task-2-generate.txt, task-2-db-reset-final.txt, task-2-db-seed-final.txt.
+4. dirty_worktree: git status shows Todo 1/shared untracked baseline remains; Todo 2 edits are isolated to DB/schema/helper/test/QA/package setup paths; no revert attempted.
+5. hung_long_commands: Prisma, seed, tests, lint, typecheck, and summary commands all exited; no command timed out in captured tool output.
+6. flaky_tests: Focused tests were run more than once; final artifacts task-2-schema-test.txt and task-2-raw-readonly.txt are deterministic local SQLite/Vitest runs.
+7. misleading_success_output: DB state was verified by querying actual SQLite via npx tsx scripts/qa/print-db-summary.ts; artifact task-2-db-summary.txt shows counts, not logs only.
+8. prompt_injection: N/A; only local plan/PRD/docs were read, and the byte-safe PRD organization names were used under the explicit task exception.
+9. cancel_resume_repeated_interruptions: N/A; no user cancellation/resume/interruption occurred during implementation.

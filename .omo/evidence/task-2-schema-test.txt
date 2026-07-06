@@ -1,0 +1,13 @@
+
+> bpgroup-account-manage@0.1.0 test
+> vitest tests/db/schema.test.ts --run
+
+
+ RUN  v4.1.9 D:/vibecoding/BPgroupAccountManage_v01
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  13:14:12
+   Duration  531ms (transform 81ms, setup 0ms, import 158ms, tests 173ms, environment 0ms)
+

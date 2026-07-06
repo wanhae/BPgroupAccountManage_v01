@@ -1,0 +1,37 @@
+
+Running 1 test using 1 worker
+
+
+(node:8560) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/1] [chromium] › tests\e2e\app-shell.spec.ts:3:5 › shows shell navigation when the root app opens
+  1) [chromium] › tests\e2e\app-shell.spec.ts:3:5 › shows shell navigation when the root app opens ─
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3000/
+    Call log:
+      - navigating to "http://127.0.0.1:3000/", waiting until "load"
+
+
+      3 | test("shows shell navigation when the root app opens", async ({ page }) => {
+      4 |   // Given: the app shell is served by Next.js.
+    > 5 |   await page.goto("/")
+        |              ^
+      6 |
+      7 |   // When: the root route renders.
+      8 |   const main = page.getByRole("main")
+        at D:\vibecoding\BPgroupAccountManage_v01\tests\e2e\app-shell.spec.ts:5:14
+
+    Error Context: test-results\app-shell-shows-shell-navigation-when-the-root-app-opens-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\app-shell-shows-shell-navigation-when-the-root-app-opens-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\app-shell-shows-shell-navigation-when-the-root-app-opens-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [chromium] › tests\e2e\app-shell.spec.ts:3:5 › shows shell navigation when the root app opens ──

@@ -1,0 +1,40 @@
+Task 5 evidence ledger
+
+Changed files owned by this worker:
+- src/app/uploads/page.tsx
+- src/features/uploads/ui/upload-api.ts
+- src/features/uploads/ui/upload-center.tsx
+- src/features/uploads/ui/upload-preview-table.tsx
+- src/features/uploads/ui/upload-batch-history.tsx
+- src/features/uploads/ui/upload-center.module.css
+- tests/e2e/upload-center.spec.ts
+
+Required command evidence:
+- Typecheck scenario: strict TypeScript compile for Upload Center and full repo. Invocation: npm.cmd run typecheck. Binary observable: exit code 0. Artifact: .omo/evidence/task-5-typecheck.txt.
+- Lint scenario: ESLint for Upload Center and full repo. Invocation: npm.cmd run lint. Binary observable: exit code 0. Artifact: .omo/evidence/task-5-lint.txt.
+- E2E scenario: browser-driven Upload Center flow for tax workbook, duplicate tax re-preview, bank workbook import, bad bank missing sheet. Invocation: npx.cmd playwright test tests/e2e/upload-center.spec.ts --project=chromium --reporter=line. Binary observable: exit code 0, 2/2 tests passed. Artifact: .omo/evidence/task-5-upload-center.txt.
+
+Failing-first evidence:
+- Red scenario: same Playwright spec before Upload Center existed. Invocation: npx.cmd playwright test tests/e2e/upload-center.spec.ts --project=chromium --reporter=line. Binary observable: exit code 1, missing Upload Center heading/Organization control. Artifact: .omo/evidence/task-5-red-upload-center.txt.
+
+Manual QA through browser surface:
+- 375 px scenario: tax workbook preview before import. Observable: organization/source/file controls visible, new=2 duplicate=0 error=0, confirm enabled, preview rows visible in scrollable table. Artifact: .omo/evidence/task-5-upload-375.png.
+- 768 px scenario: tax workbook after import. Observable: imported 2 of 2 rows message, confirm disabled, batch history refreshed with sample-tax.xlsx, no tablet overflow after responsive fix. Artifact: .omo/evidence/task-5-upload-768.png.
+- 1280 px scenario: tax and bank imports completed. Observable: sample-bank.xlsx and sample-tax.xlsx in batch history, warm cream/lifted surface layout, no overlap. Artifact: .omo/evidence/task-5-upload-1280.png.
+- Error scenario: bad bank workbook missing required sheet. Observable: visible alert with missing required worksheet text, confirm disabled. Artifact: .omo/evidence/task-5-upload-error.png.
+
+Adversarial QA classes:
+- malformed input/bad workbook: covered by bad-bank-missing-sheet.xlsx error path; confirm remains disabled.
+- untrusted workbook text displayed safely: preview table renders parsed string fields as React text nodes; no innerHTML/dangerous HTML usage; verified by source grep and preview assertions for workbook text.
+- stale state/batch refresh: E2E confirms import clears preview, disables confirm, and refreshes batch history through GET /api/uploads/batches.
+- dirty worktree: git status showed Todo 1-4 uncommitted/untracked baseline plus .omo plan change; this worker only touched Upload Center UI/E2E/evidence files.
+- hung_long_commands/dev server: dev server started for browser QA on 127.0.0.1:3000 and was stopped with Ctrl+C/Y confirmation.
+- flaky_tests: upload-center spec was rerun after the tablet fix and exited 0 with screenshots regenerated.
+- misleading_success_output/browser assertions+screenshots: exit-code evidence is paired with browser role/cell assertions and screenshot artifacts.
+- repeated interruptions: no unresolved interruption; plan state was advanced after red, implementation, verification, cleanup.
+- scope bleed: no transaction table/API, tag editing, dashboards, charts, auth, forecast, master data, or raw-field mutation work added.
+
+Cleanup:
+- Dev server stopped.
+- Transient .data/upload-previews cache removed.
+- Required .omo/evidence artifacts retained.

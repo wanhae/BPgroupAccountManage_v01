@@ -1,0 +1,86 @@
+DoneClaim: Todo 1 - Bootstrap Next.js app shell, design tokens, and toolchain
+Date: 2026-07-03
+Workspace: D:\vibecoding\BPgroupAccountManage_v01
+
+Changed by finisher:
+- src/app/shell-content.ts: repaired invalid title string and restored UTF-8 Korean shell content.
+- src/app/page.tsx: restored valid App Router home shell JSX and Korean intro copy.
+- src/app/not-found.tsx: restored valid scoped not-found JSX and Korean 404 copy.
+- tests/e2e/app-shell.spec.ts: aligned app-shell assertions to current UTF-8 shell title.
+- tests/e2e/not-found.spec.ts: aligned not-found assertions to current UTF-8 404 state.
+- .omo/evidence/task-1-app-shell.txt: refreshed app-shell Playwright output.
+- .omo/evidence/task-1-app-shell-1280.png: refreshed 1280px screenshot.
+- .omo/evidence/task-1-not-found.txt: refreshed not-found Playwright output.
+- .omo/evidence/task-1-flake-check.txt: added repeat-run flake probe output.
+- .omo/evidence/task-1-doneclaim.txt: this receipt.
+
+Required tests and results:
+- Invocation: cmd /c "npm run typecheck"
+  Binary observable: exit 0; tsc --noEmit completed.
+- Invocation: cmd /c "npm run lint"
+  Binary observable: exit 0; eslint . completed.
+- Invocation: cmd /c "npm run test -- --run"
+  Binary observable: exit 0; Vitest reported 1 test file passed, 1 test passed.
+- Invocation: npx playwright test tests/e2e/app-shell.spec.ts --project=chromium --reporter=line
+  Binary observable: exit 0; 1 passed (2.0s).
+  Captured artifact: .omo/evidence/task-1-app-shell.txt
+  Screenshot artifact: .omo/evidence/task-1-app-shell-1280.png
+  Screenshot SHA256: E71A4732F2582BAE558E5E6BD17D192D07B61086E186AA1887A142271471A97A
+- Invocation: npx playwright test tests/e2e/not-found.spec.ts --project=chromium --reporter=line
+  Binary observable: exit 0; 1 passed (1.6s).
+  Captured artifact: .omo/evidence/task-1-not-found.txt
+
+Manual QA artifacts:
+- Scenario: root app shell at http://127.0.0.1:3000/
+  Invocation: npx playwright test tests/e2e/app-shell.spec.ts --project=chromium --reporter=line
+  Observables: Korean app title visible, Upload Center and Transactions links present, body background computed as rgb(243, 240, 238).
+  Artifacts: .omo/evidence/task-1-app-shell.txt, .omo/evidence/task-1-app-shell-1280.png
+- Scenario: missing route at http://127.0.0.1:3000/missing-route
+  Invocation: npx playwright test tests/e2e/not-found.spec.ts --project=chromium --reporter=line
+  Observables: Korean not-found heading visible; no nav link has aria-current="page".
+  Artifact: .omo/evidence/task-1-not-found.txt
+- Scenario: visual screenshot inspection
+  Invocation: view_image on .omo/evidence/task-1-app-shell-1280.png
+  Observables: no visible overlap or clipping at 1280px; Korean shell text renders legibly; tokenized cream canvas and pill navigation are visible.
+  Limitation: omo:visual-qa requests independent subagents, but this session exposed no multi_agent tool, so direct screenshot inspection was used.
+
+Design-token grep:
+- Invocation: rg -n "#F3F0EE|#141413|#CF4500|#F37338" -S --glob "!node_modules/**" --glob "!.next/**"
+- Binary observable: matches only DESIGN.md token/reference documentation and src/app/globals.css root CSS variable definitions.
+- UI code outside centralized token definitions did not repeat these raw values.
+
+Forbidden-pattern grep:
+- Invocation: rg -n "as any|@ts-ignore|@ts-expect-error|tailwind|dangerouslySetInnerHTML|innerHTML|prompt" -S src tests package.json tsconfig.json eslint.config.mjs playwright.config.ts vitest.config.ts .gitignore
+- Binary observable: exit 1 with no matches.
+
+Cleanup receipts:
+- Started dev server: npm run dev -- --hostname 127.0.0.1 --port 3000
+- Stopped dev server with Ctrl+C and batch confirmation Y.
+- Invocation: Get-NetTCPConnection -LocalPort 3000 -ErrorAction SilentlyContinue
+  Binary observable: no rows after cleanup.
+- Invocation: if (Get-NetTCPConnection -LocalPort 3000 -ErrorAction SilentlyContinue) { "LISTENER_3000_PRESENT"; exit 1 } else { "NO_LISTENER_3000" }
+  Binary observable: exit 0; NO_LISTENER_3000.
+
+Adversarial QA:
+- malformed input: probed /missing-route; Playwright not-found scenario returned scoped 404 UI and no active primary nav.
+- prompt injection: N/A for Todo 1; no prompt/LLM ingestion surface exists, and grep found no prompt or raw HTML injection APIs.
+- cancel/resume: previous stale evidence was treated as untrusted; current source was re-run and evidence refreshed.
+- stale state: evidence timestamps refreshed after source repairs; app-shell/not-found artifacts are non-empty and current.
+- dirty worktree: git status shows untracked Todo 1 foundation files plus .omo state; no unfamiliar changes were reverted.
+- hung/long commands: typecheck, lint, Vitest, and Playwright commands completed; dev server process was stopped.
+- flaky tests: npx playwright test tests/e2e/app-shell.spec.ts tests/e2e/not-found.spec.ts --project=chromium --reporter=line --repeat-each=2 exited 0 with 4 passed; artifact .omo/evidence/task-1-flake-check.txt.
+- misleading success output: command exit codes were checked directly, and evidence files were read back with non-zero sizes.
+- repeated interruptions: the finisher restarted from current workspace state, repaired only current missing Todo 1 items, and wrote this final receipt.
+
+Post-write review:
+- Pure LOC counts: shell-content.ts 23, page.tsx 37, not-found.tsx 20, app-shell.spec.ts 22, not-found.spec.ts 8.
+- Single responsibility: shell content, root shell page, not-found page, app-shell E2E, not-found E2E.
+- Boundary purity: no untrusted input boundary added in Todo 1.
+- Variant discrimination: no tagged unions introduced.
+- Escape hatches: forbidden-pattern grep found no as any, ts-ignore, ts-expect-error, Tailwind, or raw HTML injection.
+- Defensive layer/helpers: no one-off helper or redundant destructive verification added.
+- Tests: repaired behavior is locked by Vitest shell-content test plus Playwright app-shell/not-found scenarios.
+
+Risks:
+- React grab/doctor/scan was not installed; Todo 1 plan marks this tooling non-blocking for the first slice.
+- Existing worktree remains untracked because this task did not request commits.

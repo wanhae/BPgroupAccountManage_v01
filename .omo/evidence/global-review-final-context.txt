@@ -1,0 +1,93 @@
+GLOBAL REVIEW FINAL CONTEXT LANE 5
+==================================
+
+verdict: PASS
+codeQualityStatus: CLEAR
+recommendation: APPROVE
+reportPath: .omo/evidence/global-review-final-context.txt
+blockers: none
+
+Scope Reviewed
+--------------
+- Worktree: D:/vibecoding/BPgroupAccountManage_v01
+- Prior blocker: plan/draft/README promised .xlsx/.xls while implementation supports .xlsx only and rejects .xls.
+- Claimed fix evidence inspected: .omo/evidence/global-context-rerun-fix-doneclaim.txt
+
+Skill-Perspective Check
+-----------------------
+- remove-ai-slops: loaded and applied as a review lens for stale/removal-only tests, tautological tests, implementation mirroring, and unnecessary production complexity.
+- programming: loaded and applied with the TypeScript reference README for boundary parsing, strict typing, brittle tests, unnecessary abstraction, and test relevance.
+- Result: no violations found in the reviewed first-slice context. The .xls test is a valid negative boundary contract, not a deletion-only or tautological test. No needless .xls parsing/normalization was added.
+
+Sources Searched
+----------------
+- Plans/docs: .omo/plans/bp-excel-upload-annotations.md, .omo/drafts/bp-excel-upload-annotations.md, README.md
+- Package manifests: package.json, package-lock.json
+- Upload API/UI: src/app/api/uploads/preview/route.ts, src/app/api/uploads/confirm/route.ts, src/app/api/uploads/batches/route.ts, src/features/uploads/ui/upload-center.tsx
+- Parser code: src/features/uploads/parse-workbook.ts, src/features/uploads/parse-tax-invoices.ts, src/features/uploads/parse-bank-transactions.ts, src/features/uploads/parse-normalization.ts, src/features/uploads/parse-types.ts
+- Tests: tests/api/uploads.test.ts, tests/uploads/parsers.test.ts, related upload/e2e helper specs under tests/
+- Sample/QA docs/scripts: scripts/qa/make-sample-workbooks.ts, scripts/qa/parse-sample-workbooks.ts, scripts/qa/full-flow.ts
+- Evidence claim: .omo/evidence/global-context-rerun-fix-doneclaim.txt and related claimed scan/npm/test evidence
+
+Searches and Evidence
+---------------------
+- `rg -n "\.xls\b|\.xlsx\b|\bxlsx\b|SheetJS|Excel format|Excel workbook|Excel upload|workbook parser" .omo/plans .omo/drafts README.md package.json package-lock.json src tests scripts prisma --glob '!src/generated/**' --glob '!node_modules/**' --glob '!.next/**'`
+  - No stale supported-.xls promise found.
+  - .xls appears only as deferred/unsupported documentation or the API rejection test.
+  - SheetJS/xlsx appears only in documentation warning not to restore/use it.
+  - ExcelJS `workbook.xlsx` method references are expected and are not the vulnerable xlsx package.
+- `rg -n '\"exceljs\"|\"xlsx\"|node_modules/exceljs|node_modules/xlsx|SheetJS' package-lock.json package.json`
+  - package.json and package-lock.json list exceljs only.
+  - No package-lock entry for node_modules/xlsx.
+- `npm.cmd ls xlsx exceljs`
+  - exit 0; dependency tree shows exceljs@4.4.0 and no xlsx package.
+- `npm.cmd run test -- tests/api/uploads.test.ts tests/uploads/parsers.test.ts --run`
+  - exit 0; 2 files passed, 15 tests passed.
+- `npm.cmd run typecheck`
+  - exit 0; tsc --noEmit passed.
+- `git diff --check`
+  - exit 0; only CRLF warnings for the two modified markdown plan files.
+
+Contract Findings
+-----------------
+- .xlsx-only alignment:
+  - Plan now says upload `.xlsx` workbooks/files at .omo/plans/bp-excel-upload-annotations.md:5, :31, :122, :130, :175.
+  - Draft and README explicitly say .xls is deferred/unsupported and SheetJS/xlsx must not be restored.
+  - API rejects non-.xlsx names at src/app/api/uploads/preview/route.ts:27-28 with `Only .xlsx Excel workbooks are supported.`
+  - UI file picker restricts `accept=".xlsx"` at src/features/uploads/ui/upload-center.tsx:152.
+  - tests/api/uploads.test.ts:68-87 covers legacy.xls rejection before parsing and asserts no upload batch is created.
+- Korean parser contract:
+  - Bank parser sheet name remains exactly `통합 거래내역` at src/features/uploads/parse-bank-transactions.ts:46.
+  - Bank parser required Korean headers remain fixed at src/features/uploads/parse-bank-transactions.ts:49-57.
+  - Tax parser required Korean headers remain fixed at src/features/uploads/parse-tax-invoices.ts:44-52.
+  - Sample workbook script uses the same sheet/header literals at scripts/qa/make-sample-workbooks.ts:6, :30-38, :73-81.
+  - tests/uploads/parsers.test.ts:11-50, :221-255 assert the sheet/header contract and missing-sheet/missing-header failure modes.
+- Mojibake check:
+  - Direct UTF-8 file-content check found requiredMissing=0 and suspiciousMojibakeTokens=0 for the plan, draft, parser files, and sample workbook script.
+  - One prior archival evidence log rendered Korean as mojibake; it was treated as untrusted evidence and not as an active contract source. Active docs/code/tests are clean.
+
+Missed Requirements
+-------------------
+- None found.
+
+Blocking Issues
+---------------
+- None.
+
+Findings by Severity
+--------------------
+CRITICAL
+- None.
+
+HIGH
+- None.
+
+MEDIUM
+- None.
+
+LOW
+- None.
+
+Final Decision
+--------------
+PASS. No blocking first-slice context mismatch remains after .xlsx-only plan/doc alignment.

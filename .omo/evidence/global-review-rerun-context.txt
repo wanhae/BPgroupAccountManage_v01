@@ -1,0 +1,79 @@
+GLOBAL REVIEW LANE 5 RERUN - CONTEXT MINING REPORT
+===================================================
+
+Verdict: FAIL
+Worktree: D:/vibecoding/BPgroupAccountManage_v01
+Report path: .omo/evidence/global-review-rerun-context.txt
+Review date: 2026-07-03
+
+Scope Reviewed
+--------------
+- Current filesystem/worktree, not just tracked git diff. Most implementation files are untracked, while `.omo/plans/bp-excel-upload-annotations.md` is modified.
+- Product/context sources: `prd.md`, `DESIGN.md`, `README.md`, `.omo/plans/bp-excel-upload-annotations.md`.
+- Parser/upload sources: `src/features/uploads/*`, `src/app/api/uploads/preview/route.ts`, upload UI, parser tests, API tests, QA workbook scripts.
+- DB URL sources: `.env.example`, `prisma.config.ts`, `src/lib/db/database-url.ts`, `src/lib/db/prisma.ts`, `tests/db/database-url.test.ts`.
+- Evidence artifacts were treated as untrusted and checked against source/workbook artifacts where relevant.
+
+Skill-Perspective Check
+-----------------------
+- Loaded/consulted `omo:remove-ai-slops`: YES.
+- Loaded/consulted `omo:programming`: YES.
+- Loaded TypeScript programming reference: YES, because the reviewed production/test/script surface is TypeScript/TSX.
+- remove-ai-slops perspective result: VIOLATION remains. The `.xls` rejection test is behavior-facing, but it locks a removal/scope change that is not reflected in the current approved plan; this creates false confidence for plan compliance.
+- programming perspective result: VIOLATION remains for the same reason: the boundary behavior is tested, but the tested boundary contract conflicts with the current first-slice plan.
+
+Sources Searched / Inspected
+----------------------------
+- `rg` searches over `prd.md`, `DESIGN.md`, `README.md`, plan, `src`, `tests`, `scripts`, `prisma`, package/config files for Korean headers, `xlsx`/`xls`, ExcelJS/SheetJS/XLSX, DB URL strings, TODO/FIXME/HACK, Unicode escapes, and targeted mojibake fragments.
+- `codegraph_node` source reads: `parse-tax-invoices.ts`, `parse-bank-transactions.ts`, `parse-workbook.ts`, `tests/uploads/parsers.test.ts`, `scripts/qa/make-sample-workbooks.ts`, `scripts/qa/parse-sample-workbooks.ts`, upload preview route, Upload Center UI, DB URL resolver/tests.
+- ExcelJS inspection of `.omo/evidence/sample-tax.xlsx`, `.omo/evidence/sample-bank.xlsx`, `.omo/evidence/exceljs-samples/sample-tax.xlsx`, `.omo/evidence/exceljs-samples/sample-bank.xlsx`, and bad-bank fixture.
+- Targeted checks run:
+  - `npm.cmd run test -- tests/uploads/parsers.test.ts --run` => 1 file passed, 6 tests passed.
+  - `npm.cmd run test -- tests/db/database-url.test.ts --run` => 1 file passed, 2 tests passed.
+
+Findings By Severity
+--------------------
+
+CRITICAL
+- `.omo/plans/bp-excel-upload-annotations.md:31` still promises an Upload Center that uploads an `.xlsx`/`.xls` file, but current implementation rejects `.xls`: `src/app/api/uploads/preview/route.ts:27` to `src/app/api/uploads/preview/route.ts:29` accepts only filenames ending in `.xlsx`, and `src/features/uploads/ui/upload-center.tsx:152` sets the file picker to `accept=".xlsx"`. `tests/api/uploads.test.ts:68` to `tests/api/uploads.test.ts:87` asserts `.xls` rejection as expected behavior. This is a blocking first-slice requirement mismatch unless a newer approved plan explicitly removes `.xls` support.
+
+HIGH
+- None beyond the CRITICAL blocker.
+
+MEDIUM
+- The plan still contains stale implementation context for the Excel stack: `.omo/plans/bp-excel-upload-annotations.md:65` says programmatic SheetJS fixtures, and `.omo/plans/bp-excel-upload-annotations.md:97` still lists the old `xlsx` dependency. Current source/package state uses ExcelJS and has no runtime SheetJS/xlsx dependency references. This is not itself a runtime blocker, but it increases review/executor confusion around the `.xls` contract above.
+
+LOW
+- `.omo/plans/bp-excel-upload-annotations.md:107` references Prisma SQLite docs with `DATABASE_URL="file:./dev.db"`, while current `.env.example` and runtime default use `file:./prisma/dev.db`. The DB URL resolver and tests are internally consistent and passed, so this is documentation context drift only, not a first-slice blocker.
+
+Verified Fixed Context
+----------------------
+- Korean header aliases are now present in parser production code:
+  - Tax aliases in `src/features/uploads/parse-tax-invoices.ts:43` to `src/features/uploads/parse-tax-invoices.ts:52`.
+  - Bank sheet and aliases in `src/features/uploads/parse-bank-transactions.ts:46` to `src/features/uploads/parse-bank-transactions.ts:57`.
+- Parser tests now include primary Korean headers, alternate Korean aliases, canonical English headers, and exact `통합 거래내역` sheet behavior in `tests/uploads/parsers.test.ts:11` to `tests/uploads/parsers.test.ts:63`.
+- Generated workbook scripts use Korean tax/bank headers and exact bank sheet name in `scripts/qa/make-sample-workbooks.ts:6`, `scripts/qa/make-sample-workbooks.ts:30` to `scripts/qa/make-sample-workbooks.ts:38`, and `scripts/qa/make-sample-workbooks.ts:70` to `scripts/qa/make-sample-workbooks.ts:82`.
+- ExcelJS inspection confirmed:
+  - `.omo/evidence/sample-bank.xlsx` sheets: `Summary|통합 거래내역`.
+  - `.omo/evidence/sample-bank.xlsx` integrated headers: `거래일시|은행명|계좌번호|계좌 별칭|입금액|출금액|거래후잔액|적요|거래유형`.
+  - `.omo/evidence/exceljs-samples/sample-bank.xlsx` has the same sheet/header contract.
+- Targeted mojibake scan found no hits for the previously observed corrupted Korean fragments or replacement character in the searched docs/source/test/script surfaces.
+- `TODO|FIXME|HACK` exact uppercase scan found no source markers. A case-insensitive `todo` scan only found plan "Todo" headings and one test comment referring to Todo 2 seed data.
+- DB URL change did not introduce a blocking context miss: `.env.example`, `src/lib/db/prisma.ts`, `src/lib/db/database-url.ts`, and `tests/db/database-url.test.ts` are aligned around resolved SQLite file URLs, and the DB URL test passes.
+
+Missed Requirements
+-------------------
+- Blocking missed requirement: current code no longer supports `.xls`, while the current plan still promises `.xlsx`/`.xls` upload support.
+- Non-blocking stale context: plan task text still mentions SheetJS and the old `xlsx` package after the ExcelJS migration.
+
+Blocking Issues
+---------------
+- Either restore `.xls` upload support or update the approved plan/product contract to explicitly narrow first-slice uploads to `.xlsx` only. Until one of those happens, the lane fails.
+
+Return Summary
+--------------
+codeQualityStatus: BLOCK
+recommendation: REQUEST_CHANGES
+reportPath: .omo/evidence/global-review-rerun-context.txt
+blockers:
+- `.xls` support promised by the current first-slice plan is rejected by current API/UI/tests.

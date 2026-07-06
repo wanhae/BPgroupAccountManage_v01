@@ -1,0 +1,7 @@
+_prisma_migrations
+annotation_audit_logs
+bank_transactions
+organizations
+tax_invoices
+transaction_annotations
+upload_batches

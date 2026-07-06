@@ -1,0 +1,13 @@
+
+> bpgroup-account-manage@0.1.0 test
+> vitest tests/db/raw-readonly.test.ts --run
+
+
+ RUN  v4.1.9 D:/vibecoding/BPgroupAccountManage_v01
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  13:14:12
+   Duration  403ms (transform 108ms, setup 0ms, import 196ms, tests 4ms, environment 0ms)
+

@@ -1,0 +1,97 @@
+DoneClaim {
+  task: "Todo 2 gate-review blocker fix",
+  durable_notepad_path: ".omo/evidence/task-2-doneclaim.txt",
+  packet_paths: [
+    ".omo/evidence/task-2-code-review.md",
+    ".omo/evidence/task-2-manual-qa-matrix.md",
+    ".omo/evidence/task-2-doneclaim.txt",
+    ".omo/evidence/task-2-schema-test.txt",
+    ".omo/evidence/task-2-raw-readonly.txt",
+    ".omo/evidence/task-2-typecheck.txt",
+    ".omo/evidence/task-2-lint.txt",
+    ".omo/evidence/task-2-db-summary.txt",
+    ".omo/evidence/task-2-banned-pattern-scan.txt",
+    ".omo/evidence/task-2-scope-drift-scan.txt",
+    ".omo/evidence/task-2-loc-scan.txt"
+  ],
+  changed_files: [
+    "tests/db/schema.test.ts",
+    ".omo/evidence/task-2-code-review.md",
+    ".omo/evidence/task-2-manual-qa-matrix.md",
+    ".omo/evidence/task-2-doneclaim.txt",
+    ".omo/evidence/task-2-schema-test.txt",
+    ".omo/evidence/task-2-raw-readonly.txt",
+    ".omo/evidence/task-2-typecheck.txt",
+    ".omo/evidence/task-2-lint.txt",
+    ".omo/evidence/task-2-db-summary.txt",
+    ".omo/evidence/task-2-banned-pattern-scan.txt",
+    ".omo/evidence/task-2-scope-drift-scan.txt",
+    ".omo/evidence/task-2-loc-scan.txt",
+    ".omo/evidence/task-2-adversarial-qa.txt"
+  ],
+  source_changes: [
+    "Added direct BankTransaction duplicate (organizationId,rowHash) rejection coverage in tests/db/schema.test.ts.",
+    "Kept existing TaxInvoice duplicate coverage unchanged.",
+    "No production source files changed; no Todo 2 source defect was found."
+  ],
+  tests: [
+    {
+      command: "npm run test -- tests/db/schema.test.ts --run",
+      result: "PASS exit 0; 1 file passed; 3 tests passed",
+      artifact: ".omo/evidence/task-2-schema-test.txt"
+    },
+    {
+      command: "npm run test -- tests/db/raw-readonly.test.ts --run",
+      result: "PASS exit 0; 1 file passed; 2 tests passed",
+      artifact: ".omo/evidence/task-2-raw-readonly.txt"
+    },
+    {
+      command: "npm run typecheck",
+      result: "PASS exit 0; tsc --noEmit completed",
+      artifact: ".omo/evidence/task-2-typecheck.txt"
+    },
+    {
+      command: "npm run lint",
+      result: "PASS exit 0; eslint . completed",
+      artifact: ".omo/evidence/task-2-lint.txt"
+    },
+    {
+      command: "npx tsx scripts/qa/print-db-summary.ts",
+      result: "PASS exit 0; two organizations printed; post-test counts recorded",
+      artifact: ".omo/evidence/task-2-db-summary.txt"
+    }
+  ],
+  manual_qa: {
+    matrix: ".omo/evidence/task-2-manual-qa-matrix.md",
+    scenarios: [
+      "Schema integration and duplicate guards",
+      "Raw transaction helper boundary",
+      "TypeScript project typecheck",
+      "Lint",
+      "DB summary after verification",
+      "Programming/slop banned-pattern scan",
+      "Later-todo scope-drift scan",
+      "Pure LOC scan"
+    ]
+  },
+  adversarial_classes: [
+    "malformed_input: duplicate row-hash rejection now covers both TaxInvoice and BankTransaction P2002 paths.",
+    "raw_readonly_boundary: raw transaction helper exports remain read/insert only; annotation update stays in annotation helper.",
+    "stale_state: actual SQLite summary was rerun after verification.",
+    "dirty_worktree: only allowed test/evidence paths were touched; no unrelated changes were reverted.",
+    "hung_long_commands: required commands completed with exit 0.",
+    "flaky_tests: focused Vitest runs use deterministic local SQLite paths plus random row hashes.",
+    "misleading_success_output: outcomes are backed by captured command artifacts, not inferred logs.",
+    "scope_drift: rg scan found no parser/upload API/UI/dashboard/table implementation."
+  ],
+  cleanup: [
+    "No commits made.",
+    "No destructive DB reset run because verification did not require it.",
+    "Local DB contains focused test-created rows after schema tests; .omo/evidence/task-2-db-summary.txt records that state."
+  ],
+  risks: [
+    "DB summary is post-test, not a clean baseline; this is intentional because the requested command order did not require reset/seed.",
+    "Repository worktree contains broad pre-existing untracked Todo 2 files; this blocker fix did not attempt to normalize git state."
+  ],
+  final_status: "DONE"
+}

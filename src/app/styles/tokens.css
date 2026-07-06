@@ -1,0 +1,31 @@
+:root {
+  --color-canvas: #F3F0EE;
+  --color-ink: #141413;
+  --color-signal: #CF4500;
+  --color-light-signal: #F37338;
+  --color-lifted: #FCFBFA;
+  --color-white: #FFFFFF;
+  --color-charcoal: #262627;
+  --color-slate: #696969;
+  --color-dust: #D1CDC7;
+  --color-link: #3860BE;
+  --font-sans: SofiaSans, Arial, sans-serif;
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-6: 48px;
+  --space-8: 64px;
+  --space-12: 96px;
+  --space-16: 128px;
+  --radius-button: 20px;
+  --radius-large: 40px;
+  --radius-pill: 999px;
+  --breakpoint-compact: 375px;
+  --breakpoint-tablet: 768px;
+  --breakpoint-wide: 1280px;
+  --shadow-nav: color-mix(in srgb, var(--color-ink) 4%, transparent) 0 var(--space-1)
+    var(--space-3);
+  --shadow-lifted: color-mix(in srgb, var(--color-ink) 8%, transparent) 0 var(--space-3)
+    var(--space-6);
+}

@@ -1,0 +1,6 @@
+.omo/evidence/sample-tax.xlsx.sheets=Tax January|Tax February
+.omo/evidence/sample-tax.xlsx.Tax January.headers=작성일자|발급일자|매출/매입 유형|거래처명|거래처 사업자번호|대표 품목|공급가액|세액|합계금액
+.omo/evidence/sample-tax.xlsx.Tax February.headers=write_date|issue_date|invoice_direction|counterparty_name|business_number|item_name|supply_amount|vat_amount|total_amount
+.omo/evidence/sample-bank.xlsx.sheets=Summary|통합 거래내역
+.omo/evidence/sample-bank.xlsx.Summary.headers=ignored
+.omo/evidence/sample-bank.xlsx.통합 거래내역.headers=거래일시|은행명|계좌번호|계좌 별칭|입금액|출금액|거래후잔액|적요|거래유형

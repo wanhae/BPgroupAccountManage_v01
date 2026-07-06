@@ -1,0 +1,76 @@
+﻿# Invocation: git status --short; git diff --stat; artifact sizes
+## git status --short
+ M .omo/plans/bp-excel-upload-annotations.md
+?? .env.example
+?? .gitignore
+?? .omo/boulder.json
+?? .omo/evidence/
+?? .omo/start-work/
+?? README.md
+?? eslint.config.mjs
+?? next-env.d.ts
+?? next.config.mjs
+?? package-lock.json
+?? package.json
+?? playwright.config.ts
+?? prisma.config.ts
+?? prisma/
+?? scripts/
+?? src/
+?? tests/
+?? tsconfig.json
+?? vitest.config.ts
+## git diff --stat
+warning: in the working copy of '.omo/plans/bp-excel-upload-annotations.md', LF will be replaced by CRLF the next time Git touches it
+ .omo/plans/bp-excel-upload-annotations.md | 24 ++++++++++++------------
+ 1 file changed, 12 insertions(+), 12 deletions(-)
+## audit artifact sizes
+
+Name                                       Length
+----                                       ------
+00-env-snapshot.txt                          2028
+01-npm-verify.txt                            2436
+01-npm-verify-tail.txt                       2481
+02-npm-build.txt                              981
+02-npm-build-tail.txt                         985
+03-design-tokens.txt                          389
+04-chart-import-scan.txt                      329
+05-built-artifact-chart-scan.txt              347
+06-built-chart-context.txt                   4043
+07-full-flow-cleanup-before.txt                64
+08-e2e-reset-before.txt                         0
+09-db-summary-before.txt                      210
+10-server-start.txt                           150
+11-playwright-full-flow.txt                  2441
+12-db-summary-after-full-flow.txt             210
+13-preview-after-full-flow.txt                128
+14-e2e-seed-for-api.txt                         0
+15-probe-ids.json                             223
+15-probe-ids-debug.txt                       1754
+16-curl-strict-extra-field.txt                416
+17-curl-xss-tag.txt                           367
+18-api-readback-after-xss.json               1717
+19-curl-strict-extra-field-real-id.txt        346
+20-curl-xss-tag-real-id.txt                   388
+21-api-readback-after-xss.json                586
+22-xss-tag-render.png                       77132
+23-script-text-render.png                   74074
+24-playwright-adversarial-render.txt          864
+25-playwright-adversarial-render-rerun.txt    552
+26-cleanup.txt                               1068
+27-final-state.txt                            782
+adversarial-render.spec.ts                   1424
+full-flow-table-768.png                     64312
+full-flow-tags-1280.png                     84614
+full-flow-upload-375.png                    38142
+playwright-audit.config.ts                    397
+probe-ids.ts                                  787
+readback.ts                                  1207
+server-3138.err.log                             0
+server-3138.out.log                           181
+server-3138.pid                                 7
+strict-extra-field-payload.json               162
+xss-tag-payload.json                          149
+
+
+

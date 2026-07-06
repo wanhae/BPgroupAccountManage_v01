@@ -1,0 +1,62 @@
+DoneClaim: Korean Excel header alias mojibake blocker fixed
+Worktree: D:/vibecoding/BPgroupAccountManage_v01
+Date: 2026-07-03
+
+Root cause:
+- Tax and bank parser alias tables used mojibake header strings plus English canonical names, so real Korean workbook headers from the approved plan were not accepted.
+- Parser tests and sample workbook generation mirrored those mojibake strings, so they passed without exercising the documented Korean Excel contract.
+- The parser boundary is async ExcelJS-based, while some test/QA workbook call sites were stale synchronous/xlsx fixtures.
+
+Changed files:
+- src/features/uploads/parse-tax-invoices.ts: replaced mojibake aliases with Korean aliases and English canonical aliases; removed mojibake invoice-direction normalization fallback.
+- src/features/uploads/parse-bank-transactions.ts: replaced mojibake aliases with Korean aliases and English canonical aliases; kept required sheet name as exactly "통합 거래내역".
+- src/features/uploads/parse-workbook.ts: passed an ArrayBuffer copy to ExcelJS load for TypeScript compatibility.
+- tests/uploads/parsers.test.ts: now generates ExcelJS workbooks, awaits async parsers, and tests primary Korean, alternate Korean, English canonical aliases, and exact "통합 거래내역" sheet behavior.
+- tests/api/upload-test-helpers.ts: migrated workbook fixture generation to ExcelJS and restored exact Korean integrated bank sheet name.
+- scripts/qa/make-sample-workbooks.ts: migrated sample generation to ExcelJS and real Korean headers.
+- scripts/qa/parse-sample-workbooks.ts: awaits async parser calls.
+
+Red evidence:
+- Scenario: parser tests after changing the test contract to real Korean headers, before parser alias fixes.
+- Invocation: cmd /c "npm run test -- tests/uploads/parsers.test.ts --run"
+- Observable: failed with MissingRequiredColumnError for write_date alias "작성일자" and transaction_at alias "거래일시".
+- Artifact: .omo/evidence/global-context-red-parsers.txt
+
+Green commands:
+- Scenario: parser tests accept Korean and canonical headers.
+- Invocation: npm.cmd run test -- tests/uploads/parsers.test.ts --run
+- Observable: 1 test file passed, 6 tests passed.
+- Artifact: .omo/evidence/global-context-green-parsers.txt
+- Scenario: project typecheck.
+- Invocation: npm.cmd run typecheck
+- Observable: tsc --noEmit exited 0.
+- Artifact: .omo/evidence/global-context-typecheck.txt
+- Scenario: pure LOC post-write check.
+- Invocation: awk pure-LOC check over changed files.
+- Observable: touched authored TS files are under 250 pure LOC; tests/uploads/parsers.test.ts is 247.
+- Artifact: .omo/evidence/global-context-loc.txt
+- Scenario: UTF-8 Korean string and mojibake marker scan.
+- Invocation: Node UTF-8 scan over upload parser/test/sample surfaces using escaped codepoint needles.
+- Observable: every required Korean alias and "통합 거래내역" present; targeted mojibake markers absent; literal \uXXXX source escapes absent.
+- Artifact: .omo/evidence/global-context-unicode-scan.txt
+
+Sample workbook regeneration and parse evidence:
+- Scenario: regenerate Korean sample workbooks.
+- Invocation: npx.cmd tsx scripts/qa/make-sample-workbooks.ts .omo/evidence
+- Observable: sample workbooks written to .omo/evidence.
+- Artifact: .omo/evidence/global-context-make-samples.txt
+- Binary artifacts: .omo/evidence/sample-tax.xlsx, .omo/evidence/sample-bank.xlsx, .omo/evidence/bad-bank-missing-sheet.xlsx
+- Scenario: parse regenerated sample workbooks.
+- Invocation: npx.cmd tsx scripts/qa/parse-sample-workbooks.ts .omo/evidence/sample-tax.xlsx .omo/evidence/sample-bank.xlsx
+- Observable: tax.rows=2, tax.errors=0, bank.rows=2, bank.errors=0, hashes printed.
+- Artifact: .omo/evidence/global-context-parse-samples.txt
+- Scenario: inspect generated workbook sheet names and headers.
+- Invocation: node ExcelJS inspection of .omo/evidence/sample-tax.xlsx and .omo/evidence/sample-bank.xlsx.
+- Observable: sample-bank.xlsx sheets are "Summary|통합 거래내역"; integrated sheet headers are "거래일시|은행명|계좌번호|계좌 별칭|입금액|출금액|거래후잔액|적요|거래유형".
+- Artifact: .omo/evidence/global-context-sample-inspect.txt
+
+Cleanup:
+- Removed temporary xlsx dependency after confirming the parser boundary is ExcelJS-based.
+- Final UTF-8 scan found no targeted mojibake aliases and no literal Unicode escape placeholders.
+- Final status/evidence file existence check captured generated logs and workbook binaries.
+- Artifact: .omo/evidence/global-context-final-status.txt

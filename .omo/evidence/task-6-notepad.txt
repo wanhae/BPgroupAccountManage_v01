@@ -1,0 +1,65 @@
+Task: Todo 6 transaction table APIs and UI with raw read-only fields
+
+Changed files:
+- src/app/api/transactions/tax-invoices/route.ts
+- src/app/api/transactions/bank-transactions/route.ts
+- src/app/transactions/page.tsx
+- src/features/transactions/transaction-api.ts
+- src/features/transactions/transaction-query-schemas.ts
+- src/features/transactions/transaction-query-service.ts
+- src/features/transactions/transaction-query-types.ts
+- src/features/transactions/transaction-table-columns.tsx
+- src/features/transactions/transaction-table-controls.tsx
+- src/features/transactions/transactions-table.tsx
+- tests/api/transactions.test.ts
+- tests/api/transaction-test-helpers.ts
+- tests/e2e/transactions-table.spec.ts
+- scripts/qa/seed-transactions-e2e.ts
+
+Success criteria evidence:
+- Scenario: failing-first API route coverage before implementation.
+  Invocation: npm.cmd run test -- tests/api/transactions.test.ts --run
+  Binary observable: exit 1, missing transaction route module.
+  Artifact: .omo/evidence/task-6-red-api.txt
+- Scenario: paged tax invoice and bank transaction read APIs, search, sorting, malformed query rejection.
+  Invocation: npm.cmd run test -- tests/api/transactions.test.ts --run
+  Binary observable: exit 0, 3 tests passed.
+  Artifact: .omo/evidence/task-6-api-test.txt
+- Scenario: TypeScript verification for Todo 6 and workspace after parallel work settled.
+  Invocation: npm.cmd run typecheck
+  Binary observable: exit 0.
+  Artifact: .omo/evidence/task-6-typecheck.txt
+- Scenario: ESLint verification.
+  Invocation: npm.cmd run lint
+  Binary observable: exit 0 with one TanStack Table React Compiler warning for useReactTable.
+  Artifact: .omo/evidence/task-6-lint.txt
+- Scenario: browser table QA for /transactions source tabs, filters, sorting, row selection, raw readonly cells, pagination.
+  Invocation: npx.cmd playwright test tests/e2e/transactions-table.spec.ts --project=chromium --reporter=line with PLAYWRIGHT_BASE_URL=http://127.0.0.1:3001
+  Binary observable: exit 0, 1 test passed.
+  Artifacts: .omo/evidence/task-6-table.txt, .omo/evidence/task-6-table-1280.png, .omo/evidence/task-6-raw-readonly.txt
+
+Adversarial QA:
+- malformed query params/search filters: covered by API test rejecting invalid page and source-specific sort.
+- untrusted DB text displayed safely: E2E checks literal Alpha <script>alert(1)</script> cell is escaped and no dialog executes.
+- stale state/fixture reset: API resetUploadApiState and E2E seed reset script run before/after tests.
+- dirty worktree: task files are untracked alongside prior Todo 1-5 work; no unrelated files reverted.
+- hung_long_commands/dev server: stale .next/dev cache was removed after verifying no PID or port listener; task server on 3001 was stopped.
+- flaky_tests: no sleeps; Playwright uses role assertions and poll for DOM escape.
+- misleading_success_output/browser assertions+DB counts: API tests assert DB-backed counts and response rows; E2E asserts actual browser cells.
+- repeated interruptions: newest request remained Todo 6 only; no Upload Center/tag/dashboard scope added.
+
+Cleanup:
+- Stopped task-owned Next dev server on 3001.
+- Verified no TCP listener remained on port 3001.
+- E2E afterEach reset removed Todo 6 fixture rows.
+
+Post-write review:
+- Largest source file: src/features/transactions/transaction-query-service.ts at 236 pure LOC, warning band below the 250 defect threshold.
+- Single responsibility: query schemas/API/service/types/table columns/table controls/table surface are split by responsibility.
+- Boundary purity: route handlers parse URL params with Zod before service calls.
+- Variant discrimination: source type handling uses switch/conditional narrowing; no unhandled tagged variant in service route flow.
+- Escape hatches: rg found no as any, @ts-ignore, or @ts-expect-error in Todo 6 files.
+- Raw mutation: Todo 6 adds read-only query APIs only; no raw update/delete helpers added.
+
+Risks:
+- ESLint reports a warning because React Compiler skips TanStack Table useReactTable, a known headless table hook compatibility warning. Lint exits 0.

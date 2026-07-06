@@ -1,0 +1,75 @@
+DoneClaim: global code-quality rerun blocker fixed
+=================================================
+
+Root cause
+----------
+`tests/api/upload-test-helpers.ts` reset API test state by deleting every row from
+`annotationAuditLog`, `transactionAnnotation`, `bankTransaction`, `taxInvoice`,
+and `uploadBatch`. The API tests run through the normal Prisma client, which
+defaults to `file:./prisma/dev.db`, so the helper could erase unrelated local or
+QA data and hide fixture contamination.
+
+Changed files
+-------------
+- `tests/api/upload-test-helpers.ts`
+  - Replaced global raw/upload/annotation table wipes with fixture-scoped cleanup.
+  - Cleanup now derives fixture organizations by the `Upload API ` prefix, finds
+    tax invoice and bank transaction IDs under those organizations, deletes
+    annotation audit/annotation rows for those source IDs only, then deletes raw
+    rows, batches, and organizations by fixture organization IDs.
+- `tests/api/upload-test-helpers.test.ts`
+  - Added a DB safety regression test that creates a non-fixture sentinel
+    organization, batch, tax invoice, annotation, and audit log, runs
+    `resetUploadApiState()`, and asserts all sentinel rows remain.
+
+Red evidence captured
+---------------------
+- Report artifact: `.omo/evidence/global-review-rerun-code-quality.txt`
+  - Status was `codeQualityStatus: BLOCK`.
+  - High blocker named `tests/api/upload-test-helpers.ts` global deletion of
+    shared raw/upload/annotation tables while tests use the default local dev DB.
+- Pre-fix code observed before edit:
+  - `tests/api/upload-test-helpers.ts:161-169` called unscoped
+    `deleteMany()` on `annotationAuditLog`, `transactionAnnotation`,
+    `bankTransaction`, `taxInvoice`, and `uploadBatch`, then only scoped
+    organization deletion by `Upload API `.
+
+Green evidence
+--------------
+- Scenario: focused DB safety probe for API cleanup.
+  - Invocation: `npm.cmd run test -- --run tests/api/upload-test-helpers.test.ts`
+  - Binary observable: exit 0; `1 passed (1)`.
+  - Captured scenario: non-fixture sentinel rows in `prisma/dev.db` survive
+    `resetUploadApiState()`.
+- Scenario: TypeScript compile gate.
+  - Invocation: `npm.cmd run typecheck`
+  - Binary observable: exit 0; `tsc --noEmit`.
+- Scenario: full Vitest suite.
+  - Invocation: `npm.cmd run test -- --run`
+  - Binary observable: exit 0; `10 passed (10)`, `44 passed (44)`.
+- Scenario: focused API/upload rerun.
+  - Invocation: `npm.cmd run test -- --run tests/api`
+  - Binary observable: exit 0; `5 passed (5)`, `29 passed (29)`.
+- Scenario: overbroad cleanup pattern check.
+  - Invocation: exact-string scan for `annotationAuditLog.deleteMany()`,
+    `transactionAnnotation.deleteMany()`, `bankTransaction.deleteMany()`,
+    `taxInvoice.deleteMany()`, and `uploadBatch.deleteMany()` in
+    `tests/api/upload-test-helpers.ts`.
+  - Binary observable: all five exact unscoped calls reported `ABSENT`.
+
+Cleanup receipt
+---------------
+- `.debug-journal.md`: absent.
+- `.git/info/exclude`: no `.debug-journal.md` or `debug-journal` entry present.
+- No `.xls` scope mismatch was touched.
+
+Risks and notes
+---------------
+- API tests still use the local SQLite database; the safety fix is scoped cleanup,
+  not a dedicated test DB. The new regression covers the required invariant that
+  non-fixture dev DB rows are not deleted by the API reset helper.
+- The cleanup contract depends on API fixture organizations continuing to use the
+  `Upload API ` prefix. Existing API fixtures do so through `createOrganization()`
+  and `seedTransactionRows()`.
+- `tests/api/upload-test-helpers.ts` pure LOC after the change is 198; the new
+  regression test is 92 pure LOC.

@@ -1,0 +1,13 @@
+SCENARIO: app shell renders not-found state
+DEV_SERVER: npm run dev -- --hostname 127.0.0.1 --port 3000
+URL: http://127.0.0.1:3000/missing-route
+COMMAND: npx playwright test tests/e2e/not-found.spec.ts --project=chromium --reporter=line
+
+Running 1 test using 1 worker
+
+
+(node:29496) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/1] [chromium] › tests\e2e\not-found.spec.ts:3:5 › shows a scoped not-found state when the route is missing
+  1 passed (1.6s)

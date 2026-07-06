@@ -1,0 +1,223 @@
+Global Debugging Gate Runtime Audit Rerun
+Date: 2026-07-03
+Worktree: D:/vibecoding/BPgroupAccountManage_v01
+Verdict: PASS
+
+Hypotheses
+1. ExcelJS migration broke parser/upload behavior or only tests pass with generated workbooks.
+   Verdict: REFUTED.
+   Observed values: parser CLI returned tax.rows=2, tax.errors=0, bank.rows=2, bank.errors=0. Runtime curl preview returned HTTP/1.1 200 OK and previewId=29d5d5af-5124-4b67-8a9e-0d891c2570a8. Runtime confirm with JSON file body returned HTTP/1.1 200 OK and counts totalRows=2, insertedRows=2, duplicateRows=0, errorRows=0. Playwright full flow uploaded tax and bank workbooks through the browser and passed.
+
+2. .xls rejection causes an unhandled/unclear runtime error or conflicts with user flow.
+   Verdict: REFUTED.
+   Observed values: curl -i multipart upload using filename=legacy.xls returned HTTP/1.1 400 Bad Request with JSON {"error":"Only .xlsx Excel workbooks are supported."}. Server continued to handle later preview/confirm and Playwright requests.
+
+3. previewId UUID validation can still be bypassed at filesystem path construction or confirm route.
+   Verdict: REFUTED.
+   Observed values: confirm probes for ../../outside, ..%2f..%2foutside, C:\temp\outside, and UUID-plus-json all returned HTTP/1.1 400 Bad Request with invalid_format uuid errors. A valid-but-missing UUID returned HTTP/1.1 404 Not Found with {"error":"Preview was not found."}. Preview directory after adversarial probes contained only the expected consumed artifact from the successful valid confirm; after cleanup it contained no preview files.
+
+4. absolute DB URL/full-flow cleanup can still hide stale fixture state across process cwd/server start.
+   Verdict: REFUTED after one stale-state distinguishing rerun.
+   Observed values: baseline with DATABASE_URL=file:D:/vibecoding/BPgroupAccountManage_v01/prisma/dev.db had organizations=2, uploadBatches=0, taxInvoices=0, bankTransactions=0, annotations=0, auditLogs=0. First Playwright attempt showed Task 8 org was not present, so prepare was rerun and immediately read back Task 8 Full Flow in the same DB. Playwright then passed full flow. DB assertion returned taxRows=Alpha Co|Beta Co, bankRows=Customer deposit|Vendor payout, uploadBatches=tax_invoice:2|bank_transaction:2, bankAnnotations=분류완료|분류완료+검토+urgent, bankTagAuditLogs=3. Cleanup readback returned Task 8 counts all zero and final global upload counts back to organizations=2, uploadBatches=0, taxInvoices=0, bankTransactions=0, annotations=0, auditLogs=0.
+
+Checks Run
+- Parser sample generation and parse: npx.cmd tsx scripts/qa/make-sample-workbooks.ts .omo/evidence/global-debug-rerun-runtime-audit; npx.cmd tsx scripts/qa/parse-sample-workbooks.ts sample-tax.xlsx sample-bank.xlsx.
+- HTTP API xlsx flow: curl.exe -i -sS -X POST http://localhost:3107/api/uploads/preview multipart form, then curl.exe -i -sS -X POST http://localhost:3107/api/uploads/confirm with JSON file body.
+- HTTP API .xls rejection: curl.exe -i -sS -X POST http://localhost:3107/api/uploads/preview multipart form with filename=legacy.xls.
+- HTTP API previewId adversarial probes: curl.exe -i -sS -X POST http://localhost:3107/api/uploads/confirm for traversal, encoded traversal, Windows absolute path, UUID-plus-json, and missing valid UUID.
+- Browser full flow: npx.cmd playwright test --config .omo/evidence/global-debug-rerun-runtime-audit/playwright.audit.config.ts full-flow-playwright.spec.ts --headed --project=chromium --workers=1.
+- DB readbacks: npx.cmd tsx .omo/evidence/global-debug-rerun-runtime-audit/db-probe.ts before/after counts, task counts, and cleanup.
+- Design/security drift audit: npm.cmd ls xlsx exceljs; source scan for xlsx/chart/previewArtifactPath; node scripts/qa/check-design-tokens.mjs.
+
+manualQa
+surfaceEvidence:
+- scenarioId: SE-01
+  criterionRef: ExcelJS parser sample generation/parse
+  surface: CLI parser through scripts/qa/parse-sample-workbooks.ts
+  exactInvocation: npx.cmd tsx scripts/qa/parse-sample-workbooks.ts .omo/evidence/global-debug-rerun-runtime-audit/sample-tax.xlsx .omo/evidence/global-debug-rerun-runtime-audit/sample-bank.xlsx
+  verdict: PASS
+  artifactRefs: [A01, A02]
+- scenarioId: SE-02
+  criterionRef: .xlsx accepted behavior
+  surface: HTTP API /api/uploads/preview and /api/uploads/confirm
+  exactInvocation: curl.exe -i -sS -X POST http://localhost:3107/api/uploads/preview -F organizationId=cmr4er5ii0000ycvd2omc1jcx -F sourceType=tax_invoice -F file=@sample-tax.xlsx;filename=runtime-tax.xlsx, then curl.exe -i -sS -X POST http://localhost:3107/api/uploads/confirm -H content-type:application/json --data-binary @06-confirm-body.json
+  verdict: PASS
+  artifactRefs: [A03, A04, A05]
+- scenarioId: SE-03
+  criterionRef: Upload API/full-flow Playwright
+  surface: Browser UI /uploads and /transactions
+  exactInvocation: npx.cmd playwright test --config .omo/evidence/global-debug-rerun-runtime-audit/playwright.audit.config.ts full-flow-playwright.spec.ts --headed --project=chromium --workers=1
+  verdict: PASS
+  artifactRefs: [A15, A16, A17, A18]
+- scenarioId: SE-04
+  criterionRef: Absolute SQLite DATABASE_URL readbacks and deterministic cleanup
+  surface: Prisma DB readback via db-probe.ts and scripts/qa/full-flow.ts
+  exactInvocation: DATABASE_URL=file:D:/vibecoding/BPgroupAccountManage_v01/prisma/dev.db npx.cmd tsx scripts/qa/full-flow.ts assert; cleanup; db-probe.ts all-counts
+  verdict: PASS
+  artifactRefs: [A06, A18, A19, A20, A21, A22]
+- scenarioId: SE-05
+  criterionRef: Design/audit check for xlsx/chart/security drift
+  surface: Dependency/source/design audit
+  exactInvocation: npm.cmd ls xlsx exceljs; source scan; node scripts/qa/check-design-tokens.mjs
+  verdict: PASS
+  artifactRefs: [A23, A24, A25]
+
+adversarialCases:
+- scenarioId: ADV-01
+  criterionRef: .xls rejected behavior
+  adversarialClass: Legacy file extension with valid xlsx bytes but filename=legacy.xls
+  expectedBehavior: Controlled 400 JSON error, no server crash, no preview stored.
+  verdict: PASS
+  artifactRefs: [A07, A08, A22]
+- scenarioId: ADV-02
+  criterionRef: previewId path traversal
+  adversarialClass: ../../outside
+  expectedBehavior: Controlled 400 before path construction side effect.
+  verdict: PASS
+  artifactRefs: [A09, A14]
+- scenarioId: ADV-03
+  criterionRef: previewId encoded traversal
+  adversarialClass: ..%2f..%2foutside
+  expectedBehavior: Controlled 400 before path construction side effect.
+  verdict: PASS
+  artifactRefs: [A10, A14]
+- scenarioId: ADV-04
+  criterionRef: previewId absolute Windows path
+  adversarialClass: C:\temp\outside
+  expectedBehavior: Controlled 400 before path construction side effect.
+  verdict: PASS
+  artifactRefs: [A11, A14]
+- scenarioId: ADV-05
+  criterionRef: previewId UUID suffix/path construction
+  adversarialClass: 00000000-0000-4000-8000-000000000000.json
+  expectedBehavior: Controlled 400; suffix not accepted as artifact name.
+  verdict: PASS
+  artifactRefs: [A12, A14]
+- scenarioId: ADV-06
+  criterionRef: valid UUID missing artifact
+  adversarialClass: valid UUID with no preview artifact
+  expectedBehavior: Controlled 404 Preview was not found.
+  verdict: PASS
+  artifactRefs: [A13]
+
+artifactRefs:
+- id: A01
+  kind: transcript
+  description: ExcelJS sample workbook generation.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/01-generate-workbooks.txt
+- id: A02
+  kind: transcript
+  description: Parser readback counts and row hashes.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/02-parse-sample-workbooks.txt
+- id: A03
+  kind: curl-i
+  description: Valid xlsx preview HTTP response.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/05-curl-valid-xlsx-preview.txt
+- id: A04
+  kind: curl-i
+  description: Initial inline JSON confirm false-start showing shell quoting parse failure; not counted as product evidence.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/06-curl-valid-xlsx-confirm.txt
+- id: A05
+  kind: curl-i
+  description: Valid xlsx confirm HTTP 200 response using JSON file body.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/07-curl-valid-xlsx-confirm-filebody.txt
+- id: A06
+  kind: db-readback
+  description: Baseline DB counts before runtime checks.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/03-db-before.txt
+- id: A07
+  kind: curl-i
+  description: Legacy .xls preview rejection response.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/08-curl-legacy-xls-preview.txt
+- id: A08
+  kind: db-readback
+  description: DB counts after API probes.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/11-db-after-api-probes.json
+- id: A09
+  kind: curl-i
+  description: previewId traversal confirm rejection.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/09-curl-confirm-traversal.txt
+- id: A10
+  kind: curl-i
+  description: previewId encoded traversal confirm rejection.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/09-curl-confirm-encoded-traversal.txt
+- id: A11
+  kind: curl-i
+  description: previewId absolute Windows path confirm rejection.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/09-curl-confirm-absolute-windows.txt
+- id: A12
+  kind: curl-i
+  description: previewId UUID-plus-json confirm rejection.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/09-curl-confirm-uuid-plus-json.txt
+- id: A13
+  kind: curl-i
+  description: Missing valid UUID confirm 404 response.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/09-curl-confirm-missing-valid-uuid.txt
+- id: A14
+  kind: filesystem-readback
+  description: Preview directory after adversarial probes.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/10-preview-dir-after-adversarial.txt
+- id: A15
+  kind: playwright-log
+  description: Browser full-flow action log.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/13-playwright-action-log.txt
+- id: A16
+  kind: screenshot
+  description: Browser upload page after tax and bank imports.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/13-playwright-uploads.png
+- id: A17
+  kind: screenshot
+  description: Browser transactions page after bulk and single-row tag edits.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/13-playwright-transactions.png
+- id: A18
+  kind: playwright-transcript
+  description: Passing headed Chromium full-flow test transcript.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/19-playwright-full-flow-after-prepare.txt
+- id: A19
+  kind: db-readback
+  description: Full-flow assertion DB readback.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/20-full-flow-assert.txt
+- id: A20
+  kind: transcript
+  description: Full-flow cleanup command output.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/21-full-flow-cleanup.txt
+- id: A21
+  kind: db-readback
+  description: Task fixture counts after cleanup.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/22-task-counts-after-cleanup.json
+- id: A22
+  kind: db-readback
+  description: Final global DB counts after all cleanup.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/30-final-db-counts.json
+- id: A23
+  kind: dependency-audit
+  description: npm dependency tree for xlsx/exceljs.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/25-npm-ls-xlsx-exceljs.txt
+- id: A24
+  kind: source-audit
+  description: Source scan for xlsx/chart/previewArtifactPath drift.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/26-source-audit-xlsx-chart-security.txt
+- id: A25
+  kind: design-audit
+  description: Project design-token and chart package audit.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/28-design-token-chart-audit.txt
+- id: A26
+  kind: filesystem-readback
+  description: Preview directory after cleanup.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/27-preview-dir-after-cleanup.txt
+- id: A27
+  kind: port-readback
+  description: Dev server port cleanup confirmation.
+  path: .omo/evidence/global-debug-rerun-runtime-audit/29-port-cleanup.txt
+
+Cleanup
+- Full-flow Task 8 fixtures removed: organizations=0, uploadBatches=0, taxInvoices=0, bankTransactions=0, annotations=0, auditLogs=0 for Task 8 selectors.
+- Curl-created runtime-tax.xlsx batch removed: removedRuntimeTaxBatches=1.
+- Final DB counts: organizations=2, uploadBatches=0, taxInvoices=0, bankTransactions=0, annotations=0, auditLogs=0.
+- Preview directory cleanup: NO_PREVIEW_FILES_AFTER_CLEANUP.
+- Root Playwright output cleanup: test-results and playwright-report removed.
+- Dev server cleanup: PORT_3107_NOT_LISTENING.
+
+Notes
+- One curl confirm false start returned HTTP 500 because the inline PowerShell JSON body was malformed; rerun with --data-binary @06-confirm-body.json returned HTTP 200. This is recorded as artifact A04 but excluded from product PASS criteria.
+- One Playwright false start occurred because Task 8 org was not visible after the first prepare/readback window. The distinguishing rerun immediately verified Task 8 Full Flow in the DB before the passing browser flow. Final cleanup confirmed no stale fixture state remained.

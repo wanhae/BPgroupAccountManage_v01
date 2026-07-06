@@ -1,0 +1,80 @@
+GLOBAL REVIEW LANE 5 - CONTEXT MINING REPORT
+=============================================
+
+Verdict: FAIL
+Worktree: D:/vibecoding/BPgroupAccountManage_v01
+Report path: .omo/evidence/global-review-context.txt
+Review date: 2026-07-03
+
+Scope Reviewed
+--------------
+- Goal/plan: .omo/plans/bp-excel-upload-annotations.md
+- Long-term PRD: prd.md
+- Design source: DESIGN.md
+- README: README.md
+- Authored implementation/test/script/schema files under src/, tests/, scripts/, prisma/, package.json
+- Local git history: git log/show for a18d204, ce961c4, 31e77c4
+- Evidence artifacts were listed but not trusted as proof of correctness.
+- GitHub/external systems were not used; local git history was available and sufficient for this lane.
+
+Skill-Perspective Check
+-----------------------
+- Loaded/consulted remove-ai-slops skill: YES.
+- Loaded/consulted programming skill: YES.
+- Loaded TypeScript programming reference: YES, because the changed authored surface is TypeScript/TSX.
+- remove-ai-slops perspective violation: YES. Parser tests and sample workbook generation mirror the implementation's mojibake header constants instead of the user/PRD Korean contract, creating false confidence.
+- programming perspective violation: YES. The Excel parser boundary does not parse the documented external Korean headers, and tests do not lock the real boundary contract.
+
+Sources Searched
+----------------
+- `prd.md`: upload/import requirements, duplicate row_hash fields, raw data immutability, annotation/audit scope, dashboard/forecast/master-data requirements and phases.
+- `DESIGN.md`: color tokens, Sofia Sans fallback, spacing/radius rules, responsive breakpoints.
+- `README.md`: run/verification instructions and chart deferral note.
+- `.omo/plans/bp-excel-upload-annotations.md`: first-slice scope, must-have/must-not-have guardrails, header aliases, raw immutability, tags-only editing, local actor, chart/dashboard deferral, responsive QA.
+- `src/features/uploads/*`, `tests/uploads/parsers.test.ts`, `scripts/qa/make-sample-workbooks.ts`: parser contracts and sample data.
+- `src/lib/db/*`, `src/app/api/*`, `src/features/annotations/*`, `src/features/transactions/*`, `tests/api/*`, `tests/e2e/*`: raw immutability, tag edit APIs, audit logging, transaction tables.
+- `prisma/schema.prisma`: raw tables, annotation fields, audit log table.
+- Local git history: commits only add `prd.md`, `DESIGN.md`, and the plan; implementation files are currently untracked.
+
+Findings By Severity
+--------------------
+
+CRITICAL
+- `src/features/uploads/parse-tax-invoices.ts:44` to `src/features/uploads/parse-tax-invoices.ts:52` and `src/features/uploads/parse-bank-transactions.ts:49` to `src/features/uploads/parse-bank-transactions.ts:57` do not contain the proper Korean Excel column aliases required by the approved first slice and PRD. Searches for the documented Korean headers such as `작성일자`, `발급일자`, `거래일시`, `은행명`, `입금액`, `출금액`, `거래후잔액`, `적요`, and `거래유형` in the parser/test/sample scope found no matches except the integrated sheet name. The parser aliases are mojibake strings plus English canonical names. This blocks completion because real Korean Excel files matching the PRD/header-alias contract will fail required-column mapping.
+- `tests/uploads/parsers.test.ts:13` to `tests/uploads/parsers.test.ts:55` and `scripts/qa/make-sample-workbooks.ts:28` to `scripts/qa/make-sample-workbooks.ts:79` mirror those mojibake aliases, so the tests and generated sample workbooks do not verify the real PRD Korean header contract. This is a false-confidence test issue directly tied to the blocker above.
+
+HIGH
+- None beyond the CRITICAL blocker.
+
+MEDIUM
+- The Prisma schema and read model include future annotation fields (`businessSegmentId`, `categoryL1`, `categoryL2`, `cashflowClass`, `memo`, intercompany/consolidation/matching fields). This is not a blocker because the plan explicitly permits broader schema/service names for future compatibility, and API write schemas are strict tags-only.
+
+LOW
+- Local git history cannot reconstruct implementation decisions because the implementation files are untracked. This limits history mining but does not by itself block the first-slice completion decision.
+
+Discovered Context
+------------------
+- The approved plan intentionally narrows the PRD MVP to upload/preview/import, database-backed tables, read-only raw rows, tag annotation editing, audit logs, and responsive DESIGN.md UI.
+- Long-term PRD items for dashboards/charts, forecast, matching, master data, classification, allocation, production auth/roles, and broader annotation editing are deferred by the plan and should not block this first slice.
+- Raw transaction mutation is not exposed through authored repository helpers; source scans found no authored `taxInvoice.update` or `bankTransaction.update` calls outside generated Prisma client/test cleanup.
+- Tag update APIs are strict: extra non-tag annotation fields are rejected by Zod `.strict()` schemas, and writes go through tag-specific endpoints.
+- Audit logging for tag updates is implemented through `annotation_audit_logs` with actor, before value, after value, and timestamp fields; local actor `local-editor` is used.
+- Chart/dashboard deferral is respected in source: no authored chart imports were found; README documents that any installed `chart.js` is transitive Prisma tooling, not an app dependency.
+- Design tokens are centralized in `src/app/styles/tokens.css` with the required colors, Sofia Sans fallback, 8px spacing scale, radius tokens, and 375/768/1280 breakpoints. Tests/scripts include responsive screenshot checks.
+- TODO/FIXME/HACK search over changed authored app/test/script/schema/config files found no matches.
+
+Missed Requirements
+-------------------
+- Blocking missed requirement: the documented Korean Excel header aliases from `.omo/plans/bp-excel-upload-annotations.md:113` and PRD upload sections are not implemented/tested in the parser boundary. English canonical aliases are present, but the first-slice requirement explicitly included Korean aliases for tax invoice and bank transaction workbooks.
+
+Blocking Issues
+---------------
+- Fix the parser alias tables to include the proper Korean header strings from the plan/PRD, not mojibake substitutes.
+- Replace or augment parser tests and generated sample workbooks with proper Korean header rows so they fail if the documented upload contract is broken.
+
+Final Status
+------------
+codeQualityStatus: BLOCK
+recommendation: REQUEST_CHANGES
+blockers:
+- Proper Korean Excel header aliases required for this first slice are absent from parser/test/sample contracts.

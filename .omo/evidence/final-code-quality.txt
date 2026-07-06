@@ -1,0 +1,76 @@
+AdversarialVerify { verdict: "needs-fix", evidence: [".omo/evidence/final-code-quality.txt"], findings: ["BLOCKER: untracked zero-byte root artifact `match[1]))]` is present and is not ignored; it should not ship with the implementation.", "npm.cmd run lint exited 0 with 0 errors and 1 warning: React Compiler skipped memoization for TanStack Table `useReactTable()` at `src/features/transactions/transactions-table.tsx:98` (`react-hooks/incompatible-library`).", "npm.cmd run typecheck exited 0.", "npm.cmd run test -- --run exited 0: 7 test files passed, 29 tests passed.", "npm.cmd run build exited 0: Next.js production build completed and listed expected app/API routes.", "Authored source/test/script scan excluding ignored `src/generated/prisma/**` found no `as any`, `: any`, `@ts-ignore`, `@ts-expect-error`, `ts-nocheck`, `eslint-disable`, skipped tests, or focused tests. Generated Prisma client contains expected generated `any`/`ts-nocheck` but is ignored by `.gitignore`.", "Production raw mutation scan found no `taxInvoice.update/delete/upsert/updateMany/deleteMany` or `bankTransaction.update/delete/upsert/updateMany/deleteMany` calls under `src` excluding generated code. Raw delete/deleteMany hits are limited to test/QA cleanup scripts.", "Annotation API schemas are strict and accept only `sourceType`, `sourceId`/`sourceIds`, and `tags`; tests cover rejection of `categoryL1` and `cashflowClass` payloads. Service writes `tags` plus `confirmedBy`/`confirmedAt` metadata and audit rows, with no category/cashflow/memo/intercompany mutation path.", "Production dangerous HTML scan found no `dangerouslySetInnerHTML`, `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `eval`, `new Function`, `DOMParser`, or `srcdoc` in `src` excluding generated code. One `innerHTML` hit is in a Playwright test inspection only.", "Chart scan found no app source chart imports and no direct chart dependencies. `chart.js@4.5.1` is present only transitively via dev `prisma -> @prisma/studio-core`; `node scripts/qa/check-design-tokens.mjs` exited 0 and explicitly allows that Prisma Studio dev-tooling path.", "Oversized-module scan found no authored `.ts`, `.tsx`, or `.mjs` file over 250 pure LOC. Warning-band files at exactly 250 pure LOC: `scripts/qa/check-design-tokens.mjs` and `scripts/qa/print-annotation-audit.ts`.", "Direct remove-ai-slops/programming pass found no deletion-only tests, tests merely verifying a requested removal, tautological mocks, implementation-mirroring tests that replace behavioral coverage, unnecessary production extraction/parsing/normalization, or unresolved slop in the inspected code. Existing Task 8 code-review report explicitly covers programming and remove-ai-slops/overfit criteria, and direct inspection supports it."], confidence: 0.88 }
+
+recommendation: REJECT
+
+originalIntent: Final Verification F2 for `.omo/plans/bp-excel-upload-annotations.md`: independently verify code quality for the Excel upload/database/table/tag implementation by running lint, typecheck, tests, build, and adversarial source scans.
+
+desiredOutcome: The user should receive a trustworthy code-quality verdict showing whether the current workspace is ready from a code-quality perspective: green npm gates, no raw mutation leaks, no TypeScript escape hatches, no skipped tests, no oversized modules, no non-tag annotation editing path, no dangerous HTML, and no chart implementation/import/dependency drift.
+
+userOutcomeReview: The main code-quality gates are green and the authored code scans are mostly clean. Lint has one non-failing warning from React Compiler/TanStack Table interop. The tag APIs are strict against non-tag payload fields, raw transaction updates are not present in production source, and chart implementation/import drift was not found. However, the workspace contains a zero-byte untracked root file named `match[1]))]`, which is neither product code nor evidence and is not ignored. From a ship/readiness perspective, that is an unresolved artifact hygiene blocker.
+
+commands_run:
+- `npm.cmd run lint`: exit 0; 0 errors, 1 warning at `src/features/transactions/transactions-table.tsx:98` (`react-hooks/incompatible-library` for TanStack Table `useReactTable()`).
+- `npm.cmd run typecheck`: exit 0.
+- `npm.cmd run test -- --run`: exit 0; 7 files passed, 29 tests passed.
+- `npm.cmd run build`: exit 0; Next.js 16.2.10 production build completed.
+- `node scripts/qa/check-design-tokens.mjs`: exit 0; no top-level app chart dependencies, no app source chart imports, allowed transitive Prisma Studio `chart.js`, token checks pass.
+- `npm.cmd ls chart.js --all`: exit 0; `chart.js@4.5.1` only through `prisma@7.8.0 -> @prisma/studio-core@0.27.3`.
+- `npm.cmd explain chart.js`: exit 0; confirms dev Prisma Studio path.
+
+scan_results:
+- Escape hatches: authored scan excluding `src/generated/prisma/**` found no `as any`, `: any`, `Promise<any>`, `@ts-ignore`, `@ts-expect-error`, `ts-nocheck`, or `eslint-disable`; the only authored `any` regex hit was a test comment phrase.
+- Skipped/focused tests: no `.skip(`, `.only(`, `describe.skip`, `it.skip`, `test.skip`, `describe.only`, `it.only`, or `test.only` matches.
+- Raw mutation leaks: no production raw-table update/delete/upsert calls under `src`; cleanup deletes exist in QA/test scripts only.
+- Non-tag annotation mutation: strict Zod request schemas at `src/features/annotations/annotation-tag-api.ts:11` and `:17`; tag service upserts `tags` and confirmation metadata at `src/lib/db/transaction-annotations.ts:104` and `:164`; no user-editable non-tag PRD annotation fields are accepted or mutated.
+- Dangerous HTML: no production source matches; `tests/e2e/transactions-table.spec.ts:43` uses `innerHTML` only for test inspection.
+- Chart imports/dependencies: no app source imports; no direct package dependencies; transitive `chart.js` from Prisma Studio is documented and allowed by the checker.
+- Oversized modules: no authored source/test/script file exceeds 250 pure LOC; two QA scripts are exactly 250 pure LOC and should be split before future growth.
+- Generated code: `src/generated/prisma/` exists and contains generated `any`/`ts-nocheck`, but `.gitignore:11` ignores it, so it was excluded from authored-code findings.
+
+checked_artifact_paths:
+- `.omo/plans/bp-excel-upload-annotations.md`
+- `.gitignore`
+- `package.json`
+- `package-lock.json`
+- `tsconfig.json`
+- `eslint.config.mjs`
+- `next.config.mjs`
+- `playwright.config.ts`
+- `vitest.config.ts`
+- `prisma/schema.prisma`
+- `src/app/api/annotations/tags/route.ts`
+- `src/app/api/annotations/tags/bulk/route.ts`
+- `src/features/annotations/annotation-tag-api.ts`
+- `src/lib/db/transaction-annotations.ts`
+- `src/lib/db/tax-invoices.ts`
+- `src/lib/db/bank-transactions.ts`
+- `src/features/transactions/transaction-query-service.ts`
+- `src/features/transactions/transaction-table-columns.tsx`
+- `src/features/transactions/transactions-table.tsx`
+- `src/features/transactions/tag-editor.tsx`
+- `src/features/transactions/tag-editor-api.ts`
+- `src/features/uploads/upload-confirm-service.ts`
+- `src/features/uploads/upload-preview-service.ts`
+- `src/features/uploads/preview-store.ts`
+- `src/features/uploads/ui/upload-api.ts`
+- `scripts/qa/check-design-tokens.mjs`
+- `tests/api/annotations.test.ts`
+- `tests/api/uploads.test.ts`
+- `tests/db/raw-readonly.test.ts`
+- `tests/e2e/full-flow.spec.ts`
+- `.omo/evidence/task-8-code-review.md`
+- `.omo/evidence/task-8-reverify-gate-review.md`
+- `match[1]))]`
+
+blockers:
+- `match[1]))]` exists at repository root, is zero bytes, appears in `git status --short` as untracked, and is not covered by `.gitignore`. This is an accidental artifact that should be removed before approval.
+
+non_blocking_notes:
+- Lint exits 0 but has one warning: TanStack Table `useReactTable()` is flagged by React Compiler as incompatible with memoization. This should be tracked separately if React Compiler compatibility is a project goal, but it is not failing the current lint gate.
+- `scripts/qa/check-design-tokens.mjs` and `scripts/qa/print-annotation-audit.ts` are exactly 250 pure LOC. They are not over the hard limit, but they are at the ceiling.
+- `src/lib/db/transaction-annotations.ts` writes `confirmedBy` and `confirmedAt` when tags are updated. I treated these as metadata rather than user-editable non-tag annotation fields because strict schemas reject non-tag PRD fields and audit rows identify `fieldName: "tags"`.
+
+exact_evidence_gaps:
+- No gap in requested npm gate execution; all four requested commands were run in this verification.
+- No blocker from code/test/source scans other than the stray untracked root artifact.
+- The prior Task 8 rejected gate review remains in `.omo/evidence/task-8-gate-review.md`, but it is superseded by `.omo/evidence/task-8-reverify-gate-review.md` and by the current direct F2 pass.

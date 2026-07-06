@@ -1,0 +1,8 @@
+
+> bpgroup-account-manage@0.1.0 start
+> next start -p 3138
+
+▲ Next.js 16.2.10
+- Local:         http://localhost:3138
+- Network:       http://192.168.0.117:3138
+✓ Ready in 198ms

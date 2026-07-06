@@ -1,0 +1,124 @@
+recommendation: REJECT
+
+originalIntent:
+- Final Verification F1 for .omo/plans/bp-excel-upload-annotations.md.
+- Audit the completed Todo 1-8 implementation against every Must Have and Must NOT Have.
+- Confirm the first staged slice only: Excel upload, database-backed transaction tables, and tag annotation editing. No dashboards/charts/auth/forecast/classification/master-data/matching/non-tag editing.
+
+desiredOutcome:
+- User can upload tax invoice and bank transaction Excel files, preview new/duplicate/error rows, confirm valid imports into SQLite/Prisma, browse imported raw records in responsive read-only tables, and add/edit/bulk-apply tags with audit logs.
+- Raw uploaded transaction fields stay immutable after import.
+- Scope remains limited to upload/table/tag; future dashboard/chart work is only architectural/readme readiness, not implemented product.
+
+userOutcomeReview:
+- Product/plan behavior is materially present and evidenced. The plan now marks Todos 1-8 as complete. Current task-level reviews show repaired approvals for Todo 1, 2, 3, 4, 6, 7, 8 and a later Task 5 final gate approval superseding the earlier Task 5 rejection.
+- The current source contains the expected Next.js App Router app, Prisma SQLite schema, parsers, upload preview/confirm APIs, upload center, transaction table APIs/UI, tag-only annotation APIs/UI, QA scripts, and README chart-readiness note.
+- Browser evidence proves upload/table/tag flows at required breakpoints: task-8-upload-375.png, task-8-table-768.png, and task-8-tags-1280.png were inspected and are nonblank. The tag screenshot shows raw and annotation column grouping, persisted tag chips, and no non-tag edit controls.
+- However, the required direct remove-ai-slops/programming pass found unresolved oversized CSS production modules. Because the final gate policy requires rejecting unresolved slop, F1 cannot be confirmed even though the plan's user-facing feature checklist passes.
+
+checkedArtifactPaths:
+- .omo/plans/bp-excel-upload-annotations.md
+- package.json
+- README.md
+- prisma/schema.prisma
+- prisma/seed.ts
+- src/app/api/uploads/preview/route.ts
+- src/app/api/uploads/confirm/route.ts
+- src/app/api/uploads/batches/route.ts
+- src/app/api/annotations/tags/route.ts
+- src/app/api/annotations/tags/bulk/route.ts
+- src/features/uploads/parse-tax-invoices.ts
+- src/features/uploads/parse-bank-transactions.ts
+- src/features/uploads/upload-preview-service.ts
+- src/features/uploads/upload-confirm-service.ts
+- src/features/uploads/preview-store.ts
+- src/features/uploads/ui/upload-center.tsx
+- src/features/transactions/transaction-query-service.ts
+- src/features/transactions/transaction-table-columns.tsx
+- src/features/transactions/tag-editor.tsx
+- src/lib/db/transaction-annotations.ts
+- scripts/qa/check-design-tokens.mjs
+- tests/uploads/parsers.test.ts
+- tests/api/uploads.test.ts
+- tests/api/annotations.test.ts
+- tests/e2e/full-flow.spec.ts
+- .omo/evidence/task-1-reverify-gate-review.md
+- .omo/evidence/task-2-reverify-gate-review.md
+- .omo/evidence/task-3-reverify-gate-review.md
+- .omo/evidence/task-4-reverify-gate-review.md
+- .omo/evidence/task-5-final-gate-review.md
+- .omo/evidence/task-6-reverify-gate-review.md
+- .omo/evidence/task-7-reverify-gate-review.md
+- .omo/evidence/task-8-reverify-gate-review.md
+- .omo/evidence/task-8-verify.txt
+- .omo/evidence/task-8-build.txt
+- .omo/evidence/task-8-playwright.txt
+- .omo/evidence/task-8-design-token-check.txt
+- .omo/evidence/task-8-full-flow.txt
+- .omo/evidence/task-8-full-flow-db.txt
+- .omo/evidence/task-7-raw-unchanged.txt
+- .omo/evidence/task-6-raw-readonly.txt
+- .omo/evidence/task-4-upload-duplicate.txt
+- .omo/evidence/task-4-upload-bank-duplicate.txt
+- .omo/evidence/task-8-upload-375.png
+- .omo/evidence/task-8-table-768.png
+- .omo/evidence/task-8-tags-1280.png
+
+Must Have checklist:
+- PASS: Root Next.js App Router TypeScript app and required scripts exist in package.json: dev, build, start, lint, typecheck, test, verify, db:migrate, db:generate, db:seed, db:reset. Playwright/Vitest/Prisma config files are present.
+- PASS: DESIGN.md token check passes. Current `node scripts/qa/check-design-tokens.mjs` exits 0 and reports raw hex confined to token definitions/DESIGN.md and spacing tokenized.
+- PASS: Prisma SQLite schema includes organizations, upload_batches, tax_invoices, bank_transactions, transaction_annotations, and annotation_audit_logs with required unique constraints.
+- PASS: Seed script includes the two required organizations from the plan text.
+- PASS: Tax parser reads all sheets, maps required aliases, normalizes fields, computes row_hash from normalized duplicate fields, and emits row-level errors with row number/field/reason. Covered by tests/uploads/parsers.test.ts and task-3 evidence.
+- PASS: Bank parser requires the integrated transaction sheet, maps required aliases, normalizes signed amounts/duplicate fields, computes row_hash, and emits row-level errors. Covered by parser tests and bad-bank evidence.
+- PASS: Upload Center lets a local editor choose organization/source, upload .xlsx/.xls, see counts/preview/errors, confirm valid imports, and see batch history. Covered by task-5 and task-8 Playwright evidence.
+- PASS: Confirm API accepts previewId only, reads server-side preview artifacts, rejects invalid previews, imports valid non-duplicates transactionally, records upload_batches, and prevents double/duplicate import. Covered by tests/api/uploads.test.ts and task-4 duplicate evidence.
+- PASS: Transaction table APIs/UI list tax and bank rows with search/filter/sort/pagination/selection and raw/annotation grouping. Raw cells are rendered as text. Covered by task-6 raw-readonly and task-8 screenshots.
+- PASS: Single-row and bulk tag edits exist, persist JSON text tags in transaction_annotations, normalize trimmed unique tag strings preserving first-seen order, support Korean text/comma entry, and create annotation_audit_logs. Covered by tests/api/annotations.test.ts, task-7 raw-unchanged evidence, and task-8 DB evidence.
+- PASS: UI/API mutation surface for annotations is tag-only. Annotation routes use strict Zod schemas; tests reject categoryL1/cashflowClass payloads with no writes. Category/cashflow/memo appear only as read-only table/query fields.
+- PASS: Real browser QA evidence exists for upload, import, duplicate prevention, table display, raw read-only behavior, single tag edit, bulk tag edit, and responsive 375/768/1280 screenshots.
+- PASS: Chart-ready structure is present through reusable server query modules and isolated client components; README documents the future dashboard/chart path.
+
+Must NOT checklist:
+- PASS: No dashboard or KPI page/API found under src/app or src/features.
+- PASS with caveat: No top-level app chart dependency and no app source chart imports. chart.js exists only as Prisma Studio transitive dev tooling; current checker explicitly allows that path and fails app/runtime chart usage.
+- PASS: No production login, roles, sessions, auth pages, or auth APIs found. local-editor is used for audit/upload metadata.
+- PASS: No UI/API edit surface for business segment, category, cashflow_class, intercompany/consolidation flags, counterparty matching/master data, or business-number override. Strict tag payload schemas reject extra non-tag edit fields.
+- PASS: No product raw field update/delete helpers or taxInvoice/bankTransaction update calls found outside test/QA cleanup. Raw immutability evidence reports bankRawStable=true and taxRawStable=true.
+- PASS: Invalid rows disable/reject confirm. Upload UI requires errorRows=0 and API rejects previews with validation errors.
+- PASS: Confirm does not trust client-posted rows; strict confirmRequestSchema rejects extra rows.
+- PASS: No Streamlit, browser localStorage/sessionStorage persistence, or in-memory-only DB layer found.
+- PASS: No Tailwind dependency or source usage found.
+- PASS: Design-token checker passes for raw hex and spacing guardrails.
+- PASS: No emoji icon usage found; UI uses lucide-react icons/accessibility text.
+
+Completed Todos 1-8 audit:
+- PASS: Todo 1 app/toolchain shell approved by task-1-reverify-gate-review.md; app shell/not-found Playwright evidence exists.
+- PASS: Todo 2 DB/schema helpers approved by task-2-reverify-gate-review.md; code review/manual evidence exists.
+- PASS: Todo 3 parser layer approved by task-3-reverify-gate-review.md; prior custom XLSX slop was removed.
+- PASS: Todo 4 upload APIs approved by task-4-reverify-gate-review.md; strict confirm payload and duplicate protections are evidenced.
+- PASS: Todo 5 Upload Center approved by task-5-final-gate-review.md; it supersedes the earlier Task 5 reverify rejection by adding explicit overfit/slop coverage.
+- PASS: Todo 6 transaction tables approved by task-6-reverify-gate-review.md; raw cells are text-only and query service is reusable.
+- PASS: Todo 7 tag annotations approved by task-7-reverify-gate-review.md; strict non-tag rejection and cleanup blockers were repaired.
+- PASS: Todo 8 integrated QA approved by task-8-reverify-gate-review.md; chart.js transitive dev-tooling caveat is documented and current checker passes.
+
+Direct remove-ai-slops / programming pass:
+- PASS: Required skills consulted: omo:remove-ai-slops, omo:programming, and TypeScript programming reference.
+- PASS: No scoped product/test `as any`, `@ts-ignore`, `@ts-expect-error`, focused/skipped tests, dangerous HTML injection, localStorage/sessionStorage, chart source imports, dashboard/auth scope drift, or non-tag mutation routes found. Matches for console.log are confined to QA scripts. One innerHTML match is in an E2E assertion checking escaping.
+- PASS: No TypeScript/TSX/MTS/CTS source/test/script file outside generated Prisma exceeds 250 pure LOC.
+- PASS: Tests inspected are behavior-facing: parser tests assert normalized values/hashes/errors; API tests assert status/persistence/no writes; E2E tests drive the browser and DB state, not mocks or deletion-only checks.
+- FAIL: Oversized CSS production modules remain unresolved:
+  - src/app/globals.css: 608 pure LOC by direct line-count scan.
+  - src/features/uploads/ui/upload-center.module.css: 301 pure LOC by direct line-count scan.
+  Remove-ai-slops defines oversized modules over 250 pure LOC as a defect unless justified with a SIZE_OK-style exception or split by responsibility. The evidence packet acknowledges the Upload Center CSS size but treats it as non-blocking because it is CSS/colocated styling; the direct gate pass does not accept that as sufficient for final approval.
+
+blockers:
+- BLOCKER: Oversized CSS modules exceed the 250 pure LOC remove-ai-slops ceiling and remain unsplit/undocumented with an accepted exception. This is a final-gate slop blocker, not a missing upload/table/tag feature.
+
+exactEvidenceGaps:
+- No blocking feature evidence gaps found for Must Have/Must NOT Have plan behavior.
+- Blocking quality gap: oversized CSS modules are unresolved in production source. Prior review coverage is incomplete/unsupported for this criterion because it does not apply the remove-ai-slops oversized-module rule to CSS product files.
+- Non-blocking note: .omo/boulder.json still marks bp-excel-upload-annotations active and final verification F1-F4 checkboxes are not all complete; this F1 artifact is being created now and does not cover F2-F4.
+
+finalVerdict: needs-fix
+confidence: 0.82

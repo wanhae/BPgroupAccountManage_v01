@@ -1,0 +1,8 @@
+Task 3 cleanup refresh (2026-07-03)
+
+- Removed scripts/qa/minimal-xlsx.ts.
+- Removed unused exported normalizeOptionalMoney from src/features/uploads/parse-normalization.ts.
+- Replaced custom workbook generation in scripts/qa/make-sample-workbooks.ts and tests/uploads/parsers.test.ts with xlsx helpers.
+- Regenerated sample workbook artifacts under .omo/evidence.
+- Verified no hand-rolled XLSX symbols remain with .omo/evidence/task-3-rg-handrolled-xlsx.txt.
+- Verified no normalizeOptionalMoney references remain with .omo/evidence/task-3-rg-normalizeOptionalMoney.txt.

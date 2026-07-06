@@ -1,0 +1,38 @@
+DoneClaim: Todo 5 final evidence-only blocker fixed.
+
+Updated artifacts:
+- `.omo/evidence/task-5-code-review.md`
+- `.omo/evidence/task-5-doneclaim.txt`
+
+Blocker addressed:
+- `.omo/evidence/task-5-code-review.md` now contains an explicit `Overfit / Slop Criteria` section covering excessive/useless tests, deletion-only tests, tautological tests, implementation-mirroring tests, unnecessary extraction/parsing/normalization, behavior-facing E2E evidence, and mocks/fixtures risk.
+
+Scenario:
+- Reverify Todo 5 code-review artifact includes the required overfit/slop terms.
+
+Invocation:
+- `rg -n "Overfit / Slop Criteria|Excessive/useless tests|Deletion-only tests|Tautological tests|Implementation-mirroring tests|Unnecessary extraction/parsing/normalization|Behavior-facing E2E evidence|Mocks/fixtures risk" .omo/evidence/task-5-code-review.md`
+
+Binary observable:
+- Exit code 0.
+- Matches appeared at `.omo/evidence/task-5-code-review.md:48` and `.omo/evidence/task-5-code-review.md:52-58`.
+
+Captured artifact path:
+- `.omo/evidence/task-5-code-review.md`
+
+No source/test edits:
+- Evidence-only repair. No src/tests/product files were intentionally edited.
+- Todo 5 source/test hashes inspected after the evidence edit still match the hashes already recorded in `.omo/evidence/task-5-code-review.md`:
+  - `src/app/uploads/page.tsx` `4258F3312B621FC848511345E559D0E7B63435D32071EF26DC368982F544BFCC`
+  - `src/features/uploads/ui/upload-api.ts` `FD887782D69A68F8FD86598F19058363AF455C3A6FDF6BDDB643C7A8A32748FC`
+  - `src/features/uploads/ui/upload-batch-history.tsx` `EC8A2C7E3B84D1A3E71FF783CA3D168B7A75E0CC780CF2A5BCFD494591D7F198`
+  - `src/features/uploads/ui/upload-center.module.css` `ADDFB354DD6873217109224604424D7D7AA1ADDFDD6B82058444F7B27681AF14`
+  - `src/features/uploads/ui/upload-center.tsx` `B4D5C6D6F0041DE6A42D786986A0A1A58BFEE6194494360EEA071971C78C0FCF`
+  - `src/features/uploads/ui/upload-preview-table.tsx` `9F44005B608A22C493057052973C5AC8A1F21ED349B9FF854FFE278E38B84819`
+  - `tests/e2e/upload-center.spec.ts` `5FCC912F496EE2639FE47F047C84C63CA2E68FED9AFCB9E6DA83FF4833640078`
+
+Notes:
+- `git status --short -- <Todo 5 paths>` reports these paths as untracked in this workspace, so status alone is not used as the source/test non-edit proof.
+- No product, source, or test file was changed for this evidence-only repair.
+
+EVIDENCE_RECORDED: .omo/evidence/task-5-doneclaim.txt

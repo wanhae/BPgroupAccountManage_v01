@@ -1,0 +1,280 @@
+Final Verification F2 Code Quality Rerun
+Workspace: D:\vibecoding\BPgroupAccountManage_v01
+Started: 2026-07-03T19:43:19.6156269+09:00
+Verifier notes: prior wrapper attempts were discarded; this file contains the clean corrected rerun.
+
+
+===== lint =====
+Command: npm.cmd run lint
+Started: 2026-07-03T19:43:19.6226056+09:00
+
+> bpgroup-account-manage@0.1.0 lint
+> eslint .
+
+
+D:\vibecoding\BPgroupAccountManage_v01\src\features\transactions\transactions-table.tsx
+  98:17  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+D:\vibecoding\BPgroupAccountManage_v01\src\features\transactions\transactions-table.tsx:98:17
+   96 |     [props.query.sortBy, props.query.sortDir]
+   97 |   )
+>  98 |   const table = useReactTable({
+      |                 ^^^^^^^^^^^^^ TanStack Table's `useReactTable()` API returns functions that cannot be memoized safely
+   99 |     data: [...props.data.rows],
+  100 |     columns: props.columns,
+  101 |     getCoreRowModel: getCoreRowModel(),  react-hooks/incompatible-library
+
+? 1 problem (0 errors, 1 warning)
+
+ExitCode: 0
+Finished: 2026-07-03T19:43:24.2536136+09:00
+
+===== typecheck =====
+Command: npm.cmd run typecheck
+Started: 2026-07-03T19:43:24.2621688+09:00
+
+> bpgroup-account-manage@0.1.0 typecheck
+> tsc --noEmit
+
+ExitCode: 0
+Finished: 2026-07-03T19:43:26.5407789+09:00
+
+===== test -- --run =====
+Command: npm.cmd run test -- --run
+Started: 2026-07-03T19:43:26.5499695+09:00
+
+> bpgroup-account-manage@0.1.0 test
+> vitest --run
+
+
+ RUN  v4.1.9 D:/vibecoding/BPgroupAccountManage_v01
+
+
+ Test Files  7 passed (7)
+      Tests  29 passed (29)
+   Start at  19:43:27
+   Duration  3.89s (transform 269ms, setup 0ms, import 1.49s, tests 1.25s, environment 1ms)
+
+ExitCode: 0
+Finished: 2026-07-03T19:43:31.2221102+09:00
+
+===== build =====
+Command: npm.cmd run build
+Started: 2026-07-03T19:43:31.2314628+09:00
+
+> bpgroup-account-manage@0.1.0 build
+> next build
+
+¡ã Next.js 16.2.10 (Turbopack)
+- Environments: .env
+
+  Creating an optimized production build ...
+? Compiled successfully in 2.5s
+  Running TypeScript ...
+  Finished TypeScript in 3.9s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/4) ...
+  Generating static pages using 7 workers (1/4) 
+  Generating static pages using 7 workers (2/4) 
+  Generating static pages using 7 workers (3/4) 
+? Generating static pages using 7 workers (4/4) in 200ms
+  Finalizing page optimization ...
+
+Route (app)
+¦£ ¡Û /
+¦§ ¡Û /_not-found
+¦§ ? /api/annotations/tags
+¦§ ? /api/annotations/tags/bulk
+¦§ ? /api/transactions/bank-transactions
+¦§ ? /api/transactions/tax-invoices
+¦§ ? /api/uploads/batches
+¦§ ? /api/uploads/confirm
+¦§ ? /api/uploads/preview
+¦§ ? /transactions
+¦¦ ? /uploads
+
+
+¡Û  (Static)   prerendered as static content
+?  (Dynamic)  server-rendered on demand
+
+ExitCode: 0
+Finished: 2026-07-03T19:43:41.4899109+09:00
+
+===== Command Summary =====
+lint: 0
+typecheck: 0
+test: 0
+build: 0
+
+===== Artifact Scan =====
+Checked literal path: D:\vibecoding\BPgroupAccountManage_v01\match[1]))]
+Exists: False
+Root name matches: none
+
+===== CSS Pure LOC =====
+src\app\globals.css: 6 pure LOC
+src\app\styles\base.css: 23 pure LOC
+src\app\styles\home.css: 148 pure LOC
+src\app\styles\shell.css: 128 pure LOC
+src\app\styles\tokens.css: 31 pure LOC
+src\app\styles\transactions-layout.css: 163 pure LOC
+src\app\styles\transactions-table.css: 120 pure LOC
+src\features\uploads\ui\upload-batch-history.module.css: 90 pure LOC
+src\features\uploads\ui\upload-center.module.css: 157 pure LOC
+src\features\uploads\ui\upload-preview-table.module.css: 92 pure LOC
+Oversized authored CSS >250 pure LOC: none
+
+===== Key Scans =====
+
+--- escape hatches strict ---
+Command: rg --hidden -n @ts-ignore @ts-expect-error as-any as-unknown :any any[] eslint-disable no-excuse-ok
+NO MATCHES
+
+--- non-null assertions candidate scan ---
+Command: rg --pcre2 postfix ! candidates
+NO MATCHES
+
+--- skipped/focused tests ---
+Command: rg -n test.skip it.skip describe.skip .only xdescribe xit test.todo it.todo
+NO MATCHES
+
+--- raw SQL mutation leaks ---
+Command: rg -n executeRaw/queryRawUnsafe/executeRawUnsafe/queryRaw mutation verbs
+NO MATCHES
+
+--- all raw SQL uses for classification ---
+Command: rg -n $queryRaw $executeRaw Unsafe
+scripts\qa\print-annotation-audit.ts:237:  const columns = await prisma.$queryRaw<PragmaColumn[]>`SELECT name FROM pragma_table_info(${tableName})`
+
+--- annotation mutation sites ---
+Command: rg -n transactionAnnotation / annotation mutation verbs
+tests\db\raw-readonly.test.ts:31:  it("keeps annotation updates in the annotation helper boundary", () => {
+tests\db\raw-readonly.test.ts:38:    // Then: annotation updates are available only from the annotation boundary.
+tests\api\upload-test-helpers.ts:162:  await prisma.annotationAuditLog.deleteMany()
+tests\api\upload-test-helpers.ts:163:  await prisma.transactionAnnotation.deleteMany()
+scripts\qa\seed-transactions-e2e.ts:29:  await prisma.annotationAuditLog.deleteMany({
+scripts\qa\seed-transactions-e2e.ts:37:  await prisma.transactionAnnotation.deleteMany({
+scripts\qa\seed-transactions-e2e.ts:169:  await prisma.transactionAnnotation.create({
+scripts\qa\print-db-summary.ts:13:    prisma.transactionAnnotation.count()
+tests\api\transaction-test-helpers.ts:138:  await prisma.transactionAnnotation.create({
+src\lib\db\transaction-annotations.ts:72:  return prisma.transactionAnnotation.findMany({
+src\lib\db\transaction-annotations.ts:81:  return prisma.transactionAnnotation.findUnique({
+src\lib\db\transaction-annotations.ts:96:    const existing = await tx.transactionAnnotation.findUnique({
+src\lib\db\transaction-annotations.ts:104:    const annotation = await tx.transactionAnnotation.upsert({
+src\lib\db\transaction-annotations.ts:125:    await tx.annotationAuditLog.create({
+src\lib\db\transaction-annotations.ts:154:      const existing = await tx.transactionAnnotation.findUnique({
+src\lib\db\transaction-annotations.ts:164:      const annotation = await tx.transactionAnnotation.upsert({
+src\lib\db\transaction-annotations.ts:184:      await tx.annotationAuditLog.create({
+scripts\qa\print-annotation-audit.ts:68:  const annotations = await prisma.transactionAnnotation.findMany({
+scripts\qa\print-annotation-audit.ts:182:  const auditLogsDeleted = await prisma.annotationAuditLog.deleteMany({ where: annotationWhere })
+scripts\qa\print-annotation-audit.ts:183:  const annotationsDeleted = await prisma.transactionAnnotation.deleteMany({ where: annotationWhere })
+scripts\qa\print-annotation-audit.ts:205:    prisma.transactionAnnotation.count({ where: annotationWhere }),
+tests\api\annotations.test.ts:4:import { POST as updateTags } from "@/app/api/annotations/tags/route"
+tests\api\annotations.test.ts:35:    const response = await updateTags(annotationRequest("http://test.local/api/annotations/tags", {
+tests\api\annotations.test.ts:49:    const annotation = await prisma.transactionAnnotation.findUniqueOrThrow({
+tests\api\annotations.test.ts:73:    const response = await updateTags(annotationRequest("http://test.local/api/annotations/tags", {
+tests\api\annotations.test.ts:101:    const beforeTaxAnnotation = await prisma.transactionAnnotation.findUnique({
+tests\api\annotations.test.ts:126:    const afterTaxAnnotation = await prisma.transactionAnnotation.findUnique({
+tests\api\annotations.test.ts:138:    const response = await updateTags(annotationRequest("http://test.local/api/annotations/tags", {
+tests\api\annotations.test.ts:148:    expect(await prisma.transactionAnnotation.count({ where: { sourceType: "bank_transaction" } })).toBe(0)
+tests\api\annotations.test.ts:157:    const response = await updateTags(annotationRequest("http://test.local/api/annotations/tags", {
+tests\api\annotations.test.ts:168:    expect(await prisma.transactionAnnotation.count({ where: { sourceType: "bank_transaction" } })).toBe(0)
+tests\api\annotations.test.ts:188:    expect(await prisma.transactionAnnotation.count({ where: { sourceType: "bank_transaction" } })).toBe(0)
+scripts\qa\full-flow.ts:80:    prisma.transactionAnnotation.findMany({
+scripts\qa\full-flow.ts:121:    await prisma.annotationAuditLog.deleteMany({
+scripts\qa\full-flow.ts:129:    await prisma.transactionAnnotation.deleteMany({
+src\features\transactions\transaction-query-service.ts:199:  const annotations = await prisma.transactionAnnotation.findMany({
+src\app\api\annotations\tags\route.ts:6:import { updateTransactionAnnotationTags } from "@/lib/db/transaction-annotations"
+src\app\api\annotations\tags\route.ts:14:    const annotation = await updateTransactionAnnotationTags(body)
+
+--- dangerous HTML ---
+Command: rg -n dangerouslySetInnerHTML innerHTML outerHTML insertAdjacentHTML DOMParser
+tests\e2e\transactions-table.spec.ts:43:    .poll(async () => rawCounterpartyCell.evaluate((element) => element.innerHTML))
+
+--- chart imports/dependencies ---
+Command: rg -n chart library imports/dependencies
+NO MATCHES
+
+===== Slop/Overfit Direct Pass =====
+
+--- deletion-only or tautological removal tests candidates ---
+Command: rg -n removed deleted gone does-not-exist not.toBeInTheDocument toBeNull toHaveLength(0)
+NO MATCHES
+
+--- implementation-mirroring test candidates ---
+Command: rg -n prisma/queryRaw/data-testid/className/module.css/toHaveClass/innerHTML in tests
+tests\api\annotations.test.ts:49:    const annotation = await prisma.transactionAnnotation.findUniqueOrThrow({
+tests\api\annotations.test.ts:53:    const auditLogs = await prisma.annotationAuditLog.findMany({
+tests\api\annotations.test.ts:83:    const auditLogs = await prisma.annotationAuditLog.findMany({
+tests\api\annotations.test.ts:98:    const beforeBankRow = await prisma.bankTransaction.findUniqueOrThrow({
+tests\api\annotations.test.ts:101:    const beforeTaxAnnotation = await prisma.transactionAnnotation.findUnique({
+tests\api\annotations.test.ts:122:    const afterBankRow = await prisma.bankTransaction.findUniqueOrThrow({
+tests\api\annotations.test.ts:126:    const afterTaxAnnotation = await prisma.transactionAnnotation.findUnique({
+tests\api\annotations.test.ts:130:    expect(await prisma.annotationAuditLog.count({ where: { sourceType: "bank_transaction" } })).toBe(1)
+tests\api\annotations.test.ts:148:    expect(await prisma.transactionAnnotation.count({ where: { sourceType: "bank_transaction" } })).toBe(0)
+tests\api\annotations.test.ts:149:    expect(await prisma.annotationAuditLog.count()).toBe(0)
+tests\api\annotations.test.ts:168:    expect(await prisma.transactionAnnotation.count({ where: { sourceType: "bank_transaction" } })).toBe(0)
+tests\api\annotations.test.ts:169:    expect(await prisma.annotationAuditLog.count({ where: { sourceType: "bank_transaction" } })).toBe(0)
+tests\api\annotations.test.ts:188:    expect(await prisma.transactionAnnotation.count({ where: { sourceType: "bank_transaction" } })).toBe(0)
+tests\api\annotations.test.ts:189:    expect(await prisma.annotationAuditLog.count({ where: { sourceType: "bank_transaction" } })).toBe(0)
+tests\api\transaction-test-helpers.ts:64:  const organization = await prisma.organization.create({
+tests\api\transaction-test-helpers.ts:72:  const taxInvoice = await prisma.taxInvoice.create({
+tests\api\transaction-test-helpers.ts:88:  await prisma.taxInvoice.create({
+tests\api\transaction-test-helpers.ts:104:  const bankTransaction = await prisma.bankTransaction.create({
+tests\api\transaction-test-helpers.ts:121:  await prisma.bankTransaction.create({
+tests\api\transaction-test-helpers.ts:138:  await prisma.transactionAnnotation.create({
+tests\api\transaction-test-helpers.ts:158:  return prisma.uploadBatch.create({
+tests\db\schema.test.ts:11:    const organizations = await prisma.organization.findMany({
+tests\db\schema.test.ts:26:    const organization = await prisma.organization.findFirstOrThrow({
+tests\db\schema.test.ts:29:    const uploadBatch = await prisma.uploadBatch.create({
+tests\db\schema.test.ts:60:    await prisma.taxInvoice.create({ data: invoice })
+tests\db\schema.test.ts:61:    const duplicateInsert = prisma.taxInvoice.create({ data: invoice })
+tests\db\schema.test.ts:69:    const organization = await prisma.organization.findFirstOrThrow({
+tests\db\schema.test.ts:72:    const uploadBatch = await prisma.uploadBatch.create({
+tests\db\schema.test.ts:104:    await prisma.bankTransaction.create({ data: transaction })
+tests\db\schema.test.ts:105:    const duplicateInsert = prisma.bankTransaction.create({ data: transaction })
+tests\api\upload-test-helpers.ts:80:  const organization = await prisma.organization.create({
+tests\api\upload-test-helpers.ts:127:  const batch = await prisma.uploadBatch.create({
+tests\api\upload-test-helpers.ts:141:  await prisma.taxInvoice.create({
+tests\api\upload-test-helpers.ts:162:  await prisma.annotationAuditLog.deleteMany()
+tests\api\upload-test-helpers.ts:163:  await prisma.transactionAnnotation.deleteMany()
+tests\api\upload-test-helpers.ts:164:  await prisma.bankTransaction.deleteMany()
+tests\api\upload-test-helpers.ts:165:  await prisma.taxInvoice.deleteMany()
+tests\api\upload-test-helpers.ts:166:  await prisma.uploadBatch.deleteMany()
+tests\api\upload-test-helpers.ts:167:  await prisma.organization.deleteMany({ where: { name: { startsWith: "Upload API " } } })
+tests\api\uploads.test.ts:92:    await expect(prisma.taxInvoice.count({ where: { organizationId } })).resolves.toBe(2)
+tests\api\uploads.test.ts:128:    await expect(prisma.taxInvoice.count({ where: { organizationId } })).resolves.toBe(0)
+tests\api\uploads.test.ts:129:    await expect(prisma.uploadBatch.count({ where: { organizationId } })).resolves.toBe(0)
+tests\api\uploads.test.ts:154:    await expect(prisma.taxInvoice.count({ where: { organizationId } })).resolves.toBe(1)
+tests\api\uploads.test.ts:186:    await expect(prisma.bankTransaction.count({ where: { organizationId } })).resolves.toBe(2)
+tests\api\uploads.test.ts:187:    await expect(prisma.uploadBatch.count({ where: { organizationId, sourceType: "bank_transaction" } })).resolves.toBe(2)
+tests\api\uploads.test.ts:228:    await expect(prisma.taxInvoice.count({ where: { organizationId } })).resolves.toBe(0)
+tests\api\uploads.test.ts:229:    await expect(prisma.uploadBatch.count({ where: { organizationId } })).resolves.toBe(0)
+tests\api\uploads.test.ts:250:    await expect(prisma.taxInvoice.count({ where: { organizationId } })).resolves.toBe(0)
+tests\api\uploads.test.ts:269:    await expect(prisma.taxInvoice.count({ where: { organizationId } })).resolves.toBe(1)
+tests\api\uploads.test.ts:270:    await expect(prisma.uploadBatch.count({ where: { organizationId } })).resolves.toBe(1)
+tests\e2e\transactions-table.spec.ts:43:    .poll(async () => rawCounterpartyCell.evaluate((element) => element.innerHTML))
+
+Scan finished: 2026-07-03T19:43:44.1947722+09:00
+
+===== Additional Programming Criteria Scan =====
+Authored TS/TSX files >250 pure LOC: none
+
+Manual classification notes:
+- src/lib/db/transaction-annotations.ts is the production annotation mutation boundary; tags route calls updateTransactionAnnotationTags only.
+- src/features/transactions/transaction-query-service.ts only reads transactionAnnotation records for table display.
+- scripts/qa/print-annotation-audit.ts raw SQL hit is SELECT name FROM pragma_table_info, and deleteMany hits are QA fixture cleanup outside production src.
+- tests/e2e/transactions-table.spec.ts innerHTML hit asserts escaped <script> text in rendered table; no production dangerous HTML APIs matched.
+- tests using prisma are DB/API integration tests asserting persisted observable state, not deletion-only tests or implementation-mirroring unit tests.
+- Lint has one warning at src/features/transactions/transactions-table.tsx:98 from React Compiler/TanStack useReactTable incompatible-library, but ESLint exits 0.
+
+===== Gate Review Summary =====
+recommendation: APPROVE
+blockers: none
+originalIntent: Re-run Final Verification F2 code quality after final fixes for workspace D:\vibecoding\BPgroupAccountManage_v01.
+desiredOutcome: npm lint/typecheck/test/build pass, root zero-byte match[1]))] artifact absent, authored CSS under 250 pure LOC, and targeted scans show no unresolved escape hatches, skipped tests, raw mutation leaks, non-tag production mutation, dangerous production HTML, or chart imports.
+userOutcomeReview: Confirmed. Commands exit 0; scans/classification support the requested code quality outcome. One non-blocking lint warning remains for TanStack useReactTable/React Compiler incompatibility, but lint exits 0.
+checkedArtifactPaths: .omo/evidence/final-code-quality-rerun.txt; package.json; src/lib/db/transaction-annotations.ts; src/app/api/annotations/tags/route.ts; src/features/transactions/transaction-query-service.ts; tests/db/raw-readonly.test.ts; tests/e2e/transactions-table.spec.ts; scripts/qa/print-annotation-audit.ts; authored CSS under src/app and src/features/uploads/ui.
+exactEvidenceGaps: No original full brief/diff/code-review/manual-QA/notepad bundle was provided in this verifier prompt; this pass independently verified the explicitly requested F2 checks from workspace artifacts and command outputs.

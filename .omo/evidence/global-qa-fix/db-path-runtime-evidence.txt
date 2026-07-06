@@ -1,0 +1,5 @@
+rootCwd=D:\vibecoding\BPgroupAccountManage_v01
+rootRelativeDb=D:\vibecoding\BPgroupAccountManage_v01\prisma\dev.db
+alternateCwd=D:\vibecoding\BPgroupAccountManage_v01\.next\server
+alternateRelativeDb=D:\vibecoding\BPgroupAccountManage_v01\.next\server\prisma\dev.db
+samePath=false

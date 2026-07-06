@@ -1,0 +1,103 @@
+Adversarial Final Verification F1 Rerun
+Workspace: D:\vibecoding\BPgroupAccountManage_v01
+Plan: .omo/plans/bp-excel-upload-annotations.md
+Verdict: confirmed
+Recommendation: APPROVE for F1 rerun
+
+Original intent:
+- Re-run Final Verification F1 after final fixes.
+- Re-check plan compliance Must Have / Must NOT Have.
+- Specifically confirm fixed blockers: all CSS files <=250 pure LOC, root stray match[1]))] artifact gone, full-flow fixture cleanup deterministic.
+- Confirm Todos 1-8 remain complete and scope remains the approved first slice only.
+
+Direct evidence inspected:
+- .omo/plans/bp-excel-upload-annotations.md
+- package.json
+- prisma/schema.prisma
+- src/app/api/uploads/confirm/route.ts
+- src/features/uploads/upload-confirm-service.ts
+- src/features/uploads/upload-preview-service.ts
+- src/features/uploads/preview-store.ts
+- src/features/annotations/annotation-tag-api.ts
+- tests/e2e/full-flow.spec.ts
+- scripts/qa/full-flow.ts
+- tests/api/uploads.test.ts
+- tests/api/annotations.test.ts
+- tests/uploads/parsers.test.ts
+- README.md
+- .omo/evidence/final-plan-compliance.txt
+- .omo/evidence/final-scope-fidelity.txt
+- .omo/evidence/final-code-quality.txt
+- .omo/evidence/final-fix-css-loc.txt
+- .omo/evidence/final-fix-root-artifact-check.txt
+- .omo/evidence/final-fix-full-flow-playwright.txt
+- .omo/evidence/final-fix-cleanup.txt
+- .omo/evidence/final-fix-doneclaim.txt
+- .omo/evidence/task-8-code-review.md
+- .omo/evidence/task-8-reverify-gate-review.md
+- .omo/evidence/final-code-quality-gate-review.md
+
+Must Have rerun result:
+- PASS: package.json contains required Next.js/Prisma/Vitest/Playwright scripts: dev, build, start, lint, typecheck, test, verify, db:migrate, db:generate, db:seed, db:reset.
+- PASS: node scripts/qa/check-design-tokens.mjs exits 0 and reports tokenized colors/spacing, no app source chart imports, and only Prisma Studio transitive dev-tooling chart.js.
+- PASS: Prisma schema contains organizations, upload_batches, tax_invoices, bank_transactions, transaction_annotations, annotation_audit_logs, and required unique constraints.
+- PASS: upload confirm route parses only previewId via confirmRequestSchema; confirm service reads server-side preview artifacts, rejects row errors, imports in a transaction, filters duplicate row hashes, marks previews consumed, and uses locks for double-confirm conflict behavior.
+- PASS: preview store uses .data/upload-previews, default 30-minute TTL, consumed marker, and lock files.
+- PASS: annotation API schemas are strict tag-only payloads for single and bulk updates.
+- PASS: tests inspected are behavior-facing: parser tests assert normalized values, hashes, missing-sheet/header errors, and row-level validation; upload API tests assert preview counts, client-row rejection, duplicate protection, invalid confirm rejection, expiry/missing preview rejection, and double-confirm conflict; annotation tests assert normalization, Korean tags, audit logs, raw immutability, malformed rejection, and non-tag field rejection.
+- PASS: Playwright full-flow evidence exists and final-fix-full-flow-playwright.txt reports 1 Chromium test passed.
+
+Must NOT rerun result:
+- PASS: no dashboard/chart/auth/login/session/forecast/classification/master-data/matching route or product surface found in src/app or src/features.
+- PASS: package.json has no direct chart dependency; README documents chart readiness only for future dashboards.
+- PASS: no production raw taxInvoice/bankTransaction update/delete/upsert calls found under src excluding generated code. Raw deleteMany hits are limited to tests/QA cleanup scripts.
+- PASS: non-tag annotation fields in prisma/schema.prisma and transaction query/table code are future-compatible read-only schema/query/display fields, not editing routes or write paths.
+- PASS: no Tailwind dependency or source usage found; CSS token checker passes.
+- PASS: no Streamlit/localStorage/sessionStorage persistence or in-memory-only DB layer found in the inspected scope.
+
+Final blocker fixes:
+- CONFIRMED: CSS pure LOC direct rerun over src/**/*.css:
+  - src/app/styles/transactions-layout.css: 163
+  - src/features/uploads/ui/upload-center.module.css: 157
+  - src/app/styles/home.css: 148
+  - src/app/styles/shell.css: 128
+  - src/app/styles/transactions-table.css: 120
+  - src/features/uploads/ui/upload-preview-table.module.css: 92
+  - src/features/uploads/ui/upload-batch-history.module.css: 90
+  - src/app/styles/tokens.css: 31
+  - src/app/styles/base.css: 23
+  - src/app/globals.css: 6
+  Largest CSS file is 163 pure LOC, so all CSS files are <=250.
+- CONFIRMED: root artifact .\match[1]))] is absent by Test-Path -LiteralPath. rg -nF excluding node_modules, .next, generated Prisma, and .omo/evidence returned no non-evidence matches.
+- CONFIRMED: full-flow fixture cleanup is deterministic by code and current state:
+  - tests/e2e/full-flow.spec.ts calls scripts/qa/full-flow.ts prepare before the flow and cleanup in test.afterEach.
+  - scripts/qa/full-flow.ts prepare removes .data/upload-previews, calls cleanupFullFlow, then creates the scoped organization.
+  - scripts/qa/full-flow.ts cleanup removes preview artifacts, scoped annotation audit logs, scoped annotations, bank/tax rows, upload batches, and org-task-8-full-flow.
+  - final-fix-full-flow-playwright.txt reports the full-flow browser test passed.
+  - direct read-only DB/previews check after cleanup: {"org":null,"batches":[],"tax":0,"bank":0,"ann":0,"audit":0,"previews":[]}.
+
+Todos 1-8:
+- PASS: plan currently marks [x] 1 through [x] 8.
+- PASS: prior task-level reverify/final gate artifacts exist for Todos 1-8, with Task 5 superseded by task-5-final-gate-review.md and Task 8 superseded by task-8-reverify-gate-review.md.
+- PASS: current source surface still matches the first slice: upload preview/import, DB-backed transaction tables, tag-only annotation editing, audit logs, responsive QA, and chart-ready architecture only.
+
+Remove-ai-slops / programming rerun:
+- Consulted omo:remove-ai-slops and omo:programming criteria before this decision.
+- Direct scan found no authored TypeScript escape hatches: no as any, : any, Promise<any>, @ts-ignore, @ts-expect-error, ts-nocheck, or eslint-disable in src/tests/scripts excluding generated Prisma.
+- Direct scan found no skipped/focused tests: no describe/it/test .skip or .only patterns in authored source/tests/scripts.
+- Direct authored TS/TSX/MTS/CTS/MJS pure LOC scan checked 66 files; none exceeded 250 pure LOC. Largest was scripts/qa/check-design-tokens.mjs at exactly 250.
+- Direct CSS pure LOC scan found no CSS file over 250 pure LOC.
+- Direct overfit/slop pass found no deletion-only tests, tautological mocks, implementation-mirroring tests replacing behavior coverage, unnecessary production extraction/parsing/normalization, or unresolved blocker in the inspected F1 scope.
+- Existing task-8-code-review.md and task-8-reverify-gate-review.md explicitly cover programming, remove-ai-slops, overfit, LOC, typecheck, lint, and behavior-driven Playwright/DB evidence. Direct inspection supports that coverage.
+
+Stale/superseded artifact notes:
+- final-plan-compliance.txt previously rejected because CSS modules exceeded 250 pure LOC. Direct rerun and final-fix-css-loc.txt show that blocker is fixed.
+- final-code-quality.txt and final-code-quality-gate-review.md previously rejected because the root match[1]))] file existed. Direct rerun and final-fix-root-artifact-check.txt show that blocker is fixed.
+- task-8-gate-review.md remains as an older rejected artifact but is superseded by task-8-reverify-gate-review.md for Todo 8.
+
+Findings:
+- No unresolved F1 plan-compliance blocker found.
+- Non-blocking note: lint previously passed with one TanStack Table / React Compiler warning at src/features/transactions/transactions-table.tsx:98; this is not an F1 plan-compliance blocker.
+- Non-blocking note: Korean text appears mojibaked in some console/evidence output, but the tests and UI/DB assertions still exercise the required behavior.
+
+Confidence: 0.91

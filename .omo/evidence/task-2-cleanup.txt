@@ -1,0 +1,9 @@
+Cleanup receipt for Todo 2
+No dev servers started.
+No long-running exec sessions left open.
+Local .env, prisma/dev.db, and src/generated/prisma/ are ignored by git.
+Prisma SQLite lock scan:
+Ignored local/generated status:
+!! .env
+!! prisma/dev.db
+!! src/generated/prisma/

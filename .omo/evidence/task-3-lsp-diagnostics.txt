@@ -1,0 +1,3 @@
+typescript-language-server not installed; mcp__lsp.diagnostics returned Command not found: typescript-language-server for changed .ts files.
+Decision recorded with mcp__lsp.install_decision server_id=typescript decision=declined because user did not explicitly ask to install global tooling.
+Fallback diagnostics: npm.cmd run typecheck -> .omo/evidence/task-3-typecheck.txt, npm.cmd run lint -> .omo/evidence/task-3-lint.txt.

@@ -1,0 +1,194 @@
+SECURITY REVIEW RERUN - GLOBAL REVIEW LANE 4
+============================================
+
+verdict: PASS
+recommendation: APPROVE lane 4 security rerun
+severity: MEDIUM residual hardening issues; no HIGH/CRITICAL blockers found
+workspace: D:/vibecoding/BPgroupAccountManage_v01
+report_written: .omo/evidence/global-review-rerun-security.txt
+product_files_edited: none
+review_type: read-only executable security reassessment
+
+originalIntent
+--------------
+Reassess the previously failed security lane after fixes, from the user's perspective:
+- close previewId path traversal risk before filesystem path use;
+- remove the vulnerable SheetJS/xlsx upload parser dependency;
+- verify ExcelJS replacement behavior and audit status;
+- verify upload format validation, tag schema strictness, XSS/raw mutation safety, malformed JSON behavior, and preview expiry cleanup;
+- run/inspect npm high audit and xlsx dependency tree;
+- inspect route handlers, parsers, tests, and security-sensitive scans without editing product code.
+
+desiredOutcome
+--------------
+The upload and annotation slice should have no remaining HIGH/CRITICAL security blockers. A local user can preview and confirm Excel uploads using server-side artifacts without path traversal, without the vulnerable xlsx package, without client-supplied row mutation, without raw transaction mutation routes, and without dangerous HTML/SQL sinks in authored production source. Medium/low residual hardening issues may be recorded but should not block this lane unless they create HIGH/CRITICAL exposure.
+
+userOutcomeReview
+-----------------
+PASS for lane 4. Direct source inspection and fresh command reruns support closure of the two previous HIGH blockers:
+- previewId is now parsed as a UUID at the API/storage boundary and path helpers re-parse before constructing preview artifact/lock/consumed paths;
+- xlsx is no longer installed or declared, ExcelJS is used for workbook parsing, and npm high audit exits 0.
+
+No HIGH/CRITICAL issue was found in the requested reassessment scope. The remaining issues are availability/API-hardening gaps: no upload MIME/size/sheet/row/cell limits, confirm malformed JSON is not normalized to a 400 by the upload error path, tag arrays are not length/count capped, and expired preview artifacts are rejected but not deleted on read.
+
+Skills/criteria consulted
+-------------------------
+- omo:programming SKILL.md and TypeScript README: boundary parsing, Zod at external input, strict typed values, no unsafe raw SQL, no dangerous catch swallowing.
+- omo:remove-ai-slops SKILL.md: overfit/slop pass over tests and production changes, including excessive/tautological tests, implementation-mirroring tests, unnecessary extraction, scope drift, hidden-cost cleanup, and missing adversarial coverage.
+
+Direct slop/programming pass
+----------------------------
+PASS. The added previewId safety tests are adversarial regression tests for the path traversal class, not deletion-only or tautological removal tests. They check path-helper rejection, route rejection, and absence of sibling path side effects. The shared previewIdSchema and storage-side re-parse are justified boundary/root-cause fixes, not speculative abstraction. No unresolved HIGH slop, no unnecessary parser replacement layer, and no production scope drift were found in the inspected security surfaces.
+
+Report coverage note
+--------------------
+Fresh direct inspection was used as the deciding evidence. Prior artifacts with explicit skill/slop coverage exist in .omo/evidence/final-code-quality-rerun.txt and .omo/evidence/global-review-goal.txt, and the security fix has .omo/evidence/global-security-fix-doneclaim.txt plus command artifacts. I did not find a separate post-security-fix code-review report dedicated only to the ExcelJS dependency replacement; this is an evidence gap, but the current lane verdict is based on direct reruns and source inspection.
+
+Commands rerun / inspected
+--------------------------
+- npm.cmd audit --audit-level=high --omit=dev
+  Result: exit 0. No HIGH/CRITICAL advisories. Moderate advisories remain for @hono/node-server via Prisma dev tooling, postcss via Next, and uuid via ExcelJS.
+- npm.cmd ls xlsx --all
+  Result: exit 1 with empty tree. xlsx is not installed.
+- npm.cmd ls exceljs --all
+  Result: exit 0, exceljs@4.4.0.
+- rg -n "xlsx" package.json package-lock.json src tests scripts
+  Result: no xlsx package/dependency references; matches are .xlsx filenames or ExcelJS workbook APIs.
+- npm.cmd run test -- tests/api/upload-preview-id-safety.test.ts tests/api/uploads.test.ts tests/uploads/parsers.test.ts --run
+  Result: exit 0, 3 files passed, 25 tests passed.
+- npm.cmd run test -- --run
+  Result: exit 0, 9 files passed, 43 tests passed.
+- npm.cmd run typecheck
+  Result: exit 0.
+- npm.cmd run lint
+  Result: exit 0 with one existing React Compiler/TanStack useReactTable warning at src/features/transactions/transactions-table.tsx:98.
+- rg dangerous sink scan over src excluding src/generated:
+  patterns: dangerouslySetInnerHTML, innerHTML, outerHTML, eval, new Function, javascript:, $queryRaw, $executeRaw, queryRawUnsafe, executeRawUnsafe, Prisma.raw, raw tax/bank update/delete/upsert/updateMany/deleteMany, console, debugger.
+  Result: no authored production src matches.
+
+Findings
+--------
+1. PASS - previewId path traversal blocker is fixed.
+   Evidence:
+   - src/features/uploads/upload-schemas.ts defines previewIdSchema as z.string().trim().uuid().
+   - confirmRequestSchema uses previewIdSchema and .strict().
+   - src/features/uploads/preview-store.ts parses previewIdSchema inside previewArtifactPath, previewConsumedPath, and previewLockPath before join().
+   - tests/api/upload-preview-id-safety.test.ts rejects ../x, ..%2Fx, folder/x, folder\x, and not-a-uuid both at path-helper and confirm-route level.
+   - Focused upload tests passed.
+   Residual: path builders rely on UUID parsing rather than an absolute-root escape check. With UUID-only IDs, no traversal path component remains.
+
+2. PASS - xlsx HIGH dependency blocker is fixed.
+   Evidence:
+   - package.json declares exceljs, not xlsx.
+   - npm.cmd ls xlsx --all returns an empty tree.
+   - npm.cmd audit --audit-level=high --omit=dev exits 0.
+   - src/features/uploads/parse-workbook.ts imports ExcelJS and loads workbooks through workbook.xlsx.load().
+   Residual: npm audit still reports moderate transitive advisories, including uuid through ExcelJS.
+
+3. PASS with MEDIUM residual - ExcelJS handling replaced SheetJS, but parser resource limits are absent.
+   Evidence:
+   - src/features/uploads/parse-workbook.ts uses ExcelJS with ignoreNodes for dataValidations, conditionalFormatting, and hyperlinks.
+   - src/features/uploads/parse-tax-invoices.ts and parse-bank-transactions.ts await parser loading and process workbook rows.
+   - tests/uploads/parsers.test.ts and upload API tests pass.
+   Residual:
+   - No upload byte limit before Buffer.from(await file.arrayBuffer()).
+   - No workbook sheet count, row count, cell count, or worksheet size limit in readWorkbook/rowsFromSheet or route handlers.
+
+4. PASS with MEDIUM residual - upload extension validation exists; MIME validation does not.
+   Evidence:
+   - src/app/api/uploads/preview/route.ts rejects filenames that do not end in .xlsx.
+   - tests/api/uploads.test.ts rejects legacy .xls before parsing.
+   - src/features/uploads/ui/upload-center.tsx uses accept=".xlsx".
+   Residual:
+   - route.ts does not inspect file.type/content-type/MIME.
+   - invalid content with a .xlsx filename may still reach ExcelJS and surface as a non-normalized parser error.
+
+5. PASS with MEDIUM residual - tag schema strictness blocks non-tag mutation fields, but tag size caps are absent.
+   Evidence:
+   - src/features/annotations/annotation-tag-api.ts uses .strict() on single and bulk tag update schemas.
+   - sourceType is enum-limited; bulk sourceIds are min(1).max(100).
+   - tests/api/annotations.test.ts rejects malformed non-string tags, categoryL1, and cashflowClass payloads without writes.
+   Residual:
+   - tags: z.string().array() has no max tag count and no per-tag max length.
+
+6. PASS - XSS and raw mutation checks found no HIGH/CRITICAL blocker.
+   Evidence:
+   - No dangerouslySetInnerHTML/innerHTML/outerHTML/eval/new Function/javascript: sinks in authored production src excluding generated Prisma.
+   - Preview rows, row errors, and tag chips render through React text nodes.
+   - No production raw taxInvoice/bankTransaction update/delete/upsert/updateMany/deleteMany routes or service calls found under src excluding generated Prisma.
+   - No authored production $queryRaw/$executeRaw/unsafe raw SQL patterns found under src excluding generated Prisma.
+
+7. PASS with LOW residual - malformed JSON is handled for annotation routes but not normalized by upload confirm.
+   Evidence:
+   - src/features/annotations/annotation-tag-api.ts maps SyntaxError to 400 malformed JSON.
+   - src/app/api/uploads/confirm/route.ts catches UploadApiError and z.ZodError only after request.json().
+   Residual:
+   - A malformed JSON body to /api/uploads/confirm can escape the upload error mapper instead of returning a controlled 400.
+
+8. PASS with LOW residual - expired previews are rejected but not cleaned up on expiry.
+   Evidence:
+   - src/features/uploads/preview-store.ts returns UploadApiError 410 when expiresAt has passed.
+   - tests/api/uploads.test.ts covers expired preview rejection.
+   Residual:
+   - readPreviewArtifact does not delete expired artifact files; cleanup currently depends on successful consume or external test/QA cleanup.
+
+Blocking issues
+---------------
+None.
+
+Non-blocking residuals / follow-up
+----------------------------------
+- MEDIUM: Add max upload byte, sheet, row, and cell limits before/during ExcelJS parsing.
+- MEDIUM: Add server-side MIME/content sniffing or documented risk acceptance; keep extension validation.
+- MEDIUM: Cap tag count and per-tag length at the Zod boundary.
+- LOW: Normalize malformed /api/uploads/confirm JSON to 400.
+- LOW: Delete or periodically prune expired preview artifacts after safe previewId validation.
+- MEDIUM: Track audit moderate advisories: @hono/node-server via Prisma dev tooling, postcss via Next, uuid via ExcelJS.
+
+Checked artifact/source paths
+-----------------------------
+- .omo/evidence/global-review-security.txt
+- .omo/evidence/global-security-fix-doneclaim.txt
+- .omo/evidence/global-security-fix/post-audit-high-omit-dev.txt
+- .omo/evidence/global-security-fix/dependency-tree.txt
+- .omo/evidence/global-security-fix/no-sheetjs-runtime-refs.txt
+- .omo/evidence/global-security-fix/parser-tests.txt
+- .omo/evidence/global-security-fix/upload-api-tests.txt
+- .omo/evidence/global-code-quality-fix-doneclaim.txt
+- .omo/evidence/final-code-quality-rerun.txt
+- .omo/evidence/global-review-goal.txt
+- .omo/evidence/global-review-rerun/build.log
+- .omo/evidence/global-review-rerun/curl-uploads.txt
+- .omo/evidence/global-review-rerun/playwright-full-flow.log
+- package.json
+- package-lock.json
+- src/app/api/uploads/preview/route.ts
+- src/app/api/uploads/confirm/route.ts
+- src/features/uploads/upload-schemas.ts
+- src/features/uploads/preview-store.ts
+- src/features/uploads/upload-preview-service.ts
+- src/features/uploads/upload-confirm-service.ts
+- src/features/uploads/parse-workbook.ts
+- src/features/uploads/parse-tax-invoices.ts
+- src/features/uploads/parse-bank-transactions.ts
+- src/features/uploads/ui/upload-center.tsx
+- src/features/uploads/ui/upload-preview-table.tsx
+- src/features/annotations/annotation-tag-api.ts
+- src/app/api/annotations/tags/route.ts
+- src/app/api/annotations/tags/bulk/route.ts
+- src/lib/db/transaction-annotations.ts
+- src/features/transactions/tag-editor.tsx
+- tests/api/upload-preview-id-safety.test.ts
+- tests/api/uploads.test.ts
+- tests/uploads/parsers.test.ts
+- tests/api/annotations.test.ts
+
+exactEvidenceGaps
+-----------------
+- No separate post-security-fix code-review report dedicated to the ExcelJS dependency replacement was found; direct rerun evidence and done-claim artifacts were inspected instead.
+- No test proves upload MIME rejection; only extension rejection is covered.
+- No test proves workbook byte/sheet/row/cell resource limits because no such limits exist.
+- No test proves malformed JSON to /api/uploads/confirm returns 400.
+- No runtime cleanup evidence proves expired preview artifact files are deleted after 410.
+
+Final Status: PASS

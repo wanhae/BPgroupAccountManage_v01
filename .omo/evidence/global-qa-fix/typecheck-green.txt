@@ -1,0 +1,7 @@
+
+> bpgroup-account-manage@0.1.0 typecheck
+> tsc --noEmit
+
+scripts/qa/make-sample-workbooks.ts(4,23): error TS2307: Cannot find module 'xlsx' or its corresponding type declarations.
+tests/api/upload-test-helpers.ts(179,3): error TS2740: Type 'Buffer' is missing the following properties from type 'Buffer<ArrayBufferLike>': subarray, write, toJSON, equals, and 103 more.
+tests/uploads/parsers.test.ts(94,3): error TS2740: Type 'Buffer' is missing the following properties from type 'Buffer<ArrayBufferLike>': subarray, write, toJSON, equals, and 103 more.

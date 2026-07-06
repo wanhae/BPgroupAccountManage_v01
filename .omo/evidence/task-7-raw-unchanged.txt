@@ -1,0 +1,16 @@
+Task 7 annotation audit summary
+bankRows=2
+taxRows=2
+bankRawStable=true
+taxRawStable=true
+bankRawUpdatedAtColumnPresent=false
+taxRawUpdatedAtColumnPresent=false
+annotationCount=2
+auditLogCount=2
+rawBankBefore=[{"summary":"Customer deposit","bankName":"Bank A","accountNumber":"111-222","depositAmount":"3300","withdrawalAmount":"0","signedAmount":"3300","createdAt":"2026-07-03T09:29:40.941Z"},{"summary":"Vendor payout","bankName":"Bank A","accountNumber":"111-222","depositAmount":"0","withdrawalAmount":"2200","signedAmount":"-2200","createdAt":"2026-07-03T09:29:40.936Z"}]
+rawBankAfter=[{"summary":"Customer deposit","bankName":"Bank A","accountNumber":"111-222","depositAmount":"3300","withdrawalAmount":"0","signedAmount":"3300","createdAt":"2026-07-03T09:29:40.941Z"},{"summary":"Vendor payout","bankName":"Bank A","accountNumber":"111-222","depositAmount":"0","withdrawalAmount":"2200","signedAmount":"-2200","createdAt":"2026-07-03T09:29:40.936Z"}]
+rawTaxBefore=[{"counterpartyNameRaw":"Alpha <script>alert(1)</script>","itemName":"Consulting","totalAmount":"1100","createdAt":"2026-07-03T09:29:40.927Z"},{"counterpartyNameRaw":"Beta Materials","itemName":"Parts","totalAmount":"2200","createdAt":"2026-07-03T09:29:40.931Z"}]
+rawTaxAfter=[{"counterpartyNameRaw":"Alpha <script>alert(1)</script>","itemName":"Consulting","totalAmount":"1100","createdAt":"2026-07-03T09:29:40.927Z"},{"counterpartyNameRaw":"Beta Materials","itemName":"Parts","totalAmount":"2200","createdAt":"2026-07-03T09:29:40.931Z"}]
+annotations=[{"sourceType":"bank_transaction","sourceId":"cmr4qfa6g0005tsvdfe5cvgt8","tags":"[\"감사\",\"분류완료\"]"},{"sourceType":"bank_transaction","sourceId":"cmr4qfa6l0006tsvdny1j3afj","tags":"[\"감사\",\"분류완료\"]"}]
+auditLogs=[{"sourceType":"bank_transaction","sourceId":"cmr4qfa6l0006tsvdny1j3afj","actor":"local-editor","fieldName":"tags","beforeValue":null,"afterValue":"[\"감사\",\"분류완료\"]","createdAt":"2026-07-03T09:29:41.205Z"},{"sourceType":"bank_transaction","sourceId":"cmr4qfa6g0005tsvdfe5cvgt8","actor":"local-editor","fieldName":"tags","beforeValue":null,"afterValue":"[\"감사\",\"분류완료\"]","createdAt":"2026-07-03T09:29:41.207Z"}]
+cleanup={"auditLogsDeleted":2,"annotationsDeleted":3,"bankRowsDeleted":2,"taxRowsDeleted":2,"uploadBatchesDeleted":2,"organizationsDeleted":1,"remainingAuditLogs":0,"remainingAnnotations":0,"remainingBankRows":0,"remainingTaxRows":0,"remainingUploadBatches":0,"remainingOrganizations":0}

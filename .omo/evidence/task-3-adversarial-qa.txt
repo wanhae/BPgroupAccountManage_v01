@@ -1,0 +1,13 @@
+Task 3 adversarial QA refresh (2026-07-03)
+
+Scenario: parser rejects a bank workbook missing the required integrated transaction sheet.
+Invocation: npx.cmd tsx scripts/qa/parse-sample-workbooks.ts .omo/evidence/bad-bank-missing-sheet.xlsx
+Expected: nonzero exit and typed missing worksheet message.
+Observed: EXIT_CODE=1 with `missing required worksheet: 통합 거래내역`.
+Artifact: .omo/evidence/task-3-parser-failure.txt
+
+Scenario: row-level parser validation remains covered after XLSX writer replacement.
+Invocation: npm.cmd run test -- tests/uploads/parsers.test.ts --run
+Expected: invalid date, invalid direction, missing text, and invalid money remain row-level validation errors.
+Observed: EXIT_CODE=0; 6/6 parser tests passed.
+Artifact: .omo/evidence/task-3-test-parsers.txt

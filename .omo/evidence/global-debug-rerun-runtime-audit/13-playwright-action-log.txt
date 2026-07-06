@@ -1,0 +1,12 @@
+2026-07-03T11:24:48.072Z goto http://localhost:3107/uploads
+2026-07-03T11:24:48.358Z browser-console info %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+2026-07-03T11:24:48.531Z browser-console log [HMR] connected
+2026-07-03T11:24:48.556Z browser-console error Failed to load resource: the server responded with a status of 404 (Not Found)
+2026-07-03T11:24:48.686Z upload tax xlsx through browser form
+2026-07-03T11:24:48.974Z upload bank xlsx through browser form
+2026-07-03T11:24:49.386Z goto http://localhost:3107/transactions?source=bank_transaction&pageSize=10
+2026-07-03T11:24:49.506Z browser-console log [Fast Refresh] rebuilding
+2026-07-03T11:24:49.563Z browser-console log [Fast Refresh] done in 162ms
+2026-07-03T11:24:49.713Z browser-console info %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+2026-07-03T11:24:49.808Z browser-console log [HMR] connected
+2026-07-03T11:24:49.890Z apply bulk and single-row bank tags

@@ -1,0 +1,53 @@
+Todo 7 adversarial notepad
+Date: 2026-07-03
+Scope: tag annotation APIs, tag editor UI, bulk tag application, audit history, raw-row immutability.
+
+1. Boundary payload shape
+   Scenario: malformed JSON, wrong sourceType, blank sourceId/sourceIds, non-array tags, and extra non-tag annotation fields.
+   Coverage: strict Zod schemas in src/features/annotations/annotation-tag-api.ts; route errors return 400 via annotationJsonError; API tests assert categoryL1/cashflowClass payloads write no bank annotation or audit rows.
+   Evidence: .omo/evidence/task-7-red-strict-schema.txt, .omo/evidence/task-7-api-test.txt plus route source review.
+
+2. Missing or wrong source rows
+   Scenario: annotation update for source IDs that do not exist or do not belong to the posted sourceType.
+   Coverage: assertSourceRowsExist counts rows by sourceType before upsert and throws 404 on mismatch.
+   Evidence: source review of src/lib/db/transaction-annotations.ts.
+
+3. Tag normalization
+   Scenario: whitespace, empty entries, comma-separated input, duplicate tags, first-seen order.
+   Coverage: normalizeTags splits comma text, trims, drops blanks, dedupes via Set preserving insertion order.
+   Evidence: .omo/evidence/task-7-api-test.txt.
+
+4. Korean and Unicode tags
+   Scenario: single-row and bulk writes with Korean tags.
+   Coverage: API test persists Korean JSON text; E2E uses "검토" and "분류완료"; audit script uses "감사" and "분류완료".
+   Evidence: .omo/evidence/task-7-api-test.txt, .omo/evidence/task-7-tags.txt, .omo/evidence/task-7-raw-unchanged.txt.
+
+5. Clearing tags
+   Scenario: empty tags array clears existing tags but keeps an annotation row and records before/after audit.
+   Coverage: tests/api/annotations.test.ts clearing case.
+   Evidence: .omo/evidence/task-7-api-test.txt.
+
+6. Bulk scope
+   Scenario: selected visible bank rows receive bulk tags; tax rows are not touched by bank bulk update.
+   Coverage: UI passes selected IDs for current source; service counts source rows under posted sourceType; API test compares tax annotations/raw rows.
+   Evidence: .omo/evidence/task-7-api-test.txt, .omo/evidence/task-7-tags.txt.
+
+7. Audit completeness
+   Scenario: every tag write creates audit row with beforeValue, afterValue, actor, fieldName, and timestamp.
+   Coverage: single and bulk service paths create annotationAuditLog rows inside the DB transaction.
+   Evidence: .omo/evidence/task-7-api-test.txt, .omo/evidence/task-7-raw-unchanged.txt.
+
+8. Raw mutation leak
+   Scenario: tag writes must not mutate tax_invoices or bank_transactions raw fields or updated timestamps.
+   Coverage: tag services write only transaction_annotations and annotation_audit_logs; raw audit script snapshots before/after raw rows and then deletes only its captured fixture org/source rows.
+   Evidence: .omo/evidence/task-7-raw-unchanged.txt.
+
+9. Non-tag annotation editing
+   Scenario: category, cashflow, memo, business segment, intercompany, matching, and raw fields must not be editable.
+   Coverage: annotation APIs strictly accept only sourceType/sourceId/sourceIds/tags and reject extra non-tag fields; UI editor controls are tag-only. Category/cashflow/memo appear only as read-only table text.
+   Evidence: source review plus .omo/evidence/task-7-api-test.txt, .omo/evidence/task-7-tags.txt, and .omo/evidence/task-7-lint.txt.
+
+10. Evidence fixture cleanup
+   Scenario: the raw/audit evidence command must not leave Upload API Transactions E2E rows, annotations, or audits behind.
+   Coverage: print-annotation-audit captures fixture IDs after seeding, records raw/audit observables, deletes audit logs, annotations, bank rows, tax rows, upload batches, and organization by those captured IDs, then reports remaining counts.
+   Evidence: .omo/evidence/task-7-raw-unchanged.txt cleanup receipt and .omo/evidence/task-7-cleanup-probe.txt direct DB probe.

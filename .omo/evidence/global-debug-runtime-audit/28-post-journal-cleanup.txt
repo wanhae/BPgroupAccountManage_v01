@@ -1,0 +1,24 @@
+﻿# Invocation: post-journal-removal git status --short; port 3138 check
+## git status --short
+ M .omo/plans/bp-excel-upload-annotations.md
+?? .env.example
+?? .gitignore
+?? .omo/boulder.json
+?? .omo/evidence/
+?? .omo/start-work/
+?? README.md
+?? eslint.config.mjs
+?? next-env.d.ts
+?? next.config.mjs
+?? package-lock.json
+?? package.json
+?? playwright.config.ts
+?? prisma.config.ts
+?? prisma/
+?? scripts/
+?? src/
+?? tests/
+?? tsconfig.json
+?? vitest.config.ts
+## port 3138
+NO_LISTENER_ON_3138

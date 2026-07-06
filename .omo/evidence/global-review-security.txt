@@ -1,0 +1,164 @@
+SECURITY REVIEW REPORT - GLOBAL REVIEW LANE 4
+============================================
+
+verdict: FAIL
+severity: HIGH
+workspace: D:/vibecoding/BPgroupAccountManage_v01
+scope: security review only for local-first Next.js App Router + Prisma SQLite upload/table/tag slice
+product_files_edited: none
+report_written: .omo/evidence/global-review-security.txt
+
+Skills/criteria consulted:
+- omo:programming: boundary parsing, strict typed input, no unsafe raw SQL, no unbounded trust crossing.
+- omo:remove-ai-slops: over-defensive/coverage/overfit checks, missing adversarial tests, hidden-cost and maintenance-risk checks.
+
+Checked source and artifact paths:
+- .omo/plans/bp-excel-upload-annotations.md
+- .omo/evidence/final-plan-compliance.txt
+- .omo/evidence/final-scope-fidelity.txt
+- .omo/evidence/final-code-quality-gate-review.md
+- .omo/evidence/task-4-code-review.md
+- .omo/evidence/task-4-reverify-gate-review.md
+- .omo/evidence/task-7-code-review.md
+- .omo/evidence/task-8-code-review.md
+- package.json
+- package-lock.json
+- .env.example
+- .gitignore
+- README.md
+- next.config.mjs
+- prisma.config.ts
+- prisma/schema.prisma
+- src/app/api/uploads/preview/route.ts
+- src/app/api/uploads/confirm/route.ts
+- src/app/api/uploads/batches/route.ts
+- src/app/api/annotations/tags/route.ts
+- src/app/api/annotations/tags/bulk/route.ts
+- src/app/api/transactions/tax-invoices/route.ts
+- src/app/api/transactions/bank-transactions/route.ts
+- src/features/uploads/preview-store.ts
+- src/features/uploads/upload-schemas.ts
+- src/features/uploads/upload-preview-service.ts
+- src/features/uploads/upload-confirm-service.ts
+- src/features/uploads/parse-workbook.ts
+- src/features/uploads/parse-tax-invoices.ts
+- src/features/uploads/parse-bank-transactions.ts
+- src/features/uploads/parse-normalization.ts
+- src/features/uploads/parse-types.ts
+- src/features/uploads/ui/upload-api.ts
+- src/features/uploads/ui/upload-center.tsx
+- src/features/uploads/ui/upload-preview-table.tsx
+- src/features/uploads/ui/upload-batch-history.tsx
+- src/features/annotations/annotation-tag-api.ts
+- src/lib/db/prisma.ts
+- src/lib/db/transaction-annotations.ts
+- src/lib/db/tax-invoices.ts
+- src/lib/db/bank-transactions.ts
+- src/lib/db/upload-batches.ts
+- src/lib/db/organizations.ts
+- src/features/transactions/transaction-api.ts
+- src/features/transactions/transaction-query-schemas.ts
+- src/features/transactions/transaction-query-service.ts
+- src/features/transactions/transactions-table.tsx
+- src/features/transactions/transaction-table-columns.tsx
+- src/features/transactions/tag-editor.tsx
+- src/features/transactions/tag-editor-api.ts
+- tests/api/uploads.test.ts
+- tests/api/annotations.test.ts
+- tests/api/transactions.test.ts
+- tests/db/raw-readonly.test.ts
+
+Blocking findings:
+
+1. HIGH - Untrusted previewId controls filesystem paths outside the preview store.
+   Evidence:
+   - src/features/uploads/upload-schemas.ts:75-77 defines confirmRequestSchema as a strict object, but previewId is only z.string().trim().min(1). It is not a UUID/path-safe token.
+   - src/app/api/uploads/confirm/route.ts:12-14 passes parsed.previewId directly to confirmUploadPreview.
+   - src/features/uploads/upload-confirm-service.ts:22-25 passes that value into acquirePreviewLock and readPreviewArtifact.
+   - src/features/uploads/preview-store.ts:25-34 interpolates previewId into join(PREVIEW_DIR, `${previewId}.json`), `${previewId}.consumed.json`, and `${previewId}.lock`.
+   - Direct probe: `confirmRequestSchema.safeParse({ previewId: "../../package-lock" })` returned success=true.
+   - Direct probe: `previewArtifactPath("../../package-lock")` returned `package-lock.json`, resolving to `D:\vibecoding\BPgroupAccountManage_v01\package-lock.json`, outside `.data/upload-previews`.
+   Impact:
+   - A caller can make the confirm API perform artifact reads and lock-path writes/deletes outside the intended preview directory.
+   - Current schema parsing limits content disclosure, but the endpoint still creates a path traversal/file-oracle class risk and breaks the storage boundary. A valid JSON artifact outside the preview directory could be imported/consumed as if it were a server preview artifact.
+   Required fix:
+   - Parse previewId at the boundary as a UUID or equivalent branded path-safe identifier.
+   - Harden preview-store path builders by resolving against an absolute preview root and rejecting any path that escapes that root, including `..`, `/`, and Windows `\` separators.
+   - Add adversarial API/unit tests for traversal-shaped preview IDs before approving this lane.
+
+2. HIGH - Direct xlsx dependency with known high vulnerabilities is used on untrusted upload parsing path.
+   Evidence:
+   - package.json declares direct runtime dependency `xlsx` `^0.18.5`.
+   - package-lock.json resolves `node_modules/xlsx` to version 0.18.5.
+   - src/features/uploads/parse-workbook.ts:4 imports `xlsx`; src/features/uploads/parse-workbook.ts:28-29 calls `XLSX.read(workbookBuffer, { type: "buffer", cellDates: true })`.
+   - src/app/api/uploads/preview/route.ts:31 reads the uploaded File into memory and passes the resulting Buffer to parsing.
+   - `npm.cmd audit --audit-level=high --omit=dev` exited 1 and reported `xlsx *` HIGH: prototype pollution (GHSA-4r6h-8v6p-xvw6) and ReDoS (GHSA-5pgg-2g8v-p4x9), with no fix available.
+   Impact:
+   - The app processes attacker-controlled Excel workbooks through a dependency with an unresolved high-severity advisory on the exact upload path.
+   Required fix:
+   - Replace `xlsx` with a maintained parser without unresolved high advisories, or isolate workbook parsing in a constrained/sandboxed process with strict resource limits and documented risk acceptance.
+   - Add dependency/audit verification to the security gate.
+
+Non-blocking findings:
+
+3. MEDIUM - Upload route has no server-side file size, workbook size, sheet count, row count, or cell count limits.
+   Evidence:
+   - src/app/api/uploads/preview/route.ts:18-31 calls request.formData(), accepts any File, then Buffer.from(await file.arrayBuffer()).
+   - src/features/uploads/parse-workbook.ts:28-38 parses the whole workbook and materializes rows with XLSX.utils.sheet_to_json.
+   Impact:
+   - Local-first scope reduces exposure, but an oversized workbook can still exhaust memory/CPU. This compounds the xlsx ReDoS risk.
+   Required follow-up:
+   - Enforce maximum upload bytes before parsing and maximum workbook/sheet/row/cell counts during parsing. Reject unsupported MIME/extension server-side; client `accept=".xlsx,.xls"` is not a security control.
+
+4. MEDIUM - Tag update schemas do not cap tag count or tag length.
+   Evidence:
+   - src/features/annotations/annotation-tag-api.ts:11-21 uses z.string().array() for tags. Bulk sourceIds are capped at 100, but tags are uncapped.
+   Impact:
+   - A local caller can create large JSON payloads and large annotation/audit rows. This is DB/storage abuse, not raw-field mutation.
+   Required follow-up:
+   - Add max tag count and max per-tag length to both single and bulk schemas, with tests.
+
+5. LOW - Confirm malformed JSON is not normalized to a 400 response.
+   Evidence:
+   - src/app/api/uploads/confirm/route.ts:12 awaits request.json(); catch handles UploadApiError and z.ZodError only.
+   - Annotation routes pass all errors through annotationJsonError, which handles SyntaxError.
+   Impact:
+   - Malformed confirm JSON can surface as a framework 500 instead of a controlled 400. This is an API hardening issue, not a data compromise by itself.
+   Required follow-up:
+   - Handle SyntaxError in confirm uploadJsonError path.
+
+6. LOW - Expired preview artifacts are rejected but not removed on expiry.
+   Evidence:
+   - src/features/uploads/preview-store.ts:57-60 throws 410 when expiresAt has passed.
+   - No cleanup path removes expired `.data/upload-previews/*.json` unless a preview is successfully consumed.
+   Impact:
+   - Repeated previews can accumulate ignored local artifacts until a separate cleanup occurs.
+   Required follow-up:
+   - Add bounded cleanup for expired preview artifacts or delete expired artifact on read failure after safe path validation.
+
+Passing controls:
+
+- Confirm does not trust client-posted rows: src/features/uploads/upload-schemas.ts uses `.strict()` on confirmRequestSchema, tests/api/uploads.test.ts rejects `{ previewId, rows }`, and upload-confirm-service reads rows from readPreviewArtifact(previewId).
+- Preview consume semantics are present for safe IDs: confirm acquires a lock, rejects artifacts with rowErrors, imports inside a Prisma transaction, writes a consumed marker, removes the artifact, and double confirm returns conflict in tests.
+- Tag APIs reject extra non-tag mutation fields: annotation schemas are `.strict()` and tests reject categoryL1 and cashflowClass payloads without writes.
+- Tag writes are scoped to annotation/audit tables: transaction-annotations service upserts TransactionAnnotation tags/confirmed fields and creates AnnotationAuditLog rows; it only counts source raw rows for existence.
+- Raw field immutability is preserved in inspected code: tax/bank repository helpers expose insert/find/list/hash lookup only; transaction APIs are GET-only; raw update/delete/upsert calls were not found under src excluding generated Prisma.
+- XSS review passes for inspected app code: no dangerouslySetInnerHTML, innerHTML, eval, new Function, or script URL sinks in src. Excel text, tags, file names, and errors are rendered through React text nodes/attributes.
+- SQL injection review passes for inspected app code: no $queryRaw, $executeRaw, Prisma.raw, queryRawUnsafe, or executeRawUnsafe in authored src. Queries use typed Prisma objects and enum-limited sort fields.
+- Secrets/logging review passes: .env/.data/db files are ignored; .env.example contains only local DATABASE_URL; no hard-coded secrets found; production source has no console logging of sensitive values.
+- Lockfile sanity mostly passes: package-lock.json is lockfileVersion 3 with registry-resolved packages and integrity fields; no git+ or plain-http resolved package URLs found. Audit still fails because of vulnerable dependencies, especially direct xlsx.
+
+Dependency audit:
+- Command: npm.cmd audit --audit-level=high --omit=dev
+- Result: exit 1.
+- Blocking high: xlsx prototype pollution and ReDoS, no fix available.
+- Non-blocking moderates also reported: @hono/node-server via Prisma dev tooling and postcss via Next. These should be tracked, but under this assignment they are not HIGH/CRITICAL blockers.
+
+Exact evidence gaps:
+- No adversarial test rejects traversal-shaped preview IDs such as `../x`, `..\\x`, or absolute/path-separator variants.
+- No test or gate proves preview-store paths remain under `.data/upload-previews`.
+- No test or runtime gate enforces upload size/row/cell limits.
+- No security audit gate is integrated into package verification.
+
+Recommendation:
+- FAIL. Do not approve the security lane until both HIGH blockers are fixed and covered by adversarial tests/audit evidence.

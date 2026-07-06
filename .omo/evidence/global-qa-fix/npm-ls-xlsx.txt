@@ -1,0 +1,3 @@
+bpgroup-account-manage@0.1.0 D:\vibecoding\BPgroupAccountManage_v01
+└── xlsx@0.18.5
+

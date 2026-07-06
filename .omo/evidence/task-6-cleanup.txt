@@ -1,0 +1,3 @@
+﻿COMMAND: npx.cmd tsx scripts/qa/seed-transactions-e2e.ts reset; npx.cmd tsx -e fixture count query
+{"orgs":0,"tax":0,"bank":0}
+EXIT_CODE: 0

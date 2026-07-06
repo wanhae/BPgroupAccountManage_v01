@@ -1,0 +1,102 @@
+
+> bpgroup-account-manage@0.1.0 test
+> vitest --run tests/db/database-url.test.ts tests/api/uploads.test.ts tests/uploads/parsers.test.ts
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.9 [39m[90mD:/vibecoding/BPgroupAccountManage_v01[39m
+
+ [31m❯[39m tests/api/uploads.test.ts [2m([22m[2m9 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 445[2mms[22m[39m
+     [32m✓[39m returns preview counts, preview rows, and row errors when duplicates and invalid rows are present[32m 222[2mms[22m[39m
+     [32m✓[39m rejects legacy xls file names before workbook parsing[32m 18[2mms[22m[39m
+     [32m✓[39m imports valid new rows, records a batch, and lists batch history after confirm[32m 52[2mms[22m[39m
+     [32m✓[39m rejects confirm payloads that include client-supplied rows and imports nothing[32m 20[2mms[22m[39m
+     [32m✓[39m prevents duplicate re-upload from creating duplicate raw records[32m 49[2mms[22m[39m
+[31m     [31m×[31m previews, confirms, and duplicate-protects bank transaction uploads[39m[32m 10[2mms[22m[39m
+     [32m✓[39m rejects confirm when preview rows have validation errors[32m 20[2mms[22m[39m
+[31m     [31m×[31m rejects missing and expired preview ids[39m[32m 22[2mms[22m[39m
+     [32m✓[39m returns conflict for concurrent double confirm and creates no duplicate rows[32m 31[2mms[22m[39m
+ [31m❯[39m tests/uploads/parsers.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 118[2mms[22m[39m
+[31m     [31m×[31m parses tax invoice rows from every sheet and normalizes dates, money, and hashes[39m[32m 53[2mms[22m[39m
+     [32m✓[39m parses bank transactions only from the integrated sheet and normalizes signed amount hashes[32m 13[2mms[22m[39m
+     [32m✓[39m keeps bank row hashes stable for equivalent normalized duplicate fields[32m 16[2mms[22m[39m
+     [32m✓[39m fails clearly when the bank workbook is missing the integrated sheet[32m 20[2mms[22m[39m
+     [32m✓[39m fails clearly when required headers are missing[32m 10[2mms[22m[39m
+     [32m✓[39m returns row-level validation errors with row number, field, and reason[32m 6[2mms[22m[39m
+ [32m✓[39m tests/db/database-url.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/api/uploads.test.ts[2m > [22mupload preview and confirm APIs[2m > [22mpreviews, confirms, and duplicate-protects bank transaction uploads
+[31m[1mError[22m: Worksheet name ?듯빀 嫄곕옒?댁뿭 cannot include any of the following characters: * ? : \ / [ ][39m
+[90m [2m❯[22m Worksheet.set name [as name] node_modules/exceljs/lib/doc/worksheet.js:[2m156:13[22m[39m
+[90m [2m❯[22m new Worksheet node_modules/exceljs/lib/doc/worksheet.js:[2m30:15[22m[39m
+[90m [2m❯[22m Workbook.addWorksheet node_modules/exceljs/lib/doc/workbook.js:[2m89:23[22m[39m
+[36m [2m❯[22m workbookBuffer tests/api/upload-test-helpers.ts:[2m173:32[22m[39m
+    [90m171|[39m   [35mconst[39m workbook [33m=[39m [35mnew[39m [33mExcelJS[39m[33m.[39m[33mWorkbook[39m()
+    [90m172|[39m   [35mfor[39m ([35mconst[39m sheet [35mof[39m sheets) {
+    [90m173|[39m     [35mconst[39m worksheet [33m=[39m workbook[33m.[39m[34maddWorksheet[39m(sheet[33m.[39mname)
+    [90m   |[39m                                [31m^[39m
+    [90m174|[39m     [35mfor[39m ([35mconst[39m row [35mof[39m sheet[33m.[39mrows) {
+    [90m175|[39m       worksheet[33m.[39m[34maddRow[39m([[33m...[39mrow])
+[90m [2m❯[22m bankWorkbook tests/api/upload-test-helpers.ts:[2m76:10[22m[39m
+[90m [2m❯[22m tests/api/uploads.test.ts:[2m182:28[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/api/uploads.test.ts[2m > [22mupload preview and confirm APIs[2m > [22mrejects missing and expired preview ids
+[31m[1mAssertionError[22m: expected 400 to be 404 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 404[39m
+[31m+ 400[39m
+
+[36m [2m❯[22m tests/api/uploads.test.ts:[2m270:36[22m[39m
+    [90m268|[39m
+    [90m269|[39m     [90m// Then: both requests are rejected without importing rows.[39m
+    [90m270|[39m     [34mexpect[39m(missingResponse[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m404[39m)
+    [90m   |[39m                                    [31m^[39m
+    [90m271|[39m     [34mexpect[39m(expiredResponse[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m410[39m)
+    [90m272|[39m     await expect(prisma.taxInvoice.count({ where: { organizationId } }…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/uploads/parsers.test.ts[2m > [22mExcel upload parsers[2m > [22mparses tax invoice rows from every sheet and normalizes dates, money, and hashes
+[31m[1mAssertionError[22m: expected [ { sheetName: 'March', …(3) }, …(1) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "field": "write_date",[39m
+[31m+     "reason": "Expected a valid date.",[39m
+[31m+     "rowNumber": 2,[39m
+[31m+     "sheetName": "March",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "field": "issue_date",[39m
+[31m+     "reason": "Expected a valid date.",[39m
+[31m+     "rowNumber": 2,[39m
+[31m+     "sheetName": "March",[39m
+[31m+   },[39m
+[31m+ ][39m
+
+[36m [2m❯[22m tests/uploads/parsers.test.ts:[2m131:27[22m[39m
+    [90m129|[39m
+    [90m130|[39m     // Then: all sheets are read and semantically equivalent rows hash…
+    [90m131|[39m     [34mexpect[39m(result[33m.[39merrors)[33m.[39m[34mtoEqual[39m([])
+    [90m   |[39m                           [31m^[39m
+    [90m132|[39m     [34mexpect[39m(result[33m.[39mrows)[33m.[39m[34mtoHaveLength[39m([34m3[39m)
+    [90m133|[39m     [34mexpect[39m(first)[33m.[39m[34mtoBeDefined[39m()
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m14 passed[39m[22m[90m (17)[39m
+[2m   Start at [22m 20:02:44
+[2m   Duration [22m 2.30s[2m (transform 173ms, setup 0ms, import 1.19s, tests 566ms, environment 0ms)[22m
+

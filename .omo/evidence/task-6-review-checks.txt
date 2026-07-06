@@ -1,0 +1,24 @@
+﻿COMMANDS:
+1. pure LOC count for Todo 6 changed/reviewed files
+2. rg -n "as any|@ts-ignore|@ts-expect-error" Todo 6 scope
+
+PURE_LOC:
+tests/e2e/transactions-table.spec.ts 69
+scripts/qa/seed-transactions-e2e.ts 184
+src/features/transactions/transaction-query-service.ts 236
+src/features/transactions/transactions-table.tsx 176
+src/features/transactions/transaction-table-columns.tsx 127
+src/features/transactions/transaction-table-controls.tsx 170
+src/features/transactions/transaction-query-schemas.ts 40
+src/features/transactions/transaction-query-types.ts 53
+src/features/transactions/transaction-api.ts 22
+src/app/api/transactions/tax-invoices/route.ts 14
+src/app/api/transactions/bank-transactions/route.ts 14
+src/app/transactions/page.tsx 54
+tests/api/transactions.test.ts 96
+tests/api/transaction-test-helpers.ts 166
+
+ESCAPE_HATCH_SCAN:
+NO_MATCHES
+RG_EXIT_CODE: 1
+EXIT_CODE: 0

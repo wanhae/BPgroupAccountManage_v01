@@ -1,0 +1,4 @@
+Command: rg -n "parser|parseExcel|upload route|api/upload|bulk tag|dashboard|react-table|DataTable|dropzone|multer|xlsx\.read|readFile" src tests scripts prisma
+Expected: no Todo 3+ parser/upload/UI/dashboard scope implementation in Todo 2 files.
+Observed:
+no matches

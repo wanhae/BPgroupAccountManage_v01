@@ -1,0 +1,13 @@
+
+> bpgroup-account-manage@0.1.0 test
+> vitest tests/api/annotations.test.ts --run
+
+
+ RUN  v4.1.9 D:/vibecoding/BPgroupAccountManage_v01
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  18:24:06
+   Duration  1.01s (transform 197ms, setup 0ms, import 443ms, tests 405ms, environment 0ms)
+

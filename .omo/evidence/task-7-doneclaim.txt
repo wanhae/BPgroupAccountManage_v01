@@ -1,0 +1,109 @@
+{
+  task: "Todo 7 - tag annotation editing, bulk tag application, and audit history",
+  status: "complete",
+  date: "2026-07-03",
+  changed_files: [
+    "src/features/annotations/annotation-tag-api.ts",
+    "tests/api/annotations.test.ts",
+    "scripts/qa/print-annotation-audit.ts",
+    "tests/e2e/tag-annotations.spec.ts",
+    ".omo/evidence/task-7-red-strict-schema.txt",
+    ".omo/evidence/task-7-api-test.txt",
+    ".omo/evidence/task-7-typecheck.txt",
+    ".omo/evidence/task-7-lint.txt",
+    ".omo/evidence/task-7-tags.txt",
+    ".omo/evidence/task-7-tags-1280.png",
+    ".omo/evidence/task-7-tags-manual.txt",
+    ".omo/evidence/task-7-raw-unchanged.txt",
+    ".omo/evidence/task-7-cleanup-probe.txt",
+    ".omo/evidence/task-7-notepad.txt",
+    ".omo/evidence/task-7-code-review.md",
+    ".omo/evidence/task-7-manual-qa-matrix.md",
+    ".omo/evidence/task-7-doneclaim.txt"
+  ],
+  implementation_review: {
+    single_tag_api: "PASS - POST /api/annotations/tags",
+    bulk_tag_api: "PASS - POST /api/annotations/tags/bulk",
+    ui_tags: "PASS - chip/editor UI supports comma/Enter, clearing, Korean tags, and reload persistence",
+    normalization: "PASS - tags are trimmed, comma-split, de-duplicated in first-seen order, and stored as JSON text",
+    audit: "PASS - audit rows include beforeValue, afterValue, actor, fieldName, source identity, and createdAt timestamp",
+    raw_immutability: "PASS - raw tax and bank snapshots unchanged after annotation writes",
+    non_tag_editing: "PASS - tag APIs now strictly reject extra non-tag annotation fields with HTTP 400 before writes"
+  },
+  fixed_blockers: [
+    "scripts/qa/print-annotation-audit.ts now deletes its own seeded fixture rows after capturing raw/audit observables and records cleanup counts",
+    "annotation tag request schemas are strict, so extra fields such as categoryL1 and cashflowClass are rejected instead of stripped"
+  ],
+  tests: [
+    {
+      invocation: "npm.cmd run test -- tests/api/annotations.test.ts --run",
+      observable: "Vitest exit 0; 1 test file passed; 6 tests passed, including strict extra-field rejection for single and bulk payloads",
+      artifact: ".omo/evidence/task-7-api-test.txt"
+    },
+    {
+      invocation: "npm.cmd run typecheck",
+      observable: "tsc --noEmit exit 0",
+      artifact: ".omo/evidence/task-7-typecheck.txt"
+    },
+    {
+      invocation: "npm.cmd run lint",
+      observable: "ESLint exit 0; 0 errors; 1 TanStack Table warning",
+      artifact: ".omo/evidence/task-7-lint.txt"
+    },
+    {
+      invocation: "npx.cmd playwright test tests/e2e/tag-annotations.spec.ts --project=chromium --reporter=line",
+      observable: "Chromium exit 0; 1 browser test passed; screenshot captured",
+      artifact: ".omo/evidence/task-7-tags.txt"
+    },
+    {
+      invocation: "npx.cmd tsx scripts/qa/print-annotation-audit.ts",
+      observable: "bankRawStable=true; taxRawStable=true; annotationCount=2; auditLogCount=2; cleanup remainingOrganizations/remainingBankRows/remainingTaxRows/remainingAnnotations/remainingAuditLogs all 0",
+      artifact: ".omo/evidence/task-7-raw-unchanged.txt"
+    },
+    {
+      invocation: "node better-sqlite3 direct probe against prisma/dev.db using source IDs captured in task-7-raw-unchanged.txt",
+      observable: "fixtureOrganizations=0; remainingAnnotationsForCapturedSourceIds=0; remainingAuditsForCapturedSourceIds=0",
+      artifact: ".omo/evidence/task-7-cleanup-probe.txt"
+    }
+  ],
+  manual_QA: [
+    {
+      scenario: "Browser single-row and bulk tag editing",
+      observable: "row tag chips persist after reload; selected visible bank rows receive bulk tag",
+      artifacts: [".omo/evidence/task-7-tags.txt", ".omo/evidence/task-7-tags-1280.png", ".omo/evidence/task-7-tags-manual.txt"]
+    },
+    {
+      scenario: "Raw mutation audit",
+      observable: "before/after raw bank and tax snapshots are identical while audit logs are created, then fixture cleanup removes its org/source rows",
+      artifacts: [".omo/evidence/task-7-raw-unchanged.txt", ".omo/evidence/task-7-cleanup-probe.txt"]
+    }
+  ],
+  adversarial_classes: [
+    "malformed payload shape",
+    "missing or wrong source rows",
+    "tag whitespace/blank/comma/duplicate normalization",
+    "Korean and Unicode tags",
+    "empty-state clearing",
+    "bulk selected visible source rows",
+    "audit before/after/actor/timestamp",
+    "raw mutation leak",
+    "non-tag annotation editing exposure",
+    "strict extra-field rejection for tag-only API payloads"
+  ],
+  cleanup: {
+    browser_fixture_cleanup: "Playwright afterEach ran seed-transactions-e2e reset",
+    audit_fixture_cleanup: "print-annotation-audit seeded its own scenario and deleted only captured fixture org/source IDs; cleanup receipt reports all remaining fixture counts as 0",
+    dev_server: "stopped after validation",
+    commits: "none"
+  },
+  risks: [
+    "ESLint reports one non-blocking React Compiler warning for TanStack Table useReactTable in src/features/transactions/transactions-table.tsx.",
+    "Future annotation fields exist in schema and are displayed as read-only text, but no non-tag edit API or UI control is exposed."
+  ],
+  evidence_packet: {
+    notepad: ".omo/evidence/task-7-notepad.txt",
+    code_review: ".omo/evidence/task-7-code-review.md",
+    manual_qa_matrix: ".omo/evidence/task-7-manual-qa-matrix.md",
+    doneclaim: ".omo/evidence/task-7-doneclaim.txt"
+  }
+}

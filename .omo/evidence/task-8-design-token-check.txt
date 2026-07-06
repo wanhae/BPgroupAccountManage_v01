@@ -1,0 +1,10 @@
+﻿COMMAND: node scripts/qa/check-design-tokens.mjs
+
+Design token check passed:
+- no top-level app chart dependencies are declared
+- installed chart packages are limited to allowed transitive dev tooling: chart.js via @prisma/studio-core (Prisma Studio dev tooling)
+- no app source imports chart packages
+- raw hex colors stay inside DESIGN.md or CSS token definitions
+- layout spacing declarations use design tokens instead of raw px values
+
+EXIT_CODE: 0

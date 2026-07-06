@@ -1,0 +1,5 @@
+﻿# Invocation: rg -n "chart\.js|Chart\.register|new Chart|recharts|highcharts|echarts|victory|@visx|nivo" .next
+.next\required-server-files.js:235:        "@visx/visx",
+.next\required-server-files.js:240:        "recharts",
+.next\required-server-files.json:235:        "@visx/visx",
+.next\required-server-files.json:240:        "recharts",

@@ -1,0 +1,64 @@
+Sisyphus DoneClaim: Global QA full-flow DB assertion failure
+
+Root cause with runtime evidence:
+- Confirmed DB-path hazard: the app used process.env.DATABASE_URL directly as "file:./prisma/dev.db". The better-sqlite3 adapter consumes relative file paths relative to the process CWD, so the same URL can point at a different SQLite file when the production server and CLI assertion run from different CWDs. Runtime path proof: .omo/evidence/global-qa-fix/db-path-runtime-evidence.txt shows rootRelativeDb=D:\vibecoding\BPgroupAccountManage_v01\prisma\dev.db, alternateRelativeDb=D:\vibecoding\BPgroupAccountManage_v01\.next\server\prisma\dev.db, samePath=false. Historical QA symptom read first: .omo/evidence/global-review-qa/full-flow-playwright.txt and .omo/evidence/global-review-qa/full-flow-error-context.md show UI rows visible but final CLI DB assertion found no tax counterparties.
+- Confirmed fixture cleanup hazard: scripts/qa/full-flow.ts cleaned only organization id "org-task-8-full-flow", but prepare upserted the same unique name "Task 8 Full Flow". A stale org with that name and another id survived cleanup. Red runtime proof: .omo/evidence/global-qa-fix/red-stale-org-full-flow-playwright.txt shows npx playwright test tests/e2e/full-flow.spec.ts --project=chromium --reporter=line failed in prepare with Prisma unique constraint failed on fields: (`name`).
+
+Changed files:
+- src/lib/db/database-url.ts: added project-root resolution for relative sqlite file URLs while preserving absolute, :memory:, and non-file URLs.
+- src/lib/db/prisma.ts: routes DATABASE_URL through resolveSqliteDatabaseUrl before constructing PrismaBetterSqlite3.
+- tests/db/database-url.test.ts: focused regression coverage for relative and absolute sqlite URL handling.
+- scripts/qa/full-flow.ts: cleanup/finds Task 8 fixture organizations by stable id OR unique fixture name, then finds batches for all matching org ids.
+- src/features/uploads/parse-workbook.ts, tests/api/uploads.test.ts, scripts/qa/parse-sample-workbooks.ts, tests/api/upload-test-helpers.ts, tests/uploads/parsers.test.ts: kept parser/test code type-safe after dependency restoration exposed async ExcelJS parser typing.
+
+Red/failing reproduction before fix:
+- Scenario: DB URL regression test before resolver existed.
+  Invocation: npm run test -- --run tests/db/database-url.test.ts
+  Binary observable: failed with "Cannot find package '@/lib/db/database-url'".
+  Artifact: .omo/evidence/global-qa-fix/red-database-url-vitest.txt
+- Scenario: production-style full-flow with stale Task 8 organization before cleanup fix.
+  Invocation: PLAYWRIGHT_BASE_URL=http://127.0.0.1:3148 npx playwright test tests/e2e/full-flow.spec.ts --project=chromium --reporter=line
+  Binary observable: failed in scripts/qa/full-flow.ts prepare with Prisma unique constraint on organization name.
+  Artifact: .omo/evidence/global-qa-fix/red-stale-org-full-flow-playwright.txt
+
+Green verification after fix:
+- Scenario: typecheck.
+  Invocation: npm.cmd run typecheck
+  Binary observable: exit 0.
+  Artifact: .omo/evidence/global-qa-fix/typecheck-final.txt
+- Scenario: focused unit/API/parser coverage.
+  Invocation: npm.cmd run test -- --run tests/db/database-url.test.ts tests/api/uploads.test.ts tests/uploads/parsers.test.ts
+  Binary observable: 3 test files passed, 17 tests passed.
+  Artifact: .omo/evidence/global-qa-fix/focused-tests-final.txt
+- Scenario: production build.
+  Invocation: npm.cmd run build
+  Binary observable: exit 0.
+  Artifact: .omo/evidence/global-qa-fix/build-final.txt
+- Scenario: production server readiness.
+  Invocation: npx.cmd next start --hostname 127.0.0.1 --port 3149
+  Binary observable: http://127.0.0.1:3149/uploads became ready; pid captured.
+  Artifacts: .omo/evidence/global-qa-fix/server-final-ready.txt, .omo/evidence/global-qa-fix/server-final.out.log
+- Scenario: affected full browser flow and DB assertion.
+  Invocation: PLAYWRIGHT_BASE_URL=http://127.0.0.1:3149 npx.cmd playwright test tests/e2e/full-flow.spec.ts --project=chromium --reporter=line
+  Binary observable: 1 passed; DB assertion emitted taxRows=Alpha Co|Beta Co, bankRows=Customer deposit|Vendor payout, uploadBatches=tax_invoice:2|bank_transaction:2, bankTagAuditLogs=3.
+  Artifacts: .omo/evidence/global-qa-fix/full-flow-final-playwright.txt, .omo/evidence/global-qa-fix/task-8-full-flow-db-final.txt, .omo/evidence/global-qa-fix/task-8-full-flow-manual-final.txt
+
+Manual QA evidence and cleanup receipt:
+- Manual browser-flow evidence artifact copied from the passing Playwright run: .omo/evidence/global-qa-fix/task-8-full-flow-manual-final.txt
+- DB assertion artifact copied from the passing run: .omo/evidence/global-qa-fix/task-8-full-flow-db-final.txt
+- Cleanup invocation: npx.cmd tsx scripts/qa/full-flow.ts cleanup
+- Cleanup script observable: "cleanup removed Task 8 full-flow fixtures and preview artifacts".
+  Artifact: .omo/evidence/global-qa-fix/cleanup-final.txt
+- Direct DB cleanup observable: taskOrganizations=0 and taskUploadBatches=0.
+  Artifact: .omo/evidence/global-qa-fix/db-cleanup-verify-final.txt
+- Preview cleanup observable: previewArtifactCount=0.
+  Artifact: .omo/evidence/global-qa-fix/preview-artifacts-final.txt
+- Test-results cleanup observable: testResultsArtifactCount=0.
+  Artifact: .omo/evidence/global-qa-fix/test-results-final.txt
+- Server cleanup observable: stopped child listener and port=3149 listening=0.
+  Artifacts: .omo/evidence/global-qa-fix/server-stop-final.txt, .omo/evidence/global-qa-fix/port-final-after.txt
+
+Risks:
+- The workspace is broadly untracked/dirty, so Git cannot distinguish all pre-existing project files from this fix by status alone.
+- The app still uses a single local SQLite database for this lane; the fix makes relative file URLs deterministic, but concurrent full-flow QA runs against the same DB can still contend unless each lane uses an isolated DATABASE_URL.
+- Some console artifacts show encoding mojibake for Korean tag labels on Windows output, but the binary DB assertions passed and the tag counts/audit checks remained strict.

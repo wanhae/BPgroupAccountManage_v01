@@ -1,0 +1,126 @@
+F4 Scope Fidelity Audit - bp-excel-upload-annotations
+Workspace: D:\vibecoding\BPgroupAccountManage_v01
+Plan: .omo/plans/bp-excel-upload-annotations.md
+Recommendation: APPROVE
+Verdict: confirmed
+
+Original intent reviewed:
+- Implement only the first staged slice: Excel upload preview/import, database-backed transaction tables, and tag annotation add/edit.
+- Do not add charts/dashboard KPI views, auth/session/login, forecast, classification, master-data, matching, or broader non-tag annotation editing.
+- Keep imported raw tax invoice and bank transaction fields read-only after import. Annotation workflows may write tags/audit logs only.
+- Keep chart readiness architectural only: no app source chart import or top-level app chart dependency. Document Prisma Studio transitive chart.js separately.
+
+Direct checks performed:
+1. App route/source scope
+   - `rg --files src/app` shows only app shell, uploads page, transactions page, and APIs for upload preview/confirm/batches, transaction reads, and annotation tag writes.
+   - No dashboard/chart/auth/session/login/forecast/master-data/matching route or page exists under `src/app`.
+   - `rg -n -i "dashboard|auth|session|login|forecast|classification|master[-_ ]?data|matching|business[_-]?segment|counterpartyId|businessNumberOverride|cashflowClass|isIntercompany|consolidationTreatment" src/app src/features src/lib prisma/schema.prisma README.md --glob !src/generated/**` found:
+     - Future-compatible schema fields only in `prisma/schema.prisma`.
+     - README "Future Dashboard/Chart Path" note only.
+     - Read-only query/display references to `cashflowClass` / `isIntercompany` in transaction query/table code.
+   - No implemented feature workflow was found for dashboard, auth, forecast, master data, matching, or automatic classification.
+
+2. Non-tag annotation editing surface
+   - API schemas are strict tag-only:
+     - `src/features/annotations/annotation-tag-api.ts` defines `tagUpdateBodySchema` as `{ sourceType, sourceId, tags }` with `.strict()`.
+     - `bulkTagUpdateBodySchema` is `{ sourceType, sourceIds, tags }` with `.strict()`.
+   - API routes expose only tag POST handlers:
+     - `src/app/api/annotations/tags/route.ts`
+     - `src/app/api/annotations/tags/bulk/route.ts`
+   - Annotation service writes only `tags`, `confirmedBy`, `confirmedAt`, and audit rows with `fieldName: "tags"`:
+     - `src/lib/db/transaction-annotations.ts`
+   - UI editing controls are tag-only:
+     - `src/features/transactions/tag-editor.tsx` single-row `TagEditor` input posts `updateTags({ sourceType, sourceId, tags })`.
+     - `BulkTagEditor` posts `bulkUpdateTags({ sourceType, sourceIds, tags })`.
+   - Tests explicitly reject non-tag fields:
+     - `tests/api/annotations.test.ts` rejects single-row payloads with `categoryL1`.
+     - `tests/api/annotations.test.ts` rejects bulk payloads with `cashflowClass`.
+   - Nuance: `src/features/transactions/transaction-table-columns.tsx` renders read-only `Category`, `Cashflow`, and `Memo` annotation text columns. These are not editable controls and no API/service path writes them. This matches the plan's allowance for broader future-compatible schema/service names plus the F4 criterion focused on non-tag editing surfaces.
+
+3. Raw transaction field immutability
+   - Transaction read APIs are GET-only:
+     - `src/app/api/transactions/tax-invoices/route.ts`
+     - `src/app/api/transactions/bank-transactions/route.ts`
+   - API method scan found POST only for uploads and annotation tags, GET for transaction reads/batches:
+     - `rg -n "export async function (GET|POST|PUT|PATCH|DELETE)" src/app/api --glob !src/generated/**`
+   - Raw mutation scan found no app-source update/upsert/delete calls:
+     - `rg -n "taxInvoice\.(update|updateMany|upsert|delete|deleteMany)|bankTransaction\.(update|updateMany|upsert|delete|deleteMany)|tx\.taxInvoice\.(update|updateMany|upsert|delete|deleteMany)|tx\.bankTransaction\.(update|updateMany|upsert|delete|deleteMany)" src --glob !src/generated/**`
+     - Result: no matches.
+   - Raw repository modules expose insert/find/list/hash lookup only:
+     - `src/lib/db/tax-invoices.ts`
+     - `src/lib/db/bank-transactions.ts`
+   - Upload confirm creates raw rows during import only and does not update existing raw rows:
+     - `src/features/uploads/upload-confirm-service.ts` uses `tx.taxInvoice.create` and `tx.bankTransaction.create` for new rows after duplicate-hash filtering.
+   - Annotation workflows do not mutate raw tables:
+     - `src/lib/db/transaction-annotations.ts` counts source rows for existence, then upserts `transactionAnnotation` and creates `annotationAuditLog`.
+   - UI raw cells are text-rendered and separated from annotation cells:
+     - `src/features/transactions/transaction-table-columns.tsx` raw columns use `textColumn` / `sortableColumn` cell renderers.
+     - `src/features/transactions/transactions-table.tsx` marks raw cells with `data-raw-cell`.
+   - Existing QA evidence:
+     - `.omo/evidence/task-6-raw-readonly.txt`: tax and bank raw cells contained zero editable controls.
+     - `.omo/evidence/task-7-raw-unchanged.txt`: `bankRawStable=true`, `taxRawStable=true`, raw before/after snapshots identical, annotations and audit logs written.
+
+4. Chart/dashboard dependency nuance
+   - `package.json` has no chart package in `dependencies` or `devDependencies`.
+   - Direct source scan found no chart package references under `src`:
+     - `rg -n -i "chart\.js|recharts|echarts|apexcharts|highcharts|react-chartjs-2|@ant-design/charts|@nivo|victory|visx|d3" src`
+     - Result: no matches.
+   - `node scripts/qa/check-design-tokens.mjs` exited 0 and reported:
+     - no top-level app chart dependencies are declared
+     - installed chart packages are limited to allowed transitive dev tooling: chart.js via @prisma/studio-core (Prisma Studio dev tooling)
+     - no app source imports chart packages
+   - `npm.cmd ls chart.js recharts echarts apexcharts d3 @nivo/core victory visx --all` shows only:
+     - `prisma@7.8.0 -> @prisma/studio-core@0.27.3 -> chart.js@4.5.1`
+   - Existing evidence confirms and documents the same:
+     - `.omo/evidence/task-8-chart-tree.txt`
+     - `.omo/evidence/task-8-chart-explain.txt`
+     - `.omo/evidence/task-8-chart-import-scan.txt`
+     - `.omo/evidence/task-8-design-token-check.txt`
+     - `README.md` "Future Dashboard/Chart Path" documents the Prisma Studio transitive chart.js exception and states future dashboards should add charts only when implemented.
+
+5. Remove-AI-slops / programming pass
+   - Consulted `omo:remove-ai-slops` and `omo:programming` criteria before approval.
+   - Direct overfit/slop pass over the audited scope found no unresolved deletion-only, tautological, implementation-mirroring, or useless-test blocker for this F4 criterion.
+   - Boundary tests for raw read-only and strict tag-only payloads assert observable API/UI behavior, not just requested deletion.
+   - Prior code review coverage exists:
+     - `.omo/evidence/task-8-code-review.md` explicitly covers programming checks, remove-ai-slops categories, overfit review, exact evidence, LOC, typecheck, and lint.
+     - `.omo/evidence/task-8-reverify-gate-review.md` independently approved the repaired chart/dependency nuance and noted the category/cashflow fields are read-only display, not editing surfaces.
+
+Checked artifact/source paths:
+- .omo/plans/bp-excel-upload-annotations.md
+- package.json
+- package-lock.json
+- README.md
+- scripts/qa/check-design-tokens.mjs
+- src/app
+- src/features/annotations/annotation-tag-api.ts
+- src/app/api/annotations/tags/route.ts
+- src/app/api/annotations/tags/bulk/route.ts
+- src/lib/db/transaction-annotations.ts
+- src/lib/db/tax-invoices.ts
+- src/lib/db/bank-transactions.ts
+- src/features/uploads/upload-confirm-service.ts
+- src/features/transactions/transaction-table-columns.tsx
+- src/features/transactions/transactions-table.tsx
+- src/features/transactions/tag-editor.tsx
+- src/features/transactions/transaction-query-service.ts
+- tests/api/annotations.test.ts
+- tests/db/raw-readonly.test.ts
+- .omo/evidence/task-6-raw-readonly.txt
+- .omo/evidence/task-7-raw-unchanged.txt
+- .omo/evidence/task-8-chart-tree.txt
+- .omo/evidence/task-8-chart-explain.txt
+- .omo/evidence/task-8-chart-import-scan.txt
+- .omo/evidence/task-8-design-token-check.txt
+- .omo/evidence/task-8-code-review.md
+- .omo/evidence/task-8-reverify-gate-review.md
+
+Findings:
+- Confirmed: no chart/dashboard/auth/forecast/master-data/matching pages, APIs, imports, or app dependencies were added.
+- Confirmed: annotation editing is tags-only in UI and API, with strict rejection of non-tag fields.
+- Confirmed: raw tax invoice and bank transaction fields remain read-only after import; annotation workflows write only annotation/audit tables.
+- Confirmed: no app source chart import or top-level chart dependency exists; `chart.js` is present only as Prisma Studio transitive dev tooling and is documented in README/evidence.
+- Non-blocking nuance: Category/Cashflow/Memo annotation columns are visible as read-only text. No edit controls or write paths exist for them. If the intended policy is "no visible non-tag annotation fields at all," this would need a product decision, but it does not violate the requested "no non-tag annotation editing surface" criterion.
+
+Evidence gaps:
+- No blocking F4 evidence gaps found.

@@ -1,0 +1,163 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma/client"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum SourceType {
+  tax_invoice
+  bank_transaction
+}
+
+enum InvoiceDirection {
+  sales
+  purchase
+}
+
+enum UploadBatchStatus {
+  previewed
+  imported
+  failed
+}
+
+enum ConsolidationTreatment {
+  included
+  eliminated
+  separate_disclosure
+}
+
+model Organization {
+  id                    String            @id @default(cuid())
+  name                  String            @unique
+  businessNumber        String?           @map("business_number")
+  isConsolidationEntity Boolean           @default(true) @map("is_consolidation_entity")
+  isActive              Boolean           @default(true) @map("is_active")
+  createdAt             DateTime          @default(now()) @map("created_at")
+  updatedAt             DateTime          @updatedAt @map("updated_at")
+  uploadBatches         UploadBatch[]
+  taxInvoices           TaxInvoice[]
+  bankTransactions      BankTransaction[]
+
+  @@map("organizations")
+}
+
+model UploadBatch {
+  id               String            @id @default(cuid())
+  organizationId   String            @map("organization_id")
+  sourceType       SourceType        @map("source_type")
+  fileName         String            @map("file_name")
+  fileHash         String            @map("file_hash")
+  periodStart      DateTime?         @map("period_start")
+  periodEnd        DateTime?         @map("period_end")
+  uploadedBy       String            @map("uploaded_by")
+  uploadedAt       DateTime          @default(now()) @map("uploaded_at")
+  status           UploadBatchStatus @default(imported)
+  totalRows        Int               @default(0) @map("total_rows")
+  insertedRows     Int               @default(0) @map("inserted_rows")
+  duplicateRows    Int               @default(0) @map("duplicate_rows")
+  errorRows        Int               @default(0) @map("error_rows")
+  organization     Organization      @relation(fields: [organizationId], references: [id])
+  taxInvoices      TaxInvoice[]
+  bankTransactions BankTransaction[]
+
+  @@index([organizationId, sourceType])
+  @@map("upload_batches")
+}
+
+model TaxInvoice {
+  id                         String           @id @default(cuid())
+  uploadBatchId              String           @map("upload_batch_id")
+  organizationId             String           @map("organization_id")
+  issueDate                  DateTime         @map("issue_date")
+  writeDate                  DateTime         @map("write_date")
+  invoiceDirection           InvoiceDirection @map("invoice_direction")
+  taxType                    String?          @map("tax_type")
+  counterpartyNameRaw        String           @map("counterparty_name_raw")
+  counterpartyBusinessNumber String?          @map("counterparty_business_number")
+  itemName                   String           @map("item_name")
+  supplyAmount               Decimal          @map("supply_amount")
+  vatAmount                  Decimal          @map("vat_amount")
+  totalAmount                Decimal          @map("total_amount")
+  rowHash                    String           @map("row_hash")
+  createdAt                  DateTime         @default(now()) @map("created_at")
+  uploadBatch                UploadBatch      @relation(fields: [uploadBatchId], references: [id])
+  organization               Organization     @relation(fields: [organizationId], references: [id])
+
+  @@unique([organizationId, rowHash])
+  @@index([uploadBatchId])
+  @@map("tax_invoices")
+}
+
+model BankTransaction {
+  id               String       @id @default(cuid())
+  uploadBatchId    String       @map("upload_batch_id")
+  organizationId   String       @map("organization_id")
+  transactionAt    DateTime     @map("transaction_at")
+  bankName         String       @map("bank_name")
+  accountNumber    String       @map("account_number")
+  accountName      String?      @map("account_name")
+  accountAlias     String?      @map("account_alias")
+  depositAmount    Decimal      @default(0) @map("deposit_amount")
+  withdrawalAmount Decimal      @default(0) @map("withdrawal_amount")
+  signedAmount     Decimal      @map("signed_amount")
+  balanceAfter     Decimal?     @map("balance_after")
+  summary          String       @map("summary")
+  transactionType  String?      @map("transaction_type")
+  branch           String?
+  memoRaw          String?      @map("memo_raw")
+  rowHash          String       @map("row_hash")
+  createdAt        DateTime     @default(now()) @map("created_at")
+  uploadBatch      UploadBatch  @relation(fields: [uploadBatchId], references: [id])
+  organization     Organization @relation(fields: [organizationId], references: [id])
+
+  @@unique([organizationId, rowHash])
+  @@index([uploadBatchId])
+  @@map("bank_transactions")
+}
+
+model TransactionAnnotation {
+  id                     String                  @id @default(cuid())
+  sourceType             SourceType              @map("source_type")
+  sourceId               String                  @map("source_id")
+  counterpartyId         String?                 @map("counterparty_id")
+  businessNumberOverride String?                 @map("business_number_override")
+  businessSegmentId      String?                 @map("business_segment_id")
+  categoryL1             String?                 @map("category_l1")
+  categoryL2             String?                 @map("category_l2")
+  tags                   String                  @default("[]")
+  cashflowClass          String?                 @map("cashflow_class")
+  isIntercompany         Boolean                 @default(false) @map("is_intercompany")
+  isRelatedParty         Boolean                 @default(false) @map("is_related_party")
+  isInternalTransfer     Boolean                 @default(false) @map("is_internal_transfer")
+  consolidationTreatment ConsolidationTreatment? @map("consolidation_treatment")
+  matchingStatus         String?                 @map("matching_status")
+  memo                   String?
+  confirmedBy            String?                 @map("confirmed_by")
+  confirmedAt            DateTime?               @map("confirmed_at")
+  createdAt              DateTime                @default(now()) @map("created_at")
+  updatedAt              DateTime                @updatedAt @map("updated_at")
+  auditLogs              AnnotationAuditLog[]
+
+  @@unique([sourceType, sourceId])
+  @@map("transaction_annotations")
+}
+
+model AnnotationAuditLog {
+  id           String                @id @default(cuid())
+  annotationId String                @map("annotation_id")
+  sourceType   SourceType            @map("source_type")
+  sourceId     String                @map("source_id")
+  actor        String
+  fieldName    String                @map("field_name")
+  beforeValue  String?               @map("before_value")
+  afterValue   String?               @map("after_value")
+  createdAt    DateTime              @default(now()) @map("created_at")
+  annotation   TransactionAnnotation @relation(fields: [annotationId], references: [id])
+
+  @@index([sourceType, sourceId])
+  @@index([annotationId])
+  @@map("annotation_audit_logs")
+}

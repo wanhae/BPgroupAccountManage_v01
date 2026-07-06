@@ -1,0 +1,21 @@
+
+> bpgroup-account-manage@0.1.0 lint
+> eslint .
+
+
+D:\vibecoding\BPgroupAccountManage_v01\src\features\transactions\transactions-table.tsx
+  98:17  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+D:\vibecoding\BPgroupAccountManage_v01\src\features\transactions\transactions-table.tsx:98:17
+   96 |     [props.query.sortBy, props.query.sortDir]
+   97 |   )
+>  98 |   const table = useReactTable({
+      |                 ^^^^^^^^^^^^^ TanStack Table's `useReactTable()` API returns functions that cannot be memoized safely
+   99 |     data: [...props.data.rows],
+  100 |     columns: props.columns,
+  101 |     getCoreRowModel: getCoreRowModel(),  react-hooks/incompatible-library
+
+✖ 1 problem (0 errors, 1 warning)
+

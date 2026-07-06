@@ -1,0 +1,5 @@
+﻿COMMAND: rg -n <chart import regex> src tests scripts --glob !src/generated/**
+
+
+NO_MATCHES: no app source/test/script imports chart packages
+EXIT_CODE: 1

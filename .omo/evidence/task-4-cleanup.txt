@@ -1,0 +1,5 @@
+﻿cleanup started 2026-07-03T16:42:07.0096900+09:00
+removed .data/upload-previews if present
+{"qaOrganizationDeleted":true}
+port3000Open=False
+previewDirExists=False

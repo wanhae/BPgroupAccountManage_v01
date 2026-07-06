@@ -1,0 +1,8 @@
+serverPid=11740 ready=True
+
+LocalAddress LocalPort OwningProcess
+------------ --------- -------------
+::                3138         24760
+
+
+

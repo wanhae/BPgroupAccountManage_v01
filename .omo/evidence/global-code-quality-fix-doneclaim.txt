@@ -1,0 +1,40 @@
+DoneClaim: Global code-quality blockers fixed.
+
+Root cause:
+- previewId was parsed only as non-empty text, so confirm/read/lock paths could receive traversal-like strings before filesystem use.
+- tests/db/schema.test.ts asserted the entire local organizations table had exactly two rows, so leftover QA state such as "Task 8 Full Flow" made standard Vitest nondeterministic.
+- During verification, node_modules was missing declared dependencies and the current ExcelJS migration required explicit Node Buffer typing; npm install restored declared packages and Buffer imports kept tsc deterministic.
+
+Changed files:
+- src/features/uploads/upload-schemas.ts: added shared UUID previewIdSchema and used it for confirm requests and stored preview artifacts.
+- src/features/uploads/preview-store.ts: re-parses previewId through previewIdSchema before artifact, consumed, and lock path construction.
+- tests/api/upload-preview-id-safety.test.ts: added traversal, separator, encoded traversal, and non-UUID previewId tests for path helpers and confirm route.
+- tests/api/uploads.test.ts: changed the missing-preview case to use an absent UUID so invalid IDs are covered separately as 400 while missing valid artifacts remain 404.
+- tests/db/schema.test.ts: seeds owned organizations, scopes seed assertions by name, and cleans schema-test upload fixtures after each test.
+- src/features/uploads/parse-workbook.ts and src/features/uploads/upload-preview-service.ts: imported Node Buffer explicitly to avoid ExcelJS global Buffer ambiguity under current dependencies.
+
+Red evidence:
+- Scenario: unsafe previewId values (`../x`, `..%2Fx`, `folder/x`, `folder\x`, `not-a-uuid`) before the fix. Invocation: `npm.cmd run test -- tests/api/upload-preview-id-safety.test.ts --run`. Observable: exit 1, 10 failed tests, path builder did not throw, route returned 404 or ENOENT instead of 400. Artifact: .omo/evidence/red-preview-id-safety.txt.
+- Scenario: dirty local QA DB with "Task 8 Full Flow" present. Invocation: `npm.cmd run test -- tests/db/schema.test.ts --run`. Observable: exit 1, expected 2 organizations but got 3. Artifacts: .omo/evidence/red-db-dirty-setup.txt and .omo/evidence/red-db-dirty-schema-test.txt.
+
+Green evidence:
+- Scenario: previewId path safety. Invocation: `npm.cmd run test -- tests/api/upload-preview-id-safety.test.ts --run`. Observable: exit 0, 10 tests passed. Artifact: .omo/evidence/green-preview-id-safety.txt.
+- Scenario: DB schema tests while dirty QA state was still present. Invocation: `npm.cmd run test -- tests/db/schema.test.ts --run`. Observable: exit 0, 4 tests passed. Artifact: .omo/evidence/green-db-dirty-schema-test.txt.
+- Scenario: upload API regression surface. Invocation: `npm.cmd run test -- tests/api/uploads.test.ts tests/api/upload-preview-id-safety.test.ts --run`. Observable: exit 0, 19 tests passed. Artifact: .omo/evidence/green-focused-upload-api-tests.txt.
+- Scenario: required type diagnostics. Invocation: `npm.cmd run typecheck`. Observable: exit 0. Artifact: .omo/evidence/green-typecheck.txt.
+- Scenario: full standard Vitest suite while dirty DB state was present. Invocation: `npm.cmd run test -- --run`. Observable: exit 0, 9 files and 43 tests passed. Artifact: .omo/evidence/green-full-vitest-dirty-db.txt.
+
+Manual QA / cleanup:
+- Dependency restoration: `npm.cmd install` restored declared packages needed by the current ExcelJS-based tests. Artifact: .omo/evidence/npm-install-restore-deps.txt.
+- Full-flow cleanup: `npx.cmd tsx scripts/qa/full-flow.ts cleanup` exited 0. Artifact: .omo/evidence/cleanup-full-flow.txt.
+- Red dirty-row cleanup: removed rows matching `id LIKE 'dirty-%' AND name = 'Task 8 Full Flow'`; observable `deleted_dirty_task8_rows=1`. Artifact: .omo/evidence/cleanup-red-dirty-db.txt.
+- DB readback: `npx.cmd tsx scripts/qa/print-db-summary.ts` exited 0 and showed only the two seeded organizations with zero upload batches, tax invoices, bank transactions, and transaction annotations. Artifact: .omo/evidence/cleanup-db-summary.txt.
+- Preview storage cleanup: `.data/upload-previews`, `.data/x.lock`, and `.data/x.json` absent after tests. Artifact: .omo/evidence/cleanup-preview-storage-readback.txt.
+
+Quality checks:
+- Changed-file pure LOC audit captured; no file exceeds 250 pure LOC. Artifact: .omo/evidence/changed-file-loc-audit.txt.
+- Escape-hatch scan found no `as any`, `: any`, `Promise<any>`, ts-ignore/expect-error, ts-nocheck, eslint-disable, or non-null assertion matches in the changed scope. Artifact: .omo/evidence/changed-file-escape-hatch-audit.txt.
+- TypeScript LSP was unavailable because the TypeScript language server is missing; install decision recorded as declined because no install was requested. Executable diagnostics substitute is the green `npm.cmd run typecheck`. Artifact: .omo/evidence/lsp-diagnostics-status.txt.
+
+Risks:
+- No known behavior risk remains for the two blockers. Invalid preview IDs now fail as 400 before filesystem path use; valid but absent UUIDs still fail as 404. Standard tests no longer depend on a globally clean local organization table.

@@ -1,0 +1,14 @@
+# Todo 7 Manual QA Matrix
+
+Date: 2026-07-03
+
+| Command / scenario | Expected | Observed | Artifacts | Cleanup |
+| --- | --- | --- | --- | --- |
+| `npm.cmd run test -- tests/api/annotations.test.ts --run` / single update, clearing, bulk update, normalization, Korean tags, audit rows, raw immutability, strict extra-field rejection | Exit 0; 6 API tests pass; tags stored as normalized JSON text; audit rows include before/after/actor/timestamp; single and bulk payloads with non-tag fields return 400 with no writes | PASS. Vitest reported 1 file passed, 6 tests passed | `.omo/evidence/task-7-api-test.txt` | Test helper resets upload/API state before each test |
+| `npm.cmd run typecheck` / TypeScript project check | Exit 0 with no type errors | PASS | `.omo/evidence/task-7-typecheck.txt` | N/A |
+| `npm.cmd run lint` / scoped and project lint gate | Exit 0 with no lint errors | PASS. 0 errors, 1 warning for TanStack Table `useReactTable` incompatible-library | `.omo/evidence/task-7-lint.txt` | N/A |
+| `npm.cmd run dev -- --hostname 127.0.0.1 --port 3000` then `npx.cmd playwright test tests/e2e/tag-annotations.spec.ts --project=chromium --reporter=line` / browser tag editor | Exit 0; opens `/transactions`; filters bank rows; adds Korean/comma tag to one row; bulk applies selected visible bank rows; reload proves persistence | PASS. Chromium reported 1 test passed | `.omo/evidence/task-7-tags.txt`, `.omo/evidence/task-7-tags-1280.png`, `.omo/evidence/task-7-tags-manual.txt` | Playwright `afterEach` runs `scripts/qa/seed-transactions-e2e.ts reset`; dev server stopped after validation |
+| `npx.cmd tsx scripts/qa/print-annotation-audit.ts` / raw mutation audit | Exit 0; tax and bank raw snapshots unchanged; annotation rows and audit logs created before cleanup; fixture rows removed afterward | PASS. `bankRawStable=true`, `taxRawStable=true`, `annotationCount=2`, `auditLogCount=2`, cleanup remaining counts all 0; direct DB probe found no fixture organization, annotations, or audits for captured source IDs | `.omo/evidence/task-7-raw-unchanged.txt`, `.omo/evidence/task-7-cleanup-probe.txt` | Script resets, seeds, and deletes only its captured fixture org/source rows |
+| Source/API review / non-tag annotation editing exposure | Only tag update payloads accepted; no category/cashflow/memo/business segment/intercompany/matching edit surface | PASS. Annotation routes strictly accept only `sourceType`, `sourceId`/`sourceIds`, and `tags`; extra non-tag fields such as `categoryL1` and `cashflowClass` return 400 before writes | `.omo/evidence/task-7-code-review.md`, `.omo/evidence/task-7-api-test.txt` | N/A |
+
+Note: `print-annotation-audit.ts` writes `.omo/evidence/task-7-raw-unchanged.txt` itself and the verification command also captured stdout to the same path; the final artifact contains the script's raw/audit observables and cleanup receipt.

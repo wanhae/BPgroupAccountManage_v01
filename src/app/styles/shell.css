@@ -1,0 +1,147 @@
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  padding: var(--space-3) var(--space-3) 0;
+  pointer-events: none;
+}
+
+.shell-nav {
+  display: flex;
+  width: min(100%, 1120px);
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-white) 94%, transparent);
+  box-shadow: var(--shadow-nav);
+  pointer-events: auto;
+}
+
+.brand-mark {
+  display: inline-flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.nav-link,
+.primary-pill {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-button);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.nav-link {
+  padding: var(--space-1) var(--space-3);
+}
+
+.nav-link:hover,
+.nav-link:focus-visible {
+  background: var(--color-ink);
+  color: var(--color-canvas);
+}
+
+.primary-pill {
+  width: fit-content;
+  padding: var(--space-1) var(--space-3);
+  border: 1.5px solid var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-canvas);
+}
+
+.nav-link:active,
+.primary-pill:active,
+.orbit-card:active {
+  transform: translateY(2px);
+}
+
+.shell-main {
+  width: min(100%, 1280px);
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-6) var(--space-16);
+}
+
+.shell-main--compact {
+  display: grid;
+  min-height: calc(100dvh - 88px);
+  place-items: center;
+}
+
+@media (max-width: 767px) {
+  .site-header {
+    padding: var(--space-2) var(--space-2) 0;
+  }
+
+  .shell-nav {
+    min-height: 56px;
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .brand-mark {
+    width: 44px;
+    height: 44px;
+  }
+
+  .nav-links {
+    gap: var(--space-1);
+  }
+
+  .nav-link {
+    width: 44px;
+    padding: 0;
+  }
+
+  .nav-link span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .shell-main {
+    padding: var(--space-6) var(--space-2) var(--space-8);
+  }
+}
+
+@media (min-width: 375px) {
+  .shell-main {
+    padding-right: var(--space-3);
+    padding-left: var(--space-3);
+  }
+}
+
+@media (min-width: 768px) {
+  .shell-main {
+    padding-right: var(--space-6);
+    padding-left: var(--space-6);
+  }
+}

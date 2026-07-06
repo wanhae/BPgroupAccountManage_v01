@@ -1,0 +1,8 @@
+Organizations:
+- 바이오로지스 consolidation=true active=true
+- 바이오피아 consolidation=true active=true
+Counts:
+- upload_batches=3
+- tax_invoices=2
+- bank_transactions=1
+- transaction_annotations=0

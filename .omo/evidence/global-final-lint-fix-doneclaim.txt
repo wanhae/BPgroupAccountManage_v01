@@ -1,0 +1,59 @@
+GLOBAL FINAL LINT FIX DONECLAIM
+===============================
+
+Status
+------
+- PASS: raw app lint now exits 0.
+- Scope: minimal ESLint ignore update for local OMO QA artifacts only.
+
+Changed Files
+-------------
+- eslint.config.mjs
+  - Added global ignores for ".omo/evidence/**" and ".omo/start-work/**".
+- .omo/evidence/global-final-lint-before.txt
+  - Captured direct before-fix lint failure.
+- .omo/evidence/global-final-lint-after.txt
+  - Captured direct after-fix lint pass.
+- .omo/evidence/global-final-product-file-lint-check.txt
+  - Captured direct app-file lint check proving product source is still linted.
+- .omo/evidence/global-final-typecheck.txt
+  - Captured typecheck pass.
+- .omo/evidence/global-final-lint-fix-doneclaim.txt
+  - This claim.
+
+Before Evidence
+---------------
+- Scenario: reproduce raw lint blocker before config change.
+- Invocation: npm.cmd run lint
+- Binary observable: process exit code 1.
+- Captured artifact: .omo/evidence/global-final-lint-before.txt
+- Key result: ESLint scanned .omo/evidence/global-review-rerun/browser-korean-tax-unique-check.cjs and browser-korean-upload-check.cjs, producing four @typescript-eslint/no-require-imports errors. The same run also showed the pre-existing src/features/transactions/transactions-table.tsx:98 react-hooks/incompatible-library warning.
+
+After Evidence
+--------------
+- Scenario: verify raw app lint after config change.
+- Invocation: npm.cmd run lint
+- Binary observable: process exit code 0.
+- Captured artifact: .omo/evidence/global-final-lint-after.txt
+- Key result: no .omo/evidence CommonJS errors remain. The run reports only the existing src/features/transactions/transactions-table.tsx:98 react-hooks/incompatible-library warning.
+
+Product Lint Scope Evidence
+---------------------------
+- Scenario: confirm a normal app file is not ignored.
+- Invocation: npm.cmd run lint -- src/features/transactions/transactions-table.tsx
+- Binary observable: process exit code 0.
+- Captured artifact: .omo/evidence/global-final-product-file-lint-check.txt
+- Key result: ESLint still reports src/features/transactions/transactions-table.tsx:98, proving product source remains in the lint surface.
+
+Typecheck Evidence
+------------------
+- Scenario: guard against unintended TypeScript config impact.
+- Invocation: npm.cmd run typecheck
+- Binary observable: process exit code 0.
+- Captured artifact: .omo/evidence/global-final-typecheck.txt
+
+Risks
+-----
+- Remaining warning: src/features/transactions/transactions-table.tsx:98 react-hooks/incompatible-library is pre-existing and non-fatal.
+- Ignored paths are limited to .omo/evidence/** and .omo/start-work/**, which are local QA/start-work artifacts, not product src, tests, scripts, or prisma.
+- No tests were run because no runtime code or test config was changed; the requested lint blocker was validated through the lint command itself.

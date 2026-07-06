@@ -1,0 +1,8 @@
+
+> bpgroup-account-manage@0.1.0 typecheck
+> tsc --noEmit
+
+src/features/uploads/parse-workbook.ts(2,10): error TS2300: Duplicate identifier 'Buffer'.
+src/features/uploads/parse-workbook.ts(3,15): error TS2300: Duplicate identifier 'Buffer'.
+src/features/uploads/parse-workbook.ts(34,28): error TS2345: Argument of type 'Buffer<ArrayBuffer>' is not assignable to parameter of type 'Buffer'.
+  Type 'Buffer<ArrayBuffer>' is missing the following properties from type 'Buffer': maxByteLength, resizable, resize, detached, and 2 more.

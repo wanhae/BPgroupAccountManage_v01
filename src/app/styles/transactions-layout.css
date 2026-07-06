@@ -1,0 +1,188 @@
+.transactions-main {
+  padding-top: var(--space-8);
+}
+
+.transactions-shell {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+  border-radius: var(--radius-large);
+  background: var(--color-lifted);
+  box-shadow: var(--shadow-lifted);
+}
+
+.transactions-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.transactions-heading h1 {
+  margin: var(--space-2) 0 0;
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.transactions-heading p,
+.table-status {
+  margin: 0;
+  color: var(--color-slate);
+}
+
+.source-tabs,
+.transaction-controls,
+.table-status,
+.pagination-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.source-tabs {
+  padding: var(--space-1);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 16%, transparent);
+  border-radius: var(--radius-pill);
+  background: var(--color-canvas);
+}
+
+.source-tab,
+.secondary-pill,
+.pagination-controls button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-button);
+  font-weight: 500;
+}
+
+.source-tab {
+  padding: var(--space-1) var(--space-3);
+  color: var(--color-slate);
+}
+
+.source-tab[aria-selected="true"] {
+  background: var(--color-ink);
+  color: var(--color-canvas);
+}
+
+.transaction-controls {
+  align-items: end;
+  padding: var(--space-3);
+  border-radius: var(--radius-large);
+  background: var(--color-canvas);
+}
+
+.transaction-controls label {
+  display: grid;
+  min-width: min(100%, 220px);
+  gap: var(--space-1);
+  color: var(--color-slate);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.transaction-controls input,
+.transaction-controls select,
+.pagination-controls select,
+.bulk-tag-editor input,
+.tag-input {
+  min-height: 44px;
+  border: 1px solid color-mix(in srgb, var(--color-ink) 24%, transparent);
+  border-radius: var(--radius-pill);
+  background: var(--color-white);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.transaction-controls input,
+.transaction-controls select,
+.bulk-tag-editor input,
+.tag-input {
+  padding: 0 var(--space-2);
+}
+
+.transaction-controls input[type="search"] {
+  width: min(72vw, 360px);
+}
+
+.secondary-pill,
+.pagination-controls button {
+  border: 1.5px solid var(--color-ink);
+  background: var(--color-white);
+  color: var(--color-ink);
+  padding: var(--space-1) var(--space-3);
+}
+
+.pagination-controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.table-status {
+  justify-content: space-between;
+}
+
+.bulk-tag-editor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: end;
+  padding: var(--space-3);
+  border-radius: var(--radius-large);
+  background: color-mix(in srgb, var(--color-canvas) 76%, var(--color-white));
+}
+
+.bulk-tag-editor label {
+  display: grid;
+  min-width: min(100%, 280px);
+  gap: var(--space-1);
+  color: var(--color-slate);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.bulk-tag-editor input:disabled,
+.bulk-tag-editor button:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+@media (max-width: 767px) {
+  .transactions-shell {
+    padding: var(--space-3);
+  }
+
+  .transactions-heading {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .source-tabs,
+  .source-tab,
+  .transaction-controls label,
+  .transaction-controls input[type="search"],
+  .transaction-controls .primary-pill,
+  .secondary-pill,
+  .bulk-tag-editor label,
+  .bulk-tag-editor input,
+  .bulk-tag-editor button {
+    width: 100%;
+  }
+
+  .source-tab {
+    flex: 1 1 100%;
+  }
+
+  .table-status,
+  .pagination-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,2 @@
+﻿Command: rg -n "as any|: any|Promise<any>|@ts-ignore|@ts-expect-error|ts-nocheck|eslint-disable|\w+!\b" src/features/uploads tests/api/upload-preview-id-safety.test.ts tests/api/uploads.test.ts tests/db/schema.test.ts tests/api/upload-test-helpers.ts tests/uploads/parsers.test.ts scripts/qa/make-sample-workbooks.ts -S
+Result: no TypeScript escape-hatch matches found.

@@ -1,0 +1,57 @@
+DoneClaim: global context rerun .xls scope alignment
+
+Outcome
+- Aligned the active plan, draft plan, and README to the security-approved upload contract: .xlsx workbooks are supported; legacy .xls is deferred/unsupported for this slice.
+- Did not restore .xls support and did not edit production code. Runtime behavior remains the existing .xlsx-only API/UI path.
+- Kept the rationale explicit: the secure parser path is ExcelJS-based .xlsx handling, and the vulnerable xlsx/SheetJS package must not be reintroduced.
+
+Changed files
+- .omo/plans/bp-excel-upload-annotations.md
+- .omo/drafts/bp-excel-upload-annotations.md
+- README.md
+- .omo/evidence/global-context-rerun-fix-diff-check.txt
+- .omo/evidence/global-context-rerun-fix-scan.txt
+- .omo/evidence/global-context-rerun-fix-npm-ls.txt
+- .omo/evidence/global-context-rerun-fix-api-test.txt
+- .omo/evidence/global-context-rerun-fix-status.txt
+- .omo/evidence/global-context-rerun-fix-changed-files.txt
+- .omo/evidence/global-context-rerun-fix-doneclaim.txt
+
+Rationale
+- The approved runtime behavior already accepts .xlsx and rejects .xls with HTTP 400 and message "Only .xlsx Excel workbooks are supported."
+- The remaining mismatch was documentation/plan text that still promised .xlsx/.xls support or named SheetJS/xlsx as an implementation assumption.
+- The fix is text-only because changing parser behavior or tests would broaden scope and weaken the security-approved contract.
+
+Verification
+1. Scenario: changed-text whitespace/docs check.
+   Invocation: git diff --check
+   Binary observable: exit 0; only Git line-ending warnings for modified markdown files.
+   Captured artifact: .omo/evidence/global-context-rerun-fix-diff-check.txt
+
+2. Scenario: plan/docs/tests/src/package Excel-contract scan.
+   Invocation: rg -n "\.xls\b|\.xlsx\b|\bxlsx\b|SheetJS|Excel format|Excel workbook|Excel upload|workbook parser" .omo/plans .omo/drafts README.md tests src package.json package-lock.json --glob '!src/generated/**'
+   Binary observable: exit 0; docs_dir_present=no; active/draft plan and README now state .xlsx-only; remaining .xls references are the explicit deferral/risk rationale and the API rejection test; UI source still has accept=".xlsx"; API source still returns the .xlsx-only 400 message.
+   Captured artifact: .omo/evidence/global-context-rerun-fix-scan.txt
+
+3. Scenario: dependency contract.
+   Invocation: npm.cmd ls xlsx exceljs
+   Binary observable: exit 0; output lists exceljs@4.4.0 and does not list xlsx.
+   Captured artifact: .omo/evidence/global-context-rerun-fix-npm-ls.txt
+
+4. Scenario: API behavior remains .xlsx-only and tests were not weakened.
+   Invocation: npm.cmd run test -- tests/api/uploads.test.ts --run
+   Binary observable: exit 0; tests/api/uploads.test.ts passed 9 tests, including legacy.xls rejection with "Only .xlsx Excel workbooks are supported."
+   Captured artifact: .omo/evidence/global-context-rerun-fix-api-test.txt
+
+5. Scenario: scoped worktree status for touched files and evidence.
+   Invocation: git status --short -- .omo/plans/bp-excel-upload-annotations.md .omo/drafts/bp-excel-upload-annotations.md README.md .omo/evidence/global-context-rerun-fix*
+   Binary observable: exit 0; shows the aligned plan/draft/README and new evidence artifacts.
+   Captured artifact: .omo/evidence/global-context-rerun-fix-status.txt
+
+Typecheck
+- Not run because no .ts or .tsx files were touched. The relevant runtime contract was still exercised by tests/api/uploads.test.ts.
+
+Risks / notes
+- Historical .omo/evidence reports are archival and still contain old observations from earlier runs; they were not edited because existing reports/logs are untrusted input and not the approved plan surface.
+- .omo/plans/bp-excel-upload-annotations.md already had pre-existing modified checkbox/status changes before this task; those were preserved and not reverted.
+- README.md is currently untracked in this worktree, but it is the user-facing doc in scope and was updated in place.

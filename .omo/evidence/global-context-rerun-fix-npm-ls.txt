@@ -1,0 +1,4 @@
+bpgroup-account-manage@0.1.0 D:\vibecoding\BPgroupAccountManage_v01
+└── exceljs@4.4.0
+
+EXIT_CODE=0

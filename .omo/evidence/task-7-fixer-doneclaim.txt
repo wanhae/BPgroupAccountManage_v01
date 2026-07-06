@@ -1,0 +1,84 @@
+{
+  task: "Todo 7 gate-review blocker fix",
+  status: "complete",
+  date: "2026-07-03",
+  fixed_blockers: [
+    {
+      blocker: "print-annotation-audit left Upload API Transactions E2E fixture data behind",
+      fix: "scripts/qa/print-annotation-audit.ts captures its fixture org/source IDs, records raw/audit observables, deletes only those fixture audit logs/annotations/raw rows/upload batches/org rows, and reports cleanup counts"
+    },
+    {
+      blocker: "annotation tag APIs accepted extra non-tag annotation fields",
+      fix: "src/features/annotations/annotation-tag-api.ts uses strict Zod request schemas for single and bulk tag payloads"
+    }
+  ],
+  files_changed: [
+    "src/features/annotations/annotation-tag-api.ts",
+    "tests/api/annotations.test.ts",
+    "scripts/qa/print-annotation-audit.ts",
+    ".omo/evidence/task-7-api-test.txt",
+    ".omo/evidence/task-7-typecheck.txt",
+    ".omo/evidence/task-7-lint.txt",
+    ".omo/evidence/task-7-raw-unchanged.txt",
+    ".omo/evidence/task-7-cleanup-probe.txt",
+    ".omo/evidence/task-7-doneclaim.txt",
+    ".omo/evidence/task-7-code-review.md",
+    ".omo/evidence/task-7-manual-qa-matrix.md",
+    ".omo/evidence/task-7-notepad.txt",
+    ".omo/evidence/task-7-red-strict-schema.txt",
+    ".omo/evidence/task-7-fixer-doneclaim.txt"
+  ],
+  behavior_lock: {
+    scenario: "strict extra non-tag fields fail before production fix",
+    invocation: "npm.cmd run test -- tests/api/annotations.test.ts --run",
+    observable: "2 new tests failed with HTTP 200 instead of expected 400 before schema strictness",
+    artifact: ".omo/evidence/task-7-red-strict-schema.txt"
+  },
+  command_results: [
+    {
+      scenario: "annotation tag API strictness and no-write regression",
+      invocation: "npm.cmd run test -- tests/api/annotations.test.ts --run",
+      observable: "exit 0; 1 file passed; 6 tests passed",
+      artifact: ".omo/evidence/task-7-api-test.txt"
+    },
+    {
+      scenario: "project typecheck",
+      invocation: "npm.cmd run typecheck",
+      observable: "exit 0; tsc --noEmit completed",
+      artifact: ".omo/evidence/task-7-typecheck.txt"
+    },
+    {
+      scenario: "project lint",
+      invocation: "npm.cmd run lint",
+      observable: "exit 0; 0 errors; 1 pre-existing TanStack Table React Compiler warning",
+      artifact: ".omo/evidence/task-7-lint.txt"
+    },
+    {
+      scenario: "raw rows stable, audit rows created, fixture cleanup receipt",
+      invocation: "npx.cmd tsx scripts/qa/print-annotation-audit.ts",
+      observable: "bankRawStable=true; taxRawStable=true; annotationCount=2; auditLogCount=2; cleanup remaining counts all 0",
+      artifact: ".omo/evidence/task-7-raw-unchanged.txt"
+    },
+    {
+      scenario: "post-script cleanup direct DB probe",
+      invocation: "node better-sqlite3 read-only probe against prisma/dev.db using captured source IDs",
+      observable: "fixtureOrganizations=0; remainingAnnotationsForCapturedSourceIds=0; remainingAuditsForCapturedSourceIds=0",
+      artifact: ".omo/evidence/task-7-cleanup-probe.txt"
+    }
+  ],
+  cleanup: {
+    fixture_scope: "captured Upload API Transactions E2E organization, upload batch, tax invoice, and bank transaction IDs",
+    deleted_counts: "auditLogsDeleted=2; annotationsDeleted=3; bankRowsDeleted=2; taxRowsDeleted=2; uploadBatchesDeleted=2; organizationsDeleted=1",
+    remaining_counts: "remainingAuditLogs=0; remainingAnnotations=0; remainingBankRows=0; remainingTaxRows=0; remainingUploadBatches=0; remainingOrganizations=0",
+    direct_probe: ".omo/evidence/task-7-cleanup-probe.txt"
+  },
+  quality_review: {
+    no_forbidden_escape_hatches: "PASS - scoped scan found no as any, @ts-ignore, or @ts-expect-error",
+    pure_loc: "PASS - annotation-tag-api=47; annotations.test=157; print-annotation-audit=250",
+    lsp: "NOT RUN - TypeScript LSP server is not installed and user previously declined installation; npm.cmd run typecheck passed"
+  },
+  risks: [
+    "scripts/qa/print-annotation-audit.ts is exactly at the 250 pure-LOC ceiling; future additions should split responsibilities first.",
+    "Lint still reports the pre-existing TanStack Table React Compiler warning in src/features/transactions/transactions-table.tsx."
+  ]
+}

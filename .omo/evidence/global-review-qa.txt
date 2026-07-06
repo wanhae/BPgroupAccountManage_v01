@@ -1,0 +1,98 @@
+# Global Review Lane 2 - Hands-on QA Execution
+
+<verdict>FAIL</verdict>
+
+Surface: Next.js production build served by `next start` on `http://127.0.0.1:3137`.
+Plan: `.omo/plans/bp-excel-upload-annotations.md`.
+Date: 2026-07-03.
+
+## Scenario Brainstorm And Priority
+
+P0 scenarios executed:
+- Build production app and serve on a free localhost port.
+- Open Upload Center over HTTP.
+- Upload sample tax Excel, preview counts, confirm import.
+- Re-upload sample tax Excel and verify duplicate prevention disables confirm.
+- Upload sample bank Excel, preview rows, confirm import.
+- Open transaction tables for tax and bank rows.
+- Verify raw table cells are read-only, with no input/contenteditable controls in raw cells.
+- Edit tags for one bank row, apply a bulk tag to selected rows, reload, and verify tags persist.
+- Run DB assertion for inserted rows, batches, annotations, and audit logs.
+
+P1/adversarial scenarios executed:
+- Initial PowerShell `npm run build` invocation behavior on this Windows host.
+- Clean HTTP readiness retry using `curl.exe -sS -i`.
+- Cleanup of preview artifacts after failed browser run.
+- Cleanup of unscoped QA DB pollution for `org-task-8-full-flow`.
+- Shutdown verification for localhost port `3137`.
+
+## Commands Run
+
+- `npm run build` in PowerShell. Result: host execution-policy failure for `npm.ps1`; not used for product verdict.
+- `cmd.exe /c npm run build`. Result: PASS.
+- `cmd.exe /c netstat -ano | findstr :3137`. Result: no pre-existing listener.
+- `cmd.exe /c npm run start -- --hostname 127.0.0.1 --port 3137`. Result: server started.
+- `cmd.exe /c curl -i http://127.0.0.1:3137/uploads`. Result: HTTP 200 body captured, but PowerShell wrapped curl progress as a native-command error.
+- `curl.exe -sS -i http://127.0.0.1:3137/uploads`. Result: PASS, clean HTTP 200.
+- `cmd.exe /c "set PLAYWRIGHT_BASE_URL=http://127.0.0.1:3137&& npx playwright test tests/e2e/full-flow.spec.ts --project=chromium --reporter=line"`. Result: FAIL.
+- `cmd.exe /c npx tsx scripts/qa/full-flow.ts cleanup`. Result: PASS.
+- `cmd.exe /c npx tsx -e "(async()=>{...})()"` Prisma cleanup count query. Result: PASS after retrying without top-level await.
+- `netstat` and `Stop-Process` cleanup for port `3137`. Result: no LISTENING entry remained.
+
+## manualQa
+
+### surfaceEvidence
+
+| scenario id | criterion reference | surface | exact invocation | verdict | artifactRefs |
+| --- | --- | --- | --- | --- | --- |
+| S1 | Build/start production-equivalent app | Terminal | `cmd.exe /c npm run build` | PASS | A1 |
+| S2 | Upload Center HTTP surface responds | HTTP | `curl.exe -sS -i http://127.0.0.1:3137/uploads` | PASS | A2 |
+| S3 | Full browser flow: upload tax/bank Excel, preview counts, confirm import, duplicate prevention, table display, read-only raw cells, single tag edit, bulk tag edit, responsive screenshots | Browser/Playwright | `cmd.exe /c "set PLAYWRIGHT_BASE_URL=http://127.0.0.1:3137&& npx playwright test tests/e2e/full-flow.spec.ts --project=chromium --reporter=line"` | FAIL | A3, A4, A5, A6, A7 |
+| S4 | Cleanup preview artifacts | Terminal/filesystem | `cmd.exe /c npx tsx scripts/qa/full-flow.ts cleanup`; `Get-ChildItem -Recurse -Force .data/upload-previews` | PASS | A8, A9 |
+| S5 | Cleanup QA DB fixture pollution | Prisma/CLI | `cmd.exe /c npx tsx -e "(async()=>{... count org-task-8-full-flow ...})()"` | PASS | A10 |
+| S6 | Stop app listener on selected port | OS/network | `Stop-Process` for server/listener PIDs, then `netstat -ano | findstr :3137` | PASS | A11 |
+
+### adversarialCases
+
+| scenario id | criterion reference | adversarial class | expected behavior | verdict | artifactRefs |
+| --- | --- | --- | --- | --- | --- |
+| ACASE1 | Duplicate prevention | Re-upload identical tax workbook | Preview reports `new=0`, `duplicate=2`, confirm disabled, no duplicate import | PASS in browser assertions before final DB assertion | A3, A4 |
+| ACASE2 | Raw immutability | Search for edit controls inside raw transaction cells | No `input`, `textarea`, `select`, or `contenteditable=true` controls inside raw cells | PASS in browser assertions before final DB assertion | A3, A4 |
+| ACASE3 | Browser-to-DB consistency | Final DB assertion after UI-visible upload/table/tag success | DB summary should find Alpha Co/Beta Co tax rows, bank rows, upload batches, annotations, and audit logs | FAIL: `expected tax fixture counterparties Alpha Co|Beta Co, found` | A3, A4, A7 |
+| ACASE4 | Windows shell compatibility | Invoke `npm run build` directly from PowerShell | Command should be runnable by supported shell; fallback shell should be documented if PowerShell policy blocks npm shim | PASS with documented fallback to `cmd.exe`; direct PowerShell attempt failed by host policy | A12, A1 |
+| ACASE5 | Preview artifact cleanup | Failed run leaves preview payloads | Cleanup removes `.data/upload-previews` artifacts | PASS | A8, A9 |
+| ACASE6 | QA DB cleanup | Failed run leaves `org-task-8-full-flow` rows/batches | Cleanup removes fixture organization and upload batches | PASS | A10 |
+| ACASE7 | Listener cleanup | Background server remains after QA | No `LISTENING` socket on port `3137` after cleanup | PASS | A11 |
+
+### artifactRefs
+
+| id | kind | description | path |
+| --- | --- | --- | --- |
+| A1 | terminal transcript | Production build passed under `cmd.exe` | `.omo/evidence/global-review-qa/build-cmd.txt` |
+| A2 | HTTP transcript | Clean `curl.exe -sS -i /uploads` HTTP 200 response | `.omo/evidence/global-review-qa/curl-uploads-clean.txt` |
+| A3 | Playwright transcript | Required full-flow Playwright command failed at DB assertion | `.omo/evidence/global-review-qa/full-flow-playwright.txt` |
+| A4 | Playwright error context | Browser snapshot showing transaction rows/tags plus failing assertion details | `.omo/evidence/global-review-qa/full-flow-error-context.md` |
+| A5 | Playwright trace | Retained trace for failed full-flow run | `.omo/evidence/global-review-qa/full-flow-trace.zip` |
+| A6 | screenshot | Responsive upload screenshot generated during run | `.omo/evidence/task-8-upload-375.png` |
+| A7 | screenshot | Responsive table/tag screenshots generated during run | `.omo/evidence/task-8-table-768.png`, `.omo/evidence/task-8-tags-1280.png` |
+| A8 | terminal transcript | Full-flow cleanup command output | `.omo/evidence/global-review-qa/full-flow-cleanup.txt` |
+| A9 | filesystem transcript | Preview artifact cleanup verification | `.omo/evidence/global-review-qa/preview-artifacts-after-cleanup.txt` |
+| A10 | Prisma transcript | DB cleanup counts: `fullFlowOrganizations=0`, `fullFlowUploadBatches=0` | `.omo/evidence/global-review-qa/db-cleanup-verify-retry.txt` |
+| A11 | network transcript | Post-cleanup `netstat` result with no `LISTENING` entry on `3137` | `.omo/evidence/global-review-qa/port-3137-after.txt` |
+| A12 | terminal transcript | Initial PowerShell `npm.ps1` execution-policy failure | `.omo/evidence/global-review-qa/build.txt` |
+| A13 | server log | Production server start log | `.omo/evidence/global-review-qa/server.out.log` |
+
+## Blocking Issues
+
+1. Required full-flow Playwright command failed:
+   - Command: `npx playwright test tests/e2e/full-flow.spec.ts --project=chromium --reporter=line`
+   - Failure: `scripts/qa/full-flow.ts assert` exited nonzero with `expected tax fixture counterparties Alpha Co|Beta Co, found`.
+   - Impact: The lane cannot certify end-to-end browser-to-database correctness for the completed plan.
+
+## Cleanup Result
+
+- Server process stopped.
+- No `LISTENING` entry remains for port `3137`; only transient `TIME_WAIT` entries were present.
+- `.data/upload-previews` had no preview artifacts after cleanup.
+- Prisma cleanup verification found `fullFlowOrganizations=0` and `fullFlowUploadBatches=0` for `org-task-8-full-flow`.
+

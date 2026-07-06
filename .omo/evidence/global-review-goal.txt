@@ -1,0 +1,162 @@
+Global Review Lane 1 - Goal & Constraint Verification
+Plan: .omo/plans/bp-excel-upload-annotations.md
+Workspace: D:\vibecoding\BPgroupAccountManage_v01
+Reviewer verdict: PASS
+recommendation: APPROVE
+confidence: 0.91
+
+blockers:
+- None.
+
+originalIntent:
+- Deliver the first staged slice of the BP group account management app: Next.js + Prisma SQLite local app for Excel upload preview/import of tax invoices and bank transactions, duplicate prevention, DB-backed raw transaction tables, tags-only annotations, audit logs, responsive DESIGN.md UI, no dashboards/charts/auth/forecast/classification/master data/matching/non-tag editing, and chart-ready architecture.
+
+desiredOutcome:
+- A local editor can upload valid tax/bank Excel files, preview new/duplicate/error rows, confirm import from a server-side preview artifact, browse imported raw rows in read-only transaction tables, add/edit/bulk-apply tags only, and rely on audit logs and duplicate protection. The shipped app must not expose deferred product areas.
+
+userOutcomeReview:
+- The current source and superseding evidence support the intended first slice. All plan TODO and Final Verification checkboxes are justified by implementation, tests, direct source inspection, and browser/screenshot evidence.
+- Key direct checks passed: strict previewId-only confirm schema, server-side preview artifact read/consume/lock path, Prisma transaction import with row-hash duplicate filtering and unique constraints, tag-only strict annotation schemas, raw table read-only UI/API paths, no production raw update/delete/upsert paths, no app chart imports or direct chart dependencies, no auth/session/login implementation, and responsive evidence at 375/768/1280.
+- Non-blocking notes: lint exits 0 with one TanStack Table/React Compiler warning at src/features/transactions/transactions-table.tsx:98; stale rejected artifacts exist but are superseded by later rerun/reverify artifacts; read-only Category/Cashflow/Memo annotation display columns exist, but no edit/write path for those fields exists.
+
+Must Have subrequirements:
+- ACHIEVED - Root Next.js App Router TypeScript app and npm scripts: package.json contains dev/build/start/lint/typecheck/test/verify/db scripts; final-code-quality-rerun.txt shows lint/typecheck/test/build exit 0.
+- ACHIEVED - DESIGN.md CSS token system and responsive breakpoints: scripts/qa/check-design-tokens.mjs exits 0; task-8-upload-375.png, task-8-table-768.png, task-8-tags-1280.png inspected and nonblank/readable.
+- ACHIEVED - SQLite/Prisma schema tables: prisma/schema.prisma defines organizations, upload_batches, tax_invoices, bank_transactions, transaction_annotations, annotation_audit_logs with required unique constraints.
+- ACHIEVED - Seed organizations: prisma/seed.ts seeds 바이오피아 and 바이오로지스.
+- ACHIEVED - Tax Excel parser: src/features/uploads/parse-tax-invoices.ts reads all sheets, maps required columns, validates rows, and hashes normalized PRD fields; tests/uploads/parsers.test.ts passed 6/6 when rerun.
+- ACHIEVED - Bank Excel parser: src/features/uploads/parse-bank-transactions.ts requires integrated sheet 통합 거래내역, maps required columns, validates rows, and hashes normalized duplicate fields; parser tests passed.
+- ACHIEVED - Upload Center UI: src/features/uploads/ui/upload-center.tsx provides organization/source/file controls, .xlsx/.xls input accept, counts, preview table, confirm button, row errors, batch history; task-5/task-8 browser evidence supports live flow.
+- ACHIEVED - Confirm import API: src/app/api/uploads/confirm/route.ts accepts strict { previewId }; src/features/uploads/upload-confirm-service.ts reads server preview artifacts, rejects rowErrors, imports in Prisma transaction, records batches, filters DB duplicates, and consumes previews.
+- ACHIEVED - Duplicate prevention: Prisma unique constraints, preview duplicate checks, confirm duplicate filtering, and artifacts task-4-upload-duplicate.txt / task-4-upload-bank-duplicate.txt show insertedRows=0 for re-uploads.
+- ACHIEVED - Raw transaction tables: src/app/transactions/page.tsx, transaction query services, and table components provide read APIs, search/filter/sort/pagination/selection; task-6/table and task-8 screenshots support browser behavior.
+- ACHIEVED - Raw read-only behavior: transaction APIs are GET-only; production raw mutation scan found no src raw update/delete/upsert; raw cells render as text with data-raw-cell; task-6-raw-readonly.txt reports zero editable raw controls.
+- ACHIEVED - Tag annotations and bulk apply: annotation routes expose only /api/annotations/tags and /bulk; tag-editor.tsx provides single and bulk tag controls; task-7-tags.txt and task-8-full-flow-db.txt show persisted tags.
+- ACHIEVED - Tags JSON normalization: src/lib/db/transaction-annotations.ts normalizeTags trims, splits commas, drops blanks, dedupes preserving order, serializes JSON text; tests/api/annotations.test.ts covers Korean tags, duplicates, clearing, audit.
+- ACHIEVED - Audit logs: update/bulk service writes annotation_audit_logs with actor local-editor, fieldName tags, before/after JSON; task-7-raw-unchanged.txt and task-8-full-flow-db.txt show audit counts.
+- ACHIEVED - Broader schema compatibility but tags-only editing: prisma schema has future fields; strict tag schemas reject categoryL1/cashflowClass; no non-tag write route/service path found.
+- ACHIEVED - Real browser QA: final-manual-qa-rerun.txt attempt 2 passes full-flow under localhost; task-8-playwright.txt reports 7 Chromium tests passed; screenshots at 375/768/1280 inspected.
+- ACHIEVED - Chart-ready structure: reusable server query module src/features/transactions/transaction-query-service.ts and README Future Dashboard/Chart Path document future chart integration without app chart code.
+
+Must NOT Have subrequirements:
+- ACHIEVED - No charts/dashboard KPI views: source/scope scans found no chart/dashboard route/component under src; README only has future chart note.
+- ACHIEVED - No chart dependency except Prisma Studio transitive deps: package.json has no direct chart deps; npm ls shows only prisma -> @prisma/studio-core -> chart.js; check-design-tokens passes and no app source chart import found.
+- ACHIEVED - No auth/login/session implementation: corrected rg auth/session/login scan over src/package/README returned no matches.
+- ACHIEVED - No non-tag annotation editing: only tag POST routes exist; strict schemas accept only source identity plus tags and reject categoryL1/cashflowClass; UI edit controls are tag-only.
+- ACHIEVED - No raw field mutation after import: production src raw mutation scan found no taxInvoice/bankTransaction update/upsert/delete; QA/test cleanup deletes are outside product source.
+- ACHIEVED - No silent invalid-row skip during confirm: confirm rejects artifacts with rowErrors; tests/api/uploads.test.ts covers invalid confirm with no raw/batch writes.
+- ACHIEVED - Do not trust client normalized rows for confirm: confirmRequestSchema is strict previewId only; task-4-strict-schema-probe.txt shows rows key rejected.
+- ACHIEVED - No Streamlit/localStorage/sessionStorage/in-memory DB persistence: scope scan found no such usage; Prisma SQLite is configured.
+- ACHIEVED - No Tailwind: package/source scan found no Tailwind dependency or usage; CSS variables/modules used.
+- ACHIEVED - No raw design hex/spacing drift: node scripts/qa/check-design-tokens.mjs passes.
+- ACHIEVED - No emoji icons: rg --pcre2 emoji scan over src/README/package found no matches; UI uses lucide-react icons.
+
+Specific requested checks:
+- tags-only editing: ACHIEVED. Evidence: src/features/annotations/annotation-tag-api.ts, src/app/api/annotations/tags/route.ts, src/app/api/annotations/tags/bulk/route.ts, src/features/transactions/tag-editor.tsx, tests/api/annotations.test.ts, task-7-notepad.txt.
+- raw data immutability: ACHIEVED. Evidence: src/lib/db/tax-invoices.ts, src/lib/db/bank-transactions.ts, src/lib/db/transaction-annotations.ts, src/features/transactions/transaction-table-columns.tsx, rg raw mutation scan, task-6-raw-readonly.txt, task-7-raw-unchanged.txt.
+- server-side previewId confirm: ACHIEVED. Evidence: src/app/api/uploads/confirm/route.ts, src/features/uploads/upload-schemas.ts, src/features/uploads/preview-store.ts, src/features/uploads/upload-confirm-service.ts, task-4-strict-schema-probe.txt.
+- duplicate prevention: ACHIEVED. Evidence: schema unique constraints, upload-preview-service existingHash checks, upload-confirm-service transaction filtering, task-4-upload-duplicate.txt, task-4-upload-bank-duplicate.txt, tests/api/uploads.test.ts.
+- no chart package/app chart import except Prisma Studio transitive deps: ACHIEVED. Evidence: package.json, npm ls command, task-8-design-token-check.txt, task-8-chart-tree.txt, task-8-chart-explain.txt, task-8-chart-import-scan.txt.
+- no auth/session implementation: ACHIEVED. Evidence: corrected rg auth/session/login scan returned no matches.
+- responsive evidence at 375/768/1280: ACHIEVED. Evidence inspected visually: task-8-upload-375.png, task-8-table-768.png, task-8-tags-1280.png; final-manual-qa-rerun.txt documents screenshot creation and no-overflow assertions.
+
+Slop/programming gate:
+- Consulted omo:remove-ai-slops, omo:programming, TypeScript reference, and code-smells reference before approval.
+- Direct pass found no blocking slop: no authored escape hatches, skipped/focused tests, production raw mutation leaks, chart source imports, auth/session code, oversized authored TS/TSX/MJS over 250 pure LOC, or unresolved overfit-only coverage.
+- Prior review coverage requirement is met by task-8-code-review.md and final-code-quality-rerun.txt: both explicitly cover programming criteria, remove-ai-slops/slop categories, overfit review, exact evidence, LOC, lint/typecheck/test/build. Direct inspection supports those reports. Stale final-code-quality-gate-review.md reject is superseded by final-code-quality-rerun.txt and final-plan-compliance-rerun.txt.
+
+Commands run during this review:
+- Get-Content reads for plan, ledger, package/schema/source/test/evidence/notepad artifacts listed below.
+- git status --short; git diff --name-only; git diff --stat; git diff --cached --name-only; git diff --cached --stat
+- Test-Path -LiteralPath '.\match[1]))]'; git status --short --untracked-files=all
+- rg -n "taxInvoice\.(update|updateMany|upsert|delete|deleteMany)|bankTransaction\.(update|updateMany|upsert|delete|deleteMany)|tx\.taxInvoice\.(update|updateMany|upsert|delete|deleteMany)|tx\.bankTransaction\.(update|updateMany|upsert|delete|deleteMany)" src tests scripts --glob '!src/generated/**'
+- rg -n "export async function (GET|POST|PUT|PATCH|DELETE)" src\app\api --glob '!src/generated/**'
+- rg -n -i "chart\.js|recharts|echarts|apexcharts|highcharts|react-chartjs-2|@ant-design/charts|@nivo|victory|visx|d3" src package.json package-lock.json README.md scripts tests --glob '!src/generated/**'
+- rg -n -i "auth|session|login|signIn|signOut|next-auth|clerk|lucia|passport" src package.json middleware.ts next.config.mjs README.md --glob '!src/generated/**' (failed because middleware.ts absent)
+- rg -n -i "auth|session|login|signIn|signOut|next-auth|clerk|lucia|passport" src package.json next.config.mjs README.md --glob '!src/generated/**' (exit 1/no matches)
+- node scripts/qa/check-design-tokens.mjs
+- npm.cmd ls chart.js recharts echarts apexcharts d3 @nivo/core victory visx --all
+- rg -n "as any|: any|Promise<any>|@ts-ignore|@ts-expect-error|ts-nocheck|eslint-disable|\.skip\(|\.only\(|describe\.skip|describe\.only|it\.skip|it\.only|test\.skip|test\.only" src tests scripts --glob '!src/generated/**' (exit 1/no matches)
+- npm.cmd run typecheck
+- npm.cmd run lint
+- PowerShell pure LOC scan over src/tests/scripts excluding src/generated
+- npm.cmd run test -- tests/uploads/parsers.test.ts --run
+- rg -n -i "dashboard|forecast|classification|classify|master|matching|counterpartyId|businessNumberOverride|businessSegment|cashflowClass|isIntercompany|consolidationTreatment|categoryL1|categoryL2|memo|localStorage|sessionStorage|streamlit|tailwind" src prisma README.md package.json --glob '!src/generated/**'
+- rg --pcre2 -n "[\x{1F300}-\x{1FAFF}]" src README.md package.json --glob '!src/generated/**' (exit 1/no matches)
+
+Checked artifact/source paths:
+- .omo/plans/bp-excel-upload-annotations.md
+- .omo/start-work/ledger.jsonl
+- package.json
+- package-lock.json
+- README.md
+- playwright.config.ts
+- prisma/schema.prisma
+- prisma/seed.ts
+- src/app/api/uploads/preview/route.ts
+- src/app/api/uploads/confirm/route.ts
+- src/features/uploads/upload-schemas.ts
+- src/features/uploads/preview-store.ts
+- src/features/uploads/upload-preview-service.ts
+- src/features/uploads/upload-confirm-service.ts
+- src/features/uploads/parse-tax-invoices.ts
+- src/features/uploads/parse-bank-transactions.ts
+- src/features/uploads/ui/upload-center.tsx
+- src/app/api/annotations/tags/route.ts
+- src/app/api/annotations/tags/bulk/route.ts
+- src/features/annotations/annotation-tag-api.ts
+- src/lib/db/transaction-annotations.ts
+- src/lib/db/tax-invoices.ts
+- src/lib/db/bank-transactions.ts
+- src/app/uploads/page.tsx
+- src/app/transactions/page.tsx
+- src/app/api/transactions/tax-invoices/route.ts
+- src/app/api/transactions/bank-transactions/route.ts
+- src/features/transactions/transaction-query-schemas.ts
+- src/features/transactions/transaction-query-service.ts
+- src/features/transactions/transaction-table-columns.tsx
+- src/features/transactions/transactions-table.tsx
+- src/features/transactions/tag-editor.tsx
+- tests/uploads/parsers.test.ts
+- tests/api/uploads.test.ts
+- tests/api/annotations.test.ts
+- tests/db/raw-readonly.test.ts
+- tests/e2e/full-flow.spec.ts
+- .omo/evidence/final-plan-compliance-rerun.txt
+- .omo/evidence/final-code-quality-rerun.txt
+- .omo/evidence/final-scope-fidelity.txt
+- .omo/evidence/final-manual-qa-rerun.txt
+- .omo/evidence/task-4-notepad.txt
+- .omo/evidence/task-5-notepad.txt
+- .omo/evidence/task-6-notepad.txt
+- .omo/evidence/task-7-notepad.txt
+- .omo/evidence/task-8-doneclaim.txt
+- .omo/evidence/task-8-code-review.md
+- .omo/evidence/task-8-reverify-gate-review.md
+- .omo/evidence/task-8-verify.txt
+- .omo/evidence/task-8-build.txt
+- .omo/evidence/task-8-playwright.txt
+- .omo/evidence/task-8-full-flow-db.txt
+- .omo/evidence/task-8-design-token-check.txt
+- .omo/evidence/task-8-chart-tree.txt
+- .omo/evidence/task-8-chart-explain.txt
+- .omo/evidence/task-8-chart-import-scan.txt
+- .omo/evidence/task-6-raw-readonly.txt
+- .omo/evidence/task-7-raw-unchanged.txt
+- .omo/evidence/task-4-strict-schema-probe.txt
+- .omo/evidence/task-4-upload-duplicate.txt
+- .omo/evidence/task-4-upload-bank-duplicate.txt
+- .omo/evidence/task-8-upload-375.png
+- .omo/evidence/task-8-table-768.png
+- .omo/evidence/task-8-tags-1280.png
+- C:\Users\user\.codex\plugins\cache\sisyphuslabs\omo\4.15.1\skills\remove-ai-slops\SKILL.md
+- C:\Users\user\.codex\plugins\cache\sisyphuslabs\omo\4.15.1\skills\programming\SKILL.md
+- C:\Users\user\.codex\plugins\cache\sisyphuslabs\omo\4.15.1\skills\programming\references\typescript\README.md
+- C:\Users\user\.codex\plugins\cache\sisyphuslabs\omo\4.15.1\skills\programming\references\code-smells.md
+
+exactEvidenceGaps:
+- No blocking evidence gaps found.
+- Stale/superseded evidence exists: final-code-quality-gate-review.md and task-8-gate-review.md are rejected older artifacts. Superseding artifacts final-code-quality-rerun.txt, final-plan-compliance-rerun.txt, and task-8-reverify-gate-review.md resolve their blockers.
+- final-manual-qa-rerun.txt records one failed 127.0.0.1 dev-origin attempt followed by a passing controlled localhost rerun; task-8-playwright.txt and final-fix-full-flow-playwright.txt also support passing browser QA.
+
+Final Status: PASS

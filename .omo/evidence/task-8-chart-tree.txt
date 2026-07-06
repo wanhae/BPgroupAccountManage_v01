@@ -1,0 +1,9 @@
+﻿COMMAND: npm.cmd ls chart.js
+
+bpgroup-account-manage@0.1.0 D:\vibecoding\BPgroupAccountManage_v01
+└─┬ prisma@7.8.0
+  └─┬ @prisma/studio-core@0.27.3
+    └── chart.js@4.5.1
+
+
+EXIT_CODE: 0

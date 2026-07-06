@@ -1,0 +1,86 @@
+DoneClaim: Global Security Excel parser dependency fix
+Date: 2026-07-03
+Workspace: D:/vibecoding/BPgroupAccountManage_v01
+
+Root cause
+- Runtime upload parsing used direct dependency xlsx@0.18.5 on uploaded workbook buffers.
+- Direct pre-fix command: npm.cmd audit --audit-level=high --omit=dev
+- Pre-fix observable: exit 1 with xlsx HIGH advisories GHSA-4r6h-8v6p-xvw6 prototype pollution and GHSA-5pgg-2g8v-p4x9 ReDoS, no fix available.
+- Captured artifact: .omo/evidence/global-security-fix/red-audit-before.txt
+
+Changed files
+- package.json: replaced xlsx dependency with exceljs@^4.4.0.
+- package-lock.json: removed node_modules/xlsx and added ExcelJS dependency tree.
+- src/features/uploads/parse-workbook.ts: replaced SheetJS parsing with ExcelJS workbook load, worksheet lookup, row extraction, and cell-value normalization.
+- src/features/uploads/parse-tax-invoices.ts: awaits async workbook loading and iterates ExcelJS worksheets.
+- src/features/uploads/parse-bank-transactions.ts: awaits async workbook loading.
+- src/features/uploads/upload-preview-service.ts: awaits async parser entry points.
+- src/app/api/uploads/preview/route.ts: rejects non-.xlsx filenames before parsing.
+- src/features/uploads/ui/upload-center.tsx: file picker now accepts .xlsx only.
+- tests/uploads/parsers.test.ts: ExcelJS workbook fixtures, async parser assertions, Korean alias fixtures repaired with encoding-stable strings.
+- tests/api/upload-test-helpers.ts: ExcelJS workbook fixture writer.
+- tests/api/uploads.test.ts: async workbook fixtures and .xls rejection coverage.
+- scripts/qa/make-sample-workbooks.ts: ExcelJS sample workbook writer.
+- scripts/qa/parse-sample-workbooks.ts: async parser calls.
+
+Dependency and audit evidence
+- Scenario: dependency tree has ExcelJS and no xlsx package.
+  Invocation: npm.cmd ls xlsx exceljs
+  Observable: exit 0; output lists exceljs@4.4.0 only.
+  Artifact: .omo/evidence/global-security-fix/dependency-tree.txt
+- Scenario: no authored/runtime SheetJS references remain.
+  Invocation: rg -n 'from "xlsx"|require\("xlsx"\)|XLSX|node_modules/xlsx|"xlsx":' src tests scripts package.json package-lock.json
+  Observable: no matches; explicit no-match marker written.
+  Artifact: .omo/evidence/global-security-fix/no-sheetjs-runtime-refs.txt
+- Scenario: high-threshold production audit after fix.
+  Invocation: npm.cmd audit --audit-level=high --omit=dev
+  Observable: exit 0; no HIGH/CRITICAL advisories. Audit still reports moderate advisories for @hono/node-server via Prisma dev tooling, postcss via Next, and uuid via ExcelJS.
+  Artifact: .omo/evidence/global-security-fix/post-audit-high-omit-dev.txt
+
+Parser and API test evidence
+- Scenario: upload parser unit coverage for tax invoices, bank transactions, missing sheets, required headers, validation errors, Korean aliases, and stable row hashes.
+  Invocation: npm.cmd run test -- tests/uploads/parsers.test.ts --run
+  Observable: exit 0; 1 file passed; 6 tests passed.
+  Artifact: .omo/evidence/global-security-fix/parser-tests.txt
+- Scenario: upload preview/confirm API coverage, including duplicate protection, invalid rows, confirm strictness, TTL, concurrent confirm, bank import, and legacy .xls rejection.
+  Invocation: npm.cmd run test -- tests/api/uploads.test.ts --run
+  Observable: exit 0; 1 file passed; 9 tests passed.
+  Artifact: .omo/evidence/global-security-fix/upload-api-tests.txt
+- Scenario: TypeScript compile check for async parser changes and fixture repairs.
+  Invocation: npm.cmd run typecheck
+  Observable: exit 0.
+  Artifact: .omo/evidence/global-security-fix/typecheck.txt
+
+Sample workbook evidence
+- Scenario: regenerate sample workbooks through ExcelJS writer.
+  Invocation: npm.cmd exec tsx -- scripts/qa/make-sample-workbooks.ts .omo/evidence/exceljs-samples
+  Observable: exit 0; wrote sample workbooks to .omo/evidence/exceljs-samples.
+  Artifact: .omo/evidence/global-security-fix/sample-generation.txt
+- Scenario: verify generated sample files exist and are non-empty.
+  Invocation: find .omo/evidence/exceljs-samples -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
+  Observable: sample-tax.xlsx 7515 bytes; sample-bank.xlsx 7422 bytes; bad-bank-missing-sheet.xlsx 6440 bytes.
+  Artifact: .omo/evidence/global-security-fix/sample-files.txt
+- Scenario: parse regenerated valid tax and bank samples.
+  Invocation: npm.cmd exec tsx -- scripts/qa/parse-sample-workbooks.ts .omo/evidence/exceljs-samples/sample-tax.xlsx .omo/evidence/exceljs-samples/sample-bank.xlsx
+  Observable: exit 0; tax.rows=2; tax.errors=0; bank.rows=2; bank.errors=0; row hashes printed.
+  Artifact: .omo/evidence/global-security-fix/sample-parse-valid.txt
+- Scenario: parse deliberately bad bank sample.
+  Invocation: npm.cmd exec tsx -- scripts/qa/parse-sample-workbooks.ts .omo/evidence/exceljs-samples/bad-bank-missing-sheet.xlsx
+  Observable: expected exit 1 accepted by wrapper; message is missing required worksheet: 통합 거래내역.
+  Artifact: .omo/evidence/global-security-fix/sample-parse-bad-bank.txt
+
+Cleanup and review evidence
+- Scenario: changed TypeScript/source files remain below 250 pure LOC after edits.
+  Invocation: awk pure-LOC scan over changed files.
+  Observable: all changed files <= 247 pure LOC.
+  Artifact: .omo/evidence/global-security-fix/pure-loc.txt
+- Scenario: evidence artifacts are non-empty.
+  Invocation: non-empty file size scan for .omo/evidence/global-security-fix/*.txt and .omo/evidence/exceljs-samples/*.xlsx.
+  Observable: all final evidence files and generated workbooks non-empty.
+  Artifact: listed in terminal before DoneClaim; primary evidence directory is .omo/evidence/global-security-fix/
+
+Risks and scope notes
+- Legacy .xls support was removed because ExcelJS supports .xlsx for this path; server and UI now advertise/reject .xlsx only rather than silently attempting legacy parsing.
+- The requested high Excel parser blocker is fixed by dependency removal. A moderate uuid advisory remains transitively under ExcelJS, but npm audit --audit-level=high --omit=dev exits 0 and no xlsx high advisory remains.
+- Related medium findings for upload size/sheet/row/cell limits and tag count/length caps were not broadened here, except for low-risk .xlsx filename rejection tied to the dependency replacement.
+- Worktree was already largely untracked/modified before this task; unrelated existing files were not reverted.

@@ -1,0 +1,75 @@
+Global Review Rerun Lane 2: Hands-on QA Execution
+Date: 2026-07-03
+Worktree: D:/vibecoding/BPgroupAccountManage_v01
+Overall verdict: PASS
+
+Notes:
+- Product files were not edited. Files created/updated are QA evidence artifacts under .omo/evidence/.
+- Production app was built and run with supported host settings on http://127.0.0.1:51200.
+- PowerShell initially blocked npm.ps1; all actual npm/npx invocations used npm.cmd/npx.cmd.
+- .xls rejection is accepted for this QA verdict because the actual rendered upload surface advertises accept=".xlsx" and the API returns a clear HTTP 400 message: "Only .xlsx Excel workbooks are supported."
+
+manualQa.surfaceEvidence:
+| scenario id | criterion reference | surface | exact invocation | verdict | artifactRefs |
+|---|---|---|---|---|---|
+| S1 | Production build before browser QA | CLI build | `npm.cmd run build` | PASS | A1 |
+| S2 | Production server on supported localhost host settings | HTTP server | `npm.cmd run start -- --hostname 127.0.0.1 --port 51200` | PASS | A2, A3 |
+| S3 | Actual app full-flow in real browser with DB assertions | Browser UI via Playwright | `$env:PLAYWRIGHT_BASE_URL='http://127.0.0.1:51200'; npx.cmd playwright test tests/e2e/full-flow.spec.ts --project=chromium --reporter=line` | PASS | A4, A5, A6, A7, A8 |
+| S4 | ExcelJS parser accepts real Korean headers/sample workbooks | CLI parser | `npx.cmd tsx scripts/qa/parse-sample-workbooks.ts .omo/evidence/global-review-rerun/korean-tax.xlsx .omo/evidence/global-review-rerun/korean-bank.xlsx` | PASS | A9, A10, A11 |
+| S5 | API preview accepts real Korean tax .xlsx headers/values | HTTP API | `curl.exe -i -X POST http://127.0.0.1:51200/api/uploads/preview -F "organizationId=cmr4er5iw0001ycvdqwpspsjv" -F "sourceType=tax_invoice" -F "file=@.omo/evidence/global-review-rerun/korean-tax.xlsx;type=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"` | PASS | A12 |
+| S6 | API preview accepts real Korean bank .xlsx headers/values | HTTP API | `curl.exe -i -X POST http://127.0.0.1:51200/api/uploads/preview -F "organizationId=cmr4er5iw0001ycvdqwpspsjv" -F "sourceType=bank_transaction" -F "file=@.omo/evidence/global-review-rerun/korean-bank.xlsx;type=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"` | PASS | A13 |
+| S7 | Browser upload center accepts real Korean bank .xlsx | Browser UI via Playwright script | `node .omo/evidence/global-review-rerun/browser-korean-upload-check.cjs` | PASS | A14, A15, A16 |
+| S8 | Browser upload center accepts unique real Korean tax .xlsx as new row | Browser UI via Playwright script | `node .omo/evidence/global-review-rerun/browser-korean-tax-unique-check.cjs` | PASS | A17, A18, A19 |
+| S9 | Absolute DB URL normalization behavior | Vitest | `npx.cmd vitest run tests/db/database-url.test.ts tests/api/upload-preview-id-safety.test.ts --reporter=verbose` | PASS | A20 |
+| S10 | Full-flow cleanup removes fixtures and preview artifacts | CLI cleanup + DB probe | `npx.cmd tsx scripts/qa/full-flow.ts cleanup`; `npx.cmd tsx .omo/evidence/global-review-rerun/check-cleanup-db.ts` | PASS | A21, A22, A23, A24 |
+| S11 | Server cleanup leaves no listener | OS TCP check | `Get-NetTCPConnection -LocalAddress 127.0.0.1 -LocalPort 51200 -State Listen` | PASS | A25 |
+
+manualQa.adversarialCases:
+| scenario id | criterion reference | adversarial class | expected behavior | verdict | artifactRefs |
+|---|---|---|---|---|---|
+| ADV1 | Non-.xlsx upload behavior | Legacy/unsupported `.xls` extension | Reject with clear client/API messaging; do not silently parse/import | PASS: HTTP 400 with `Only .xlsx Excel workbooks are supported.` | A26 |
+| ADV2 | previewId validation behavior | Path traversal-like previewId `../bad` | Reject before filesystem artifact access | PASS: exact JSON payload returned HTTP 400 invalid UUID | A27, A28 |
+| ADV3 | previewId validation behavior | Valid UUID format but missing preview artifact | Return controlled not-found response | PASS: HTTP 404 `Preview was not found.` | A29, A30 |
+| ADV4 | Cleanup after previews | Preview artifacts from API/browser preview-only flows | Cleanup removes `.data/upload-previews` | PASS: final check reports `previewDirAbsent=.data/upload-previews` | A22 |
+| ADV5 | Cleanup after full-flow DB writes | Task 8 organization/upload-batch fixture leaks | Cleanup leaves zero Task 8 fixture organizations and upload batches | PASS: `task8Organizations=0`, `task8UploadBatches=0` | A23, A24 |
+| ADV6 | Process cleanup | Production server still listening after QA | No listener remains on selected localhost port | PASS: `listenerAbsent=127.0.0.1:51200` | A25 |
+
+manualQa.artifactRefs:
+| id | kind | description | path |
+|---|---|---|---|
+| A1 | command transcript | Production `next build` passed | .omo/evidence/global-review-rerun/build.log |
+| A2 | command transcript | Initial production server log for port 51200 | .omo/evidence/global-review-rerun/server-51200.log |
+| A3 | HTTP transcript | `curl -i /uploads` returned HTTP 200 and rendered upload page | .omo/evidence/global-review-rerun/curl-uploads.txt |
+| A4 | command transcript | Full-flow Playwright line reporter; output contains `1 passed` | .omo/evidence/global-review-rerun/playwright-full-flow.log |
+| A5 | screenshot | Full-flow mobile upload evidence | .omo/evidence/task-8-upload-375.png |
+| A6 | screenshot | Full-flow tablet transactions table evidence | .omo/evidence/task-8-table-768.png |
+| A7 | screenshot | Full-flow desktop tag persistence evidence | .omo/evidence/task-8-tags-1280.png |
+| A8 | DB assertion transcript | Full-flow DB assertions written by test | .omo/evidence/task-8-full-flow-db.txt |
+| A9 | generated workbook | Real Korean-header tax `.xlsx` used in parser/API/browser QA | .omo/evidence/global-review-rerun/korean-tax.xlsx |
+| A10 | generated workbook | Real Korean-header bank `.xlsx` used in parser/API/browser QA | .omo/evidence/global-review-rerun/korean-bank.xlsx |
+| A11 | command transcript | Parser output: tax.rows=1/tax.errors=0/bank.rows=1/bank.errors=0 | .omo/evidence/global-review-rerun/parse-korean-workbooks.log |
+| A12 | HTTP transcript | Korean tax `.xlsx` preview API returned HTTP 200 and Korean row values | .omo/evidence/global-review-rerun/curl-preview-korean-tax-xlsx.txt |
+| A13 | HTTP transcript | Korean bank `.xlsx` preview API returned HTTP 200 and Korean row values | .omo/evidence/global-review-rerun/curl-preview-korean-bank-xlsx.txt |
+| A14 | Playwright script | Browser Korean upload check script | .omo/evidence/global-review-rerun/browser-korean-upload-check.cjs |
+| A15 | command transcript | Browser Korean upload check output: bank New 1/Error 0; tax rendered but duplicate in local DB | .omo/evidence/global-review-rerun/browser-korean-upload-check.log |
+| A16 | screenshot | Browser Korean bank preview screenshot | .omo/evidence/global-review-rerun/browser-korean-bank-preview.png |
+| A17 | generated workbook | Unique real Korean-header tax `.xlsx` | .omo/evidence/global-review-rerun/korean-tax-unique.xlsx |
+| A18 | command transcript | Unique Korean tax browser preview output: New 1/Error 0 | .omo/evidence/global-review-rerun/browser-korean-tax-unique-check.log |
+| A19 | screenshot | Unique Korean tax browser preview screenshot | .omo/evidence/global-review-rerun/browser-korean-tax-unique-preview.png |
+| A20 | command transcript | Database URL and previewId safety focused Vitest run: 12 passed | .omo/evidence/global-review-rerun/vitest-url-previewid.log |
+| A21 | command transcript | Final cleanup command output | .omo/evidence/global-review-rerun/cleanup-final.log |
+| A22 | command transcript | Final preview directory check | .omo/evidence/global-review-rerun/cleanup-final-preview-dir-check.txt |
+| A23 | DB probe script | Cleanup DB verification query | .omo/evidence/global-review-rerun/check-cleanup-db.ts |
+| A24 | command transcript | Final DB fixture check output | .omo/evidence/global-review-rerun/cleanup-final-db-fixture-check.txt |
+| A25 | OS check transcript | Final listener check after stopping server | .omo/evidence/global-review-rerun/listener-check-after-final-stop.txt |
+| A26 | HTTP transcript | `.xls` upload rejected with clear HTTP 400 message | .omo/evidence/global-review-rerun/curl-preview-korean-tax-xls.txt |
+| A27 | JSON payload | Exact path traversal-like previewId payload | .omo/evidence/global-review-rerun/payload-previewid-path-traversal.json |
+| A28 | HTTP transcript | Path traversal-like previewId rejected with HTTP 400 invalid UUID | .omo/evidence/global-review-rerun/curl-confirm-previewid-path-traversal-jsonfile.txt |
+| A29 | JSON payload | Exact missing UUID previewId payload | .omo/evidence/global-review-rerun/payload-previewid-missing-uuid.json |
+| A30 | HTTP transcript | Missing UUID previewId returned HTTP 404 not found | .omo/evidence/global-review-rerun/curl-confirm-previewid-missing-uuid-jsonfile.txt |
+
+Cleanup:
+- Ran `npx.cmd tsx scripts/qa/full-flow.ts cleanup` after all browser/API preview checks.
+- Verified `.data/upload-previews` absent.
+- Verified Task 8 fixture organization/upload batches are zero.
+- Stopped `next start` and verified no listener remains on `127.0.0.1:51200`.

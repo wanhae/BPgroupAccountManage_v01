@@ -1,0 +1,105 @@
+CODE QUALITY REVIEW: global-review-final3
+========================================
+
+codeQualityStatus: WATCH
+recommendation: APPROVE
+reportPath: .omo/evidence/global-review-final3-code-quality.txt
+blockers: None
+
+Scope
+-----
+- Worktree: D:/vibecoding/BPgroupAccountManage_v01
+- Task: Final3 code-quality rerun after E2E cleanup fix.
+- Prior evidence inspected:
+  - .omo/evidence/global-code-quality-rerun-fix-doneclaim.txt
+  - .omo/evidence/global-final-lint-fix-doneclaim.txt
+  - .omo/evidence/global-e2e-cleanup-fix-doneclaim.txt
+  - .omo/evidence/global-review-final2-code-quality.txt
+- Current git status note: branch `main` is ahead of `origin/main` by 2 commits, while most product/config/test files are untracked in this worktree. `git diff --name-status` only shows tracked .omo draft/plan edits, so this review treated the live worktree plus the supplied evidence as the review surface.
+- No notepad path or full diff artifact was supplied by the assignment.
+
+Skill-Perspective Check
+-----------------------
+- Ran before judging test relevance or maintainability:
+  - Loaded `omo:remove-ai-slops` SKILL.md completely.
+  - Loaded `omo:programming` SKILL.md completely.
+  - Loaded the TypeScript programming reference because this is a TS/Next/Vitest project.
+  - Loaded the shared programming code-smells reference for cleanup/destructive-action review.
+- Result:
+  - No remaining CRITICAL/HIGH violation of either skill perspective was found.
+  - The cleanup safety regression tests are not deletion-only or tautological: they fail against the previously overbroad cleanup behavior because they assert non-fixture rows survive.
+  - The fixture-scoped cleanup blocks are acceptable for tests/QA scripts. The QA receipt counts in `scripts/qa/print-annotation-audit.ts` are evidence output for a QA script, not production defensive verification.
+
+Findings By Severity
+--------------------
+
+CRITICAL
+- None.
+
+HIGH
+- None.
+
+MEDIUM
+- None.
+
+LOW
+- src/features/transactions/transactions-table.tsx:98
+  `npm.cmd run lint` still reports the known `react-hooks/incompatible-library` warning for TanStack Table's `useReactTable`. ESLint exits 0 and product lint scope is active, so this is not blocking.
+
+Fresh Verification Commands
+---------------------------
+- `npm.cmd run lint`
+  - Exit 0.
+  - 0 errors, 1 warning at src/features/transactions/transactions-table.tsx:98.
+- `npm.cmd run typecheck`
+  - Exit 0.
+  - `tsc --noEmit` passed.
+- `npm.cmd run test -- --run`
+  - Exit 0.
+  - 10 test files passed, 44 tests passed.
+- `npm.cmd run build`
+  - Exit 0.
+  - Next.js production build completed successfully.
+- `node scripts/qa/check-design-tokens.mjs`
+  - Exit 0.
+  - Design token check passed.
+- `npm.cmd run lint -- src/features/transactions/transactions-table.tsx`
+  - Exit 0.
+  - Reproduced the product warning at line 98, confirming product source is still linted.
+
+Cleanup Safety Review
+---------------------
+- Strict unscoped-delete scan:
+  - Command: `rg -n -P 'DELETE FROM (bank_transactions|tax_invoices|upload_batches|transaction_annotations|annotation_audit_logs)\s*(?=[;"`])|\.deleteMany\(\s*\)' tests scripts/qa`
+  - Exit 1 with no matches.
+- Broad destructive-operation scan found only fixture-scoped cleanup:
+  - tests/api/upload-test-helpers.ts:166 derives fixture organizations by the `Upload API ` prefix.
+  - tests/api/upload-test-helpers.ts:175 derives fixture tax/bank source IDs before annotation deletion.
+  - tests/api/upload-test-helpers.ts:189 and tests/api/upload-test-helpers.ts:197 scope annotation audit deletion to fixture source IDs.
+  - tests/api/upload-test-helpers.ts:205 scopes raw row, batch, and organization deletion to fixture organization IDs.
+  - tests/e2e/upload-center.spec.ts:13 defines explicit `org-upload-center-e2e-*` fixture organizations.
+  - tests/e2e/upload-center.spec.ts:83 scopes upload-center cleanup to those fixture organization IDs.
+  - tests/e2e/upload-center.spec.ts:101 adds a sentinel test proving non-fixture upload data survives while fixture rows are removed.
+  - scripts/qa/full-flow.ts:166 finds task batches only under the task fixture organization.
+  - scripts/qa/full-flow.ts:125, scripts/qa/full-flow.ts:141, and scripts/qa/full-flow.ts:145 delete only rows tied to task batch IDs or the task organization.
+  - scripts/qa/seed-transactions-e2e.ts:25 scopes cleanup to the named E2E fixture organization.
+- The prior final2 blocker, unscoped raw table deletes in `tests/e2e/upload-center.spec.ts`, is fixed.
+
+Lint Scope And Debug Journal
+----------------------------
+- eslint.config.mjs:7 limits the OMO-specific ignores to `.omo/evidence/**` and `.omo/start-work/**`, plus ordinary generated/output directories.
+- Full lint and targeted product lint both reached product source and reported the warning at src/features/transactions/transactions-table.tsx:98.
+- `.debug-journal.md` is absent.
+- `.gitignore` and `.git/info/exclude` have no `debug-journal` or `.debug-journal` ignore entry.
+- Active workspace search excluding `.omo/evidence` found no debug-journal file.
+- `rg -n "debugger|console\.debug|describe\.only|it\.only|test\.only|describe\.skip|it\.skip|test\.skip|\.only\(|\.skip\(" src tests prisma scripts/qa --glob '!src/generated/**'`
+  - Exit 1 with no matches.
+
+Residual Risk
+-------------
+- The worktree remains largely untracked, so the review could not validate a clean submitted diff. This is a process risk, not a code-quality blocker for the live tree.
+- E2E tests still operate on `prisma/dev.db`, but the destructive cleanup reviewed here is fixture-scoped and covered by sentinel safety tests.
+
+Final Status
+------------
+PASS. No blocking code quality or cleanup-safety issues remain.

@@ -1,0 +1,69 @@
+== git status --short ==
+ M .omo/plans/bp-excel-upload-annotations.md
+?? .env.example
+?? .gitignore
+?? .omo/boulder.json
+?? .omo/evidence/
+?? .omo/start-work/
+?? README.md
+?? eslint.config.mjs
+?? next-env.d.ts
+?? next.config.mjs
+?? package-lock.json
+?? package.json
+?? playwright.config.ts
+?? prisma.config.ts
+?? prisma/
+?? scripts/
+?? src/
+?? tests/
+?? tsconfig.json
+?? vitest.config.ts
+
+== evidence files ==
+-rw-r--r-- 1 user 197609 6440  7월  3 20:11 .omo/evidence/bad-bank-missing-sheet.xlsx
+-rw-r--r-- 1 user 197609 4529  7월  3 20:12 .omo/evidence/global-context-fix-doneclaim.txt
+-rw-r--r-- 1 user 197609  563  7월  3 20:11 .omo/evidence/global-context-green-parsers.txt
+-rw-r--r-- 1 user 197609  332  7월  3 20:11 .omo/evidence/global-context-loc.txt
+-rw-r--r-- 1 user 197609   40  7월  3 20:11 .omo/evidence/global-context-make-samples.txt
+-rw-r--r-- 1 user 197609  333  7월  3 20:11 .omo/evidence/global-context-parse-samples.txt
+-rw-r--r-- 1 user 197609 6772  7월  3 19:57 .omo/evidence/global-context-red-parsers.txt
+-rw-r--r-- 1 user 197609  704  7월  3 20:11 .omo/evidence/global-context-sample-inspect.txt
+-rw-r--r-- 1 user 197609   58  7월  3 20:11 .omo/evidence/global-context-typecheck.txt
+-rw-r--r-- 1 user 197609 1085  7월  3 20:10 .omo/evidence/global-context-unicode-scan.txt
+-rw-r--r-- 1 user 197609 7422  7월  3 20:11 .omo/evidence/sample-bank.xlsx
+-rw-r--r-- 1 user 197609 7515  7월  3 20:11 .omo/evidence/sample-tax.xlsx
+
+== unicode scan summary ==
+required 작성일자 present=true
+required 발급일자 present=true
+required 매출/매입 유형 present=true
+required 매출매입 present=true
+required 거래처명 present=true
+required 거래처 사업자번호 present=true
+required 사업자번호 present=true
+required 대표 품목 present=true
+required 품목명 present=true
+required 공급가액 present=true
+required 세액 present=true
+required 합계금액 present=true
+required 거래일시 present=true
+required 은행명 present=true
+required 은행 present=true
+required 계좌번호 present=true
+required 계좌 별칭 present=true
+required 계좌명 present=true
+required 입금액 present=true
+required 출금액 present=true
+required 거래후잔액 present=true
+required 적요 present=true
+required 거래유형 present=true
+required 통합 거래내역 present=true
+mojibake U+F9CD present=false
+mojibake U+5AC4 present=false
+mojibake U+8ADB present=false
+mojibake U+7570 present=false
+mojibake U+317C present=false
+mojibake U+C493 present=false
+mojibake U+C612 present=false
+literalBackslashU present=false

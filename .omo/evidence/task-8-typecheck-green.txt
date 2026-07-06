@@ -1,0 +1,1 @@
+tsc --noEmit exited 0 after full-flow fixture update.

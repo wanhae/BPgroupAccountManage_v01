@@ -1,0 +1,16 @@
+# Task 4 Manual QA Matrix
+
+| Scenario | Invocation | Expected | Observed | Artifact | Cleanup |
+|---|---|---|---|---|---|
+| Strict confirm schema rejects client rows | `npx.cmd tsx -e "import { confirmRequestSchema } from './src/features/uploads/upload-schemas'; const parsed = confirmRequestSchema.safeParse({ previewId: 'p1', rows: [{ rowHash: 'client' }] }); console.log(JSON.stringify(parsed));"` | `success=false`, `unrecognized_keys`, key `rows` | `success=false`, `Unrecognized key: "rows"` | `.omo/evidence/task-4-strict-schema-probe.txt` | No persistent data |
+| Upload API regression suite | `npm.cmd run test -- tests/api/uploads.test.ts --run` | Exit 0; strict confirm and bank path covered | Exit 0; 1 file, 8 tests passed | `.omo/evidence/task-4-uploads-test.txt` | Test hooks remove preview files and `Upload API *` rows |
+| TypeScript check | `npm.cmd run typecheck` | Exit 0 | Exit 0 | `.omo/evidence/task-4-typecheck.txt` | None |
+| Lint check | `npm.cmd run lint` | Exit 0 | Exit 0 | `.omo/evidence/task-4-lint.txt` | None |
+| Sample workbook generation | `npx.cmd tsx scripts/qa/make-sample-workbooks.ts .omo/evidence` | Exit 0; sample tax/bank workbooks present | Exit 0 | `.omo/evidence/task-4-sample-workbooks.txt` | Workbooks intentionally kept as QA artifacts |
+| Live QA DB prep | Inline Prisma command creates/resets `000 Upload QA Organization` | Dedicated QA organization sorts first and has no upload rows | `cleared=true` | `.omo/evidence/task-4-live-qa-db-prep.txt` | QA org deleted in cleanup |
+| Live tax happy path | `npx.cmd tsx scripts/qa/upload-preview-confirm.ts --base-url http://127.0.0.1:3000 --source tax_invoice --file .omo/evidence/sample-tax.xlsx` | Preview 200, confirm 200, insertedRows 2, duplicateRows 0 | Preview 200, confirm 200, insertedRows 2, duplicateRows 0 | `.omo/evidence/task-4-upload-happy.txt` | QA org deleted in cleanup |
+| Live tax duplicate path | Same tax command repeated | Preview 200, confirm 200, insertedRows 0, duplicateRows 2 | Preview 200, confirm 200, insertedRows 0, duplicateRows 2 | `.omo/evidence/task-4-upload-duplicate.txt` | QA org deleted in cleanup |
+| Live bank happy path | `npx.cmd tsx scripts/qa/upload-preview-confirm.ts --base-url http://127.0.0.1:3000 --source bank_transaction --file .omo/evidence/sample-bank.xlsx` | Preview 200, confirm 200, insertedRows 2, duplicateRows 0 | Preview 200, confirm 200, insertedRows 2, duplicateRows 0 | `.omo/evidence/task-4-upload-bank-happy.txt` | QA org deleted in cleanup |
+| Live bank duplicate path | Same bank command repeated | Preview 200, confirm 200, insertedRows 0, duplicateRows 2 | Preview 200, confirm 200, insertedRows 0, duplicateRows 2 | `.omo/evidence/task-4-upload-bank-duplicate.txt` | QA org deleted in cleanup |
+| Live bank raw-row proof | Inline Prisma count for `000 Upload QA Organization` after bank duplicate | `bankRows=2`, `bankBatches=2` | `bankRows=2`, `bankBatches=2` | `.omo/evidence/task-4-upload-bank-db-check.txt` | QA org deleted in cleanup |
+| Cleanup | Stop dev server; remove `.data/upload-previews`; delete QA org rows; probe port 3000 | Port closed, preview dir absent, QA org deleted | `port3000Open=False`, `previewDirExists=False`, `qaOrganizationDeleted=true` | `.omo/evidence/task-4-cleanup.txt` | Complete |

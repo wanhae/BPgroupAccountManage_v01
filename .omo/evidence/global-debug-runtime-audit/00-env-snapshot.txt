@@ -1,0 +1,78 @@
+﻿# Invocation: node --version; npm.cmd --version; Get-Content -Raw package.json; git status --short; git rev-parse --short HEAD; port snapshot; preview dir snapshot
+## node --version
+v24.16.0
+## npm.cmd --version
+11.13.0
+## package.json
+{
+  "name": "bpgroup-account-manage",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest",
+    "verify": "npm run typecheck && npm run lint && npm run test -- --run && npm run build",
+    "db:migrate": "prisma migrate dev",
+    "db:generate": "prisma generate",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:reset": "prisma migrate reset --force"
+  },
+  "dependencies": {
+    "@prisma/adapter-better-sqlite3": "^7.8.0",
+    "@prisma/client": "^7.8.0",
+    "@tanstack/react-table": "^8.21.3",
+    "better-sqlite3": "^12.11.1",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.4.0",
+    "lucide-react": "^1.23.0",
+    "next": "^16.2.10",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "xlsx": "^0.18.5",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.61.1",
+    "@types/node": "^26.1.0",
+    "@vitest/coverage-v8": "^4.1.9",
+    "dotenv": "^17.4.2",
+    "eslint": "^9.39.4",
+    "eslint-config-next": "^16.2.10",
+    "prisma": "^7.8.0",
+    "tsx": "^4.22.5",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.9"
+  }
+}
+
+## git status --short
+ M .omo/plans/bp-excel-upload-annotations.md
+?? .env.example
+?? .gitignore
+?? .omo/boulder.json
+?? .omo/evidence/
+?? .omo/start-work/
+?? README.md
+?? eslint.config.mjs
+?? next-env.d.ts
+?? next.config.mjs
+?? package-lock.json
+?? package.json
+?? playwright.config.ts
+?? prisma.config.ts
+?? prisma/
+?? scripts/
+?? src/
+?? tests/
+?? tsconfig.json
+?? vitest.config.ts
+## git rev-parse --short HEAD
+31e77c4
+## ports 3000,3001,3100,3138,9229,9230 before
+NO_LISTENERS_ON_CHECKED_PORTS
+## preview dir before
+MISSING .data/upload-previews

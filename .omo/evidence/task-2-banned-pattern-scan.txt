@@ -1,0 +1,4 @@
+Command: rg -n "as any|: any|@ts-ignore|@ts-expect-error|\.update\(|\.delete\(|\.deleteMany\(|\.updateMany\(|createMany\(|skip\(|only\(" tests/db/schema.test.ts tests/db/raw-readonly.test.ts src/lib/db prisma scripts/qa
+Expected: no matches for banned escape hatches, skipped/only tests, or raw mutation helpers in Todo 2 scope.
+Observed:
+no matches

@@ -1,0 +1,66 @@
+docs_dir_present=no
+README.md:3:Local Next.js app for the first `.xlsx` Excel upload and tag-annotation slice.
+README.md:5:Supported upload format is `.xlsx` only. Legacy `.xls` is deferred/unsupported in this slice because the security-approved parser path uses ExcelJS for `.xlsx` workbooks and avoids the vulnerable `xlsx`/SheetJS package.
+README.md:38:The flow uploads tax and bank `.xlsx` Excel workbooks, confirms duplicate prevention, opens transaction tables, edits a single row tag, applies a bulk tag, asserts database state, and writes screenshots under `.omo/evidence/`.
+tests\app-shell.test.ts:14:    expect(shellLead).toBe("Excel upload foundation")
+.omo/plans\bp-excel-upload-annotations.md:5:**What you'll get:** The approved first slice of the PRD, not the full MVP: a responsive web app where you can upload tax invoice and bank transaction `.xlsx` Excel workbooks, preview new/duplicate/error rows, import confirmed data into a local database, browse the imported records in web tables, and add/edit tags without modifying raw uploaded data.
+.omo/plans\bp-excel-upload-annotations.md:19:> TL;DR (machine): Large/Medium plan for a Next.js + Prisma SQLite app that implements Excel upload preview/import, dedupe, raw read-only transaction tables, tag annotations, audit logs, responsive DESIGN.md UI, and chart-ready architecture without building charts yet.
+.omo/plans\bp-excel-upload-annotations.md:31:- Upload Center page where a local editor chooses organization and source type, uploads an `.xlsx` file, sees new/duplicate/error counts and preview rows, confirms import, and sees upload batch history.
+.omo/plans\bp-excel-upload-annotations.md:54:- Narrow first slice vs full PRD MVP: the user explicitly asked to proceed gradually and first implement Excel upload, database creation, web database tables, and tag add/edit.
+.omo/plans\bp-excel-upload-annotations.md:60:- Legacy `.xls` support is deferred/unsupported in this slice because the security-approved parser path is ExcelJS-based `.xlsx` handling only. Do not restore `.xls` support with the vulnerable `xlsx`/SheetJS package.
+.omo/plans\bp-excel-upload-annotations.md:114:  What to do / Must NOT do: Add `src/features/uploads/parse-tax-invoices.ts`, `parse-bank-transactions.ts`, shared column alias/money/date normalization helpers, row_hash helpers, and unit tests that generate `.xlsx` workbooks in memory. Tax parser reads every sheet; bank parser reads a sheet named exactly `통합 거래내역` when present and otherwise fails with a clear error. Required tax header aliases are `작성일자|write_date`, `발급일자|issue_date`, `매출/매입 유형|매출매입|invoice_direction`, `거래처명|counterparty_name`, `거래처 사업자번호|사업자번호|business_number`, `대표 품목|품목명|item_name`, `공급가액|supply_amount`, `세액|vat_amount`, `합계금액|total_amount`. Required bank header aliases are `거래일시|transaction_at`, `은행명|은행|bank_name`, `계좌번호|account_number`, `계좌 별칭|계좌명|account_alias`, `입금액|deposit_amount`, `출금액|withdrawal_amount`, `거래후잔액|balance_after`, `적요|summary`, `거래유형|transaction_type`. Row_hash must use normalized values from PRD duplicate fields. Invalid rows must carry row number, field, and reason. Do not import any row here; this layer is pure parsing/normalization.
+.omo/plans\bp-excel-upload-annotations.md:118:  QA scenarios (name the exact tool + invocation): Happy: run `npx tsx scripts/qa/make-sample-workbooks.ts .omo/evidence`, then `npx tsx scripts/qa/parse-sample-workbooks.ts .omo/evidence/sample-tax.xlsx .omo/evidence/sample-bank.xlsx`; parser prints normalized row counts and hashes; Evidence `.omo/evidence/task-3-parser-happy.txt`. Failure: `npx tsx scripts/qa/parse-sample-workbooks.ts .omo/evidence/bad-bank-missing-sheet.xlsx` exits nonzero with the missing integrated sheet error; Evidence `.omo/evidence/task-3-parser-failure.txt`.
+.omo/plans\bp-excel-upload-annotations.md:122:  What to do / Must NOT do: Add route handlers under `src/app/api/uploads/preview/route.ts`, `src/app/api/uploads/confirm/route.ts`, and `src/app/api/uploads/batches/route.ts`. Preview accepts multipart form data with `organizationId`, `sourceType`, and an `.xlsx` Excel workbook; rejects non-`.xlsx` uploads with a clear 400 response; parses file; compares row hashes with DB; stores normalized preview payload server-side under `.data/upload-previews/<previewId>.json`; returns counts, preview rows, and row errors. Preview artifacts have default TTL 30 minutes and test override `PREVIEW_TTL_MS`. Confirm accepts `previewId`, rejects with a clear 400-style response when any preview row has validation errors, imports only valid new rows in a Prisma transaction when error count is zero, records `upload_batches`, and deletes/marks consumed preview artifacts after success. A second confirm for the same consumed `previewId` must return HTTP 409 Conflict and create no duplicate rows. Duplicate rows must never create duplicate raw records. Do not accept normalized row arrays from the client.
+.omo/plans\bp-excel-upload-annotations.md:126:  QA scenarios (name the exact tool + invocation): Happy: start app with `npm run dev -- --hostname 127.0.0.1 --port 3000`, then run `npx tsx scripts/qa/upload-preview-confirm.ts --base-url http://127.0.0.1:3000 --source tax_invoice --file .omo/evidence/sample-tax.xlsx`; script prints HTTP status, counts, imported rows, and batch id; Evidence `.omo/evidence/task-4-upload-happy.txt`. Failure: run the same command a second time and assert `insertedRows=0` and `duplicateRows>0`; Evidence `.omo/evidence/task-4-upload-duplicate.txt`.
+.omo/plans\bp-excel-upload-annotations.md:130:  What to do / Must NOT do: Add Upload Center page at `src/app/uploads/page.tsx` plus component modules for organization/source selectors, `.xlsx` file picker, preview count summary, preview table, confirm button, error rows, and batch history. Follow DESIGN.md: warm cream background, lifted cream surfaces only where needed, Ink Black pill primary button, outlined secondary buttons, pill inputs/selects, 44px+ touch targets, no generic dashboard card grid, no nested cards, no orange primary CTA. Upload UI must disable confirm when no valid new rows exist or while import is pending. The page must be usable at 375 px width.
+.omo/plans\bp-excel-upload-annotations.md:134:  QA scenarios (name the exact tool + invocation): Happy: `npx playwright test tests/e2e/upload-center.spec.ts --project=chromium --reporter=line` against a running app captures screenshots after preview and after import at 375/768/1280 px; Evidence `.omo/evidence/task-5-upload-center.txt`, `.omo/evidence/task-5-upload-375.png`, `.omo/evidence/task-5-upload-768.png`, `.omo/evidence/task-5-upload-1280.png`. Failure: same test uploads `.omo/evidence/bad-bank-missing-sheet.xlsx` and asserts visible error text and disabled confirm; Evidence `.omo/evidence/task-5-upload-error.png`.
+.omo/plans\bp-excel-upload-annotations.md:175:- User can upload 바이오피아/바이오로지스 tax invoice `.xlsx` Excel workbooks and bank transaction `.xlsx` Excel workbooks through the browser.
+.omo/drafts\bp-excel-upload-annotations.md:7:approach: Next.js App Router full-stack TypeScript app with SQLite/Prisma, ExcelJS `.xlsx` parsing, TanStack Table, CSS design tokens from DESIGN.md, and chart-ready React data boundaries.
+.omo/drafts\bp-excel-upload-annotations.md:39:- Narrow first slice vs full PRD MVP: resolved by the user's original instruction to not implement all features at once and to start with Excel upload, database creation, web database table, and extra tag add/edit.
+.omo/drafts\bp-excel-upload-annotations.md:45:- Legacy `.xls` support is deferred/unsupported in this slice because the security-approved parser path is ExcelJS-based `.xlsx` handling only. Do not restore `.xls` support with the vulnerable `xlsx`/SheetJS package.
+.omo/drafts\bp-excel-upload-annotations.md:51:- prd.md:654-685 defines Upload Center behavior: organization selection, source type selection, Excel upload, period/sheet detection, mapping preview, counts, import, and batch history.
+.omo/drafts\bp-excel-upload-annotations.md:75:- Use ExcelJS for `.xlsx` Excel parsing. It supports workbook/sheet processing in Node for the all-sheets tax invoice case and the named bank sheet case without restoring the vulnerable `xlsx`/SheetJS package.
+.omo/drafts\bp-excel-upload-annotations.md:87:- Add `.xlsx` Excel parsing and validation for tax invoices and bank transactions based on PRD fields.
+tests\api\transaction-test-helpers.ts:70:  const taxBatch = await createBatch(organization.id, "tax_invoice", "transactions-tax.xlsx")
+tests\api\transaction-test-helpers.ts:71:  const bankBatch = await createBatch(organization.id, "bank_transaction", "transactions-bank.xlsx")
+tests\e2e\app-shell.spec.ts:22:  await expect(main).toContainText("Excel upload foundation")
+tests\e2e\full-flow.spec.ts:8:const sampleTaxWorkbook = resolve(evidenceDir, "sample-tax.xlsx")
+tests\e2e\full-flow.spec.ts:9:const sampleBankWorkbook = resolve(evidenceDir, "sample-bank.xlsx")
+tests\e2e\full-flow.spec.ts:30:  await page.getByLabel("Excel workbook").setInputFiles(sampleTaxWorkbook)
+tests\e2e\full-flow.spec.ts:43:  await page.getByLabel("Excel workbook").setInputFiles(sampleTaxWorkbook)
+tests\e2e\full-flow.spec.ts:51:  await page.getByLabel("Excel workbook").setInputFiles(sampleBankWorkbook)
+tests\uploads\parsers.test.ts:79:  const output = await workbook.xlsx.writeBuffer()
+tests\uploads\parsers.test.ts:83:describe("Excel upload parsers", () => {
+tests\db\schema.test.ts:72:        fileName: "schema-test.xlsx",
+tests\db\schema.test.ts:115:        fileName: "bank-schema-test.xlsx",
+tests\api\uploads.test.ts:49:      fileName: "preview.xlsx",
+tests\api\uploads.test.ts:75:    // When: the workbook is previewed with a .xls file name.
+tests\api\uploads.test.ts:79:      fileName: "legacy.xls",
+tests\api\uploads.test.ts:86:    expect(body.error).toContain("Only .xlsx Excel workbooks are supported.")
+tests\api\uploads.test.ts:100:      fileName: "valid.xlsx",
+tests\api\uploads.test.ts:137:      await makePreviewRequest({ organizationId, sourceType: "tax_invoice", fileName: "strict.xlsx", workbook })
+tests\api\uploads.test.ts:161:      await makePreviewRequest({ organizationId, sourceType: "tax_invoice", fileName: "first.xlsx", workbook })
+tests\api\uploads.test.ts:167:      await makePreviewRequest({ organizationId, sourceType: "tax_invoice", fileName: "second.xlsx", workbook })
+tests\api\uploads.test.ts:187:      await makePreviewRequest({ organizationId, sourceType: "bank_transaction", fileName: "bank-first.xlsx", workbook })
+tests\api\uploads.test.ts:194:      await makePreviewRequest({ organizationId, sourceType: "bank_transaction", fileName: "bank-second.xlsx", workbook })
+tests\api\uploads.test.ts:240:      await makePreviewRequest({ organizationId, sourceType: "tax_invoice", fileName: "invalid.xlsx", workbook })
+tests\api\uploads.test.ts:262:      await makePreviewRequest({ organizationId, sourceType: "tax_invoice", fileName: "ttl.xlsx", workbook })
+tests\api\uploads.test.ts:282:      await makePreviewRequest({ organizationId, sourceType: "tax_invoice", fileName: "double.xlsx", workbook })
+tests\e2e\upload-center.spec.ts:8:const sampleTaxWorkbook = resolve(evidenceDir, "sample-tax.xlsx")
+tests\e2e\upload-center.spec.ts:9:const sampleBankWorkbook = resolve(evidenceDir, "sample-bank.xlsx")
+tests\e2e\upload-center.spec.ts:10:const badBankWorkbook = resolve(evidenceDir, "bad-bank-missing-sheet.xlsx")
+tests\e2e\upload-center.spec.ts:52:  const fileInput = page.getByLabel("Excel workbook")
+tests\e2e\upload-center.spec.ts:79:  await expect(page.getByTestId("batch-history")).toContainText("sample-tax.xlsx")
+tests\e2e\upload-center.spec.ts:103:  await expect(page.getByTestId("batch-history")).toContainText("sample-bank.xlsx")
+tests\e2e\upload-center.spec.ts:116:  await page.getByLabel("Excel workbook").setInputFiles(badBankWorkbook)
+tests\api\upload-test-helpers.ts:134:      fileName: "existing.xlsx",
+tests\api\upload-test-helpers.ts:220:  const output = await workbook.xlsx.writeBuffer()
+tests\api\upload-test-helpers.test.ts:27:          fileName: "sentinel.xlsx",
+src\app\layout.tsx:9:  description: "Excel upload and transaction annotation foundation for BP group accounting."
+src\app\shell-content.ts:26:export const shellLead = "Excel upload foundation"
+src\features\uploads\parse-workbook.ts:32:  await workbook.xlsx.load(excelBuffer, {
+src\app\api\uploads\preview\route.ts:27:    if (!file.name.toLowerCase().endsWith(".xlsx")) {
+src\app\api\uploads\preview\route.ts:28:      throw new UploadApiError(400, "Only .xlsx Excel workbooks are supported.")
+src\features\uploads\ui\upload-center.tsx:151:            <span>Excel workbook</span>
+src\features\uploads\ui\upload-center.tsx:152:            <input accept=".xlsx" className={styles["fileInput"]} onChange={handleFileChange} type="file" />
+EXIT_CODE=0

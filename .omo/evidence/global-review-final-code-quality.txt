@@ -1,0 +1,99 @@
+GLOBAL REVIEW FINAL CODE QUALITY
+================================
+
+codeQualityStatus: BLOCK
+recommendation: REQUEST_CHANGES
+verdict: FAIL
+reportPath: .omo/evidence/global-review-final-code-quality.txt
+
+Scope
+-----
+- Review assignment: final rerun of affected Global Review lane 3 after DB cleanup fix.
+- Prior blocker: tests/api/upload-test-helpers.ts globally deleted shared DB tables against dev.db.
+- Inspected evidence claim: .omo/evidence/global-code-quality-rerun-fix-doneclaim.txt.
+- Inspected implementation/test files:
+  - tests/api/upload-test-helpers.ts
+  - tests/api/upload-test-helpers.test.ts
+  - tests/api/transaction-test-helpers.ts
+- Also verified .debug-journal.md cleanup and .git/info/exclude.
+
+Skill Perspective Check
+-----------------------
+- remove-ai-slops skill: loaded from C:/Users/user/.codex/plugins/cache/sisyphuslabs/omo/4.15.1/skills/remove-ai-slops/SKILL.md.
+- programming skill: loaded from C:/Users/user/.codex/plugins/cache/sisyphuslabs/omo/4.15.1/skills/programming/SKILL.md.
+- TypeScript reference: loaded from C:/Users/user/.codex/plugins/cache/sisyphuslabs/omo/4.15.1/skills/programming/references/typescript/README.md.
+- Result: the DB cleanup helper/test change does not violate the requested remove-ai-slops/programming perspectives. The new sentinel test asserts behavior rather than merely checking a requested deletion, and the helper cleanup is scoped by fixture-owned organizations/source IDs instead of adding unnecessary parsing or normalization.
+
+Findings By Severity
+--------------------
+
+CRITICAL
+- None.
+
+HIGH
+- Required lint gate fails on evidence artifacts under .omo/evidence.
+  References:
+  - .omo/evidence/global-review-rerun/browser-korean-tax-unique-check.cjs:1
+  - .omo/evidence/global-review-rerun/browser-korean-tax-unique-check.cjs:2
+  - .omo/evidence/global-review-rerun/browser-korean-upload-check.cjs:1
+  - .omo/evidence/global-review-rerun/browser-korean-upload-check.cjs:2
+  Details: npm.cmd run lint exits 1 because ESLint scans .omo/evidence/global-review-rerun/*.cjs and flags CommonJS require() imports with @typescript-eslint/no-require-imports. This is outside the DB cleanup helper, and app code lint passes when .omo/evidence is excluded, but the raw required command still fails. This blocks a PASS verdict for this executable review.
+
+MEDIUM
+- None.
+
+LOW
+- src/features/transactions/transactions-table.tsx:98 emits an existing lint warning from react-hooks/incompatible-library for TanStack Table's useReactTable. It is not a failing error and is outside the reviewed DB cleanup fix.
+- git status shows the repository is largely untracked, so git diff did not provide a useful tracked-file diff for tests/api/upload-test-helpers.ts. Review was based on direct file inspection, codegraph source reads, grep scans, and command execution.
+
+DB Cleanup Verification
+-----------------------
+- tests/api/upload-test-helpers.ts:162-208 now scopes resetUploadApiState() cleanup to organizations whose name starts with "Upload API ".
+- Annotation audit/annotation deletes are scoped to source IDs first collected from taxInvoice and bankTransaction rows owned by those fixture organizations.
+- Raw row, upload batch, and organization deletes are scoped by fixture organization IDs.
+- No global empty deleteMany() or deleteMany({}) table wipe remains in tests/api or tests/db based on the destructive-pattern scan.
+- tests/api/transaction-test-helpers.ts:64-68 creates "Upload API Transactions", which matches the reset prefix and remains inside the intended fixture-owned cleanup scope.
+- tests/api/upload-test-helpers.test.ts:7-83 adds a sentinel regression that creates non-fixture organization/batch/tax invoice/annotation/audit rows, runs resetUploadApiState(), and verifies those rows remain.
+
+Debug Journal Cleanup
+---------------------
+- .debug-journal.md: absent.
+- .git/info/exclude: no debug-journal or .debug-journal entry.
+
+Commands Run
+------------
+- git status --short
+- git diff -- tests/api/upload-test-helpers.ts tests/api/upload-test-helpers.test.ts
+- git diff --stat
+- Get-Content -Raw .omo/evidence/global-code-quality-rerun-fix-doneclaim.txt
+- Get-Content/Select-String checks for .debug-journal.md and .git/info/exclude
+- rg -n "deleteMany\(\{\s*\}\)|\.deleteMany\(\s*\)" tests/api tests/db
+- rg -n "deleteMany\(\s*\)|deleteMany\(\{\s*\}\)|annotationAuditLog\.deleteMany|transactionAnnotation\.deleteMany|bankTransaction\.deleteMany|taxInvoice\.deleteMany|uploadBatch\.deleteMany|organization\.deleteMany" tests src prisma scripts --glob '!node_modules'
+- rg -n "resetUploadApiState|createOrganization\(|UPLOAD_API_ORGANIZATION_PREFIX|Upload API" tests src --glob '!node_modules'
+- npm.cmd run lint
+- npm.cmd run typecheck
+- npm.cmd run test -- --run
+- npm.cmd run build
+- node scripts/qa/check-design-tokens.mjs
+- npm.cmd run lint -- --ignore-pattern ".omo/evidence/**"
+- npm.cmd run test -- --run tests/api/upload-test-helpers.test.ts
+
+Command Results
+---------------
+- npm.cmd run lint: FAIL. Four errors in .omo/evidence/global-review-rerun/*.cjs for require() imports; one unrelated TanStack Table warning.
+- npm.cmd run lint -- --ignore-pattern ".omo/evidence/**": PASS with one warning only.
+- npm.cmd run typecheck: PASS, tsc --noEmit exit 0.
+- npm.cmd run test -- --run: PASS, 10 test files and 44 tests passed.
+- npm.cmd run test -- --run tests/api/upload-test-helpers.test.ts: PASS, 1 test passed.
+- npm.cmd run build: PASS, Next.js production build completed successfully.
+- node scripts/qa/check-design-tokens.mjs: PASS.
+- destructive deleteMany empty/global scan in tests/api and tests/db: PASS, no matches.
+- debug-journal checks: PASS, file absent and exclude entry absent.
+
+Blockers
+--------
+- Raw npm.cmd run lint must pass for this review to approve. The current failure is caused by .omo/evidence/global-review-rerun/*.cjs being included in ESLint's lint surface and using require() imports.
+
+Final Assessment
+----------------
+The original DB cleanup blocker is resolved: the reusable upload API test helper no longer performs global destructive table wipes, and the sentinel test proves non-fixture data survives resetUploadApiState(). However, this executable review cannot return PASS while a required quality gate, npm.cmd run lint, exits non-zero.

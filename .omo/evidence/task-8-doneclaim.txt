@@ -1,0 +1,92 @@
+{
+  status: "DONE",
+  task: "Todo 8 gate-review blocker fix only",
+  fixed_blockers: [
+    {
+      blocker: "Naive no-chart-package claim was unsupported because Prisma Studio installs chart.js transitively.",
+      resolution: "Updated scripts/qa/check-design-tokens.mjs to inspect package-lock npm-tree entries, fail direct app/runtime/unapproved chart packages, allow only Prisma Studio transitive chart.js when chart.js is not imported by source, and report the distinction in checker output.",
+      evidence: ".omo/evidence/task-8-design-token-check.txt"
+    },
+    {
+      blocker: "Checker missed transitive installed chart packages.",
+      resolution: "Checker now reads package-lock packages and classifies installed chart packages by direct declaration, runtime transitive package metadata, approved Prisma Studio transitive dev tooling, and source imports.",
+      evidence: ".omo/evidence/task-8-chart-tree.txt, .omo/evidence/task-8-chart-explain.txt"
+    },
+    {
+      blocker: "Missing source import proof for chart packages.",
+      resolution: "Added direct rg import scan over src, tests, and scripts excluding generated Prisma client; no chart imports were found.",
+      evidence: ".omo/evidence/task-8-chart-import-scan.txt"
+    },
+    {
+      blocker: "Missing Task 8 code-review artifact with programming/remove-ai-slops coverage.",
+      resolution: "Added code-review artifact covering programming rules, slop categories, overfit risk, exact command evidence, LOC, typecheck, lint, and remaining risks.",
+      evidence: ".omo/evidence/task-8-code-review.md"
+    },
+    {
+      blocker: "Missing Task 8 DoneClaim artifact.",
+      resolution: "Added this consolidated DoneClaim artifact.",
+      evidence: ".omo/evidence/task-8-doneclaim.txt"
+    }
+  ],
+  files_changed: [
+    "scripts/qa/check-design-tokens.mjs",
+    "README.md",
+    ".omo/evidence/task-8-design-token-check.txt",
+    ".omo/evidence/task-8-chart-tree.txt",
+    ".omo/evidence/task-8-chart-explain.txt",
+    ".omo/evidence/task-8-chart-import-scan.txt",
+    ".omo/evidence/task-8-typecheck.txt",
+    ".omo/evidence/task-8-lint.txt",
+    ".omo/evidence/task-8-code-review.md",
+    ".omo/evidence/task-8-doneclaim.txt"
+  ],
+  command_results: [
+    {
+      scenario: "Design-token checker with chart-readiness classification",
+      invocation: "node scripts/qa/check-design-tokens.mjs",
+      observable: "EXIT_CODE 0; output says no top-level app chart dependencies, installed chart packages limited to chart.js via @prisma/studio-core Prisma Studio dev tooling, no app source imports chart packages, and token checks pass.",
+      artifact: ".omo/evidence/task-8-design-token-check.txt"
+    },
+    {
+      scenario: "Installed chart package tree",
+      invocation: "npm.cmd ls chart.js",
+      observable: "EXIT_CODE 0; chart.js@4.5.1 is installed through prisma@7.8.0 -> @prisma/studio-core@0.27.3.",
+      artifact: ".omo/evidence/task-8-chart-tree.txt"
+    },
+    {
+      scenario: "Installed chart package explanation",
+      invocation: "npm.cmd explain chart.js",
+      observable: "EXIT_CODE 0; chart.js is from @prisma/studio-core under dev prisma.",
+      artifact: ".omo/evidence/task-8-chart-explain.txt"
+    },
+    {
+      scenario: "Source import scan for chart packages",
+      invocation: "rg -n <chart import regex> src tests scripts --glob !src/generated/**",
+      observable: "EXIT_CODE 1; expected no-match result recorded as NO_MATCHES.",
+      artifact: ".omo/evidence/task-8-chart-import-scan.txt"
+    },
+    {
+      scenario: "Typecheck after checker and README changes",
+      invocation: "npm.cmd run typecheck",
+      observable: "EXIT_CODE 0.",
+      artifact: ".omo/evidence/task-8-typecheck.txt"
+    },
+    {
+      scenario: "Lint after checker and README changes",
+      invocation: "npm.cmd run lint",
+      observable: "EXIT_CODE 0 with one warning and zero errors; warning is React Compiler/TanStack Table in src/features/transactions/transactions-table.tsx:98.",
+      artifact: ".omo/evidence/task-8-lint.txt"
+    }
+  ],
+  cleanup: {
+    dependencies_added_or_removed: "none",
+    charts_or_dashboard_implemented: false,
+    unrelated_files_reverted: false,
+    todo_8_checkbox_changed: false,
+    todo_8_checkbox_note: "Plan checkbox state is parent responsibility per task instruction."
+  },
+  risks: [
+    "The checker uses package-lock inspection, so npm-tree classification depends on package-lock being present and current.",
+    "npm.cmd run lint exits 0 but still reports one existing warning in transactions-table.tsx; this fixer did not touch that file."
+  ]
+}

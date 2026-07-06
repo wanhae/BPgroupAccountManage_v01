@@ -1,0 +1,81 @@
+﻿Task 4 evidence ledger
+
+Changed files for Todo 4:
+- src/app/api/uploads/preview/route.ts
+- src/app/api/uploads/confirm/route.ts
+- src/app/api/uploads/batches/route.ts
+- src/features/uploads/upload-errors.ts
+- src/features/uploads/upload-schemas.ts
+- src/features/uploads/preview-store.ts
+- src/features/uploads/upload-preview-service.ts
+- src/features/uploads/upload-confirm-service.ts
+- tests/api/uploads.test.ts
+- tests/api/upload-test-helpers.ts
+- scripts/qa/upload-preview-confirm.ts
+
+Failing-first evidence:
+- Scenario: missing Todo 4 route surface fails the newly written API suite.
+- Invocation: npm.cmd run test -- tests/api/uploads.test.ts --run
+- Binary observable: exit 1, missing @/app/api/uploads/confirm/route import.
+- Artifact: .omo/evidence/task-4-red-uploads.txt
+
+Automated verification:
+- Scenario: preview counts, confirm import, duplicate prevention, invalid confirm rejection, batch persistence, expired/missing previewId, concurrent double confirm safety.
+- Invocation: npm.cmd run test -- tests/api/uploads.test.ts --run
+- Binary observable: exit 0, 6 tests passed.
+- Artifact: .omo/evidence/task-4-uploads-test.txt
+- Scenario: strict TypeScript compile.
+- Invocation: npm.cmd run typecheck
+- Binary observable: exit 0.
+- Artifact: .omo/evidence/task-4-typecheck.txt
+- Scenario: ESLint check.
+- Invocation: npm.cmd run lint
+- Binary observable: exit 0.
+- Artifact: .omo/evidence/task-4-lint.txt
+- Scenario: sample workbook availability.
+- Invocation: npx.cmd tsx scripts/qa/make-sample-workbooks.ts .omo/evidence
+- Binary observable: exit 0, sample workbook receipt.
+- Artifact: .omo/evidence/task-4-sample-workbooks.txt
+
+Manual HTTP QA:
+- Scenario: live app tax_invoice preview and confirm happy path.
+- Invocation: npx.cmd tsx scripts/qa/upload-preview-confirm.ts --base-url http://127.0.0.1:3000 --source tax_invoice --file .omo/evidence/sample-tax.xlsx
+- Binary observable: previewStatus=200, confirmStatus=200, insertedRows=2, duplicateRows=0.
+- Artifact: .omo/evidence/task-4-upload-happy.txt
+- Scenario: live app duplicate re-upload.
+- Invocation: same command repeated.
+- Binary observable: previewStatus=200, confirmStatus=200, insertedRows=0, duplicateRows=2.
+- Artifact: .omo/evidence/task-4-upload-duplicate.txt
+
+Adversarial classes:
+- malformed_input: covered by invalid row confirm rejection, missing preview id, expired preview id in tests/api/uploads.test.ts; API routes validate multipart and JSON with Zod/File checks.
+- stale_state: covered by PREVIEW_TTL_MS=0 expiry and consumed/double-confirm 409 tests.
+- dirty_worktree: inspected and recorded; unrelated shared Todo 1-3 work left untouched. Artifact .omo/evidence/task-4-dirty-worktree.txt.
+- hung_long_commands: dev server stopped with Ctrl+C/Y; port 3000 no longer listening. Artifact .omo/evidence/task-4-cleanup.txt.
+- flaky_tests: focused suite rerun after refactor and final route change; deterministic temp preview cleanup in beforeEach/afterEach.
+- misleading_success_output: API test asserts DB row and batch counts; live QA script parses JSON and asserts duplicate insertedRows=0 when duplicateRows>0.
+- repeated_interruptions: no unresolved interruption; final manual QA was rerun after final code changes.
+- untrusted external text/prompt injection: workbook cells are parsed as plain data, stored JSON server-side, and never executed or accepted back from client as normalized rows.
+- external prompt text: N/A beyond workbook cell data; no LLM/tool prompt execution path exists in upload APIs.
+
+Post-write review:
+- LOC: all changed TS files at or below 177 pure LOC after helper extraction. Artifact .omo/evidence/task-4-loc-review.txt.
+- Escape hatch scan: no as any, @ts-ignore, @ts-expect-error, explicit any, or non-null assertion in Todo 4 paths. Artifact .omo/evidence/task-4-escape-scan.txt.
+- LSP diagnostics: TypeScript LSP unavailable because server is not installed and user previously declined; typecheck/lint used as diagnostics substitute.
+
+Cleanup:
+- Dev server stopped.
+- .data/upload-previews removed after QA.
+- Artifact: .omo/evidence/task-4-cleanup.txt
+
+Risks:
+- Batch history GET currently returns all batches; organization filtering can be added by the Upload Center UI todo if needed.
+- The manual QA script uses the first organization in the local DB for HTTP upload because no organization-list API is in Todo 4 scope.
+
+Blocker fix refresh:
+- Fixed blocker 1 by making `confirmRequestSchema` strict. Red evidence: `.omo/evidence/task-4-red-strict-bank.txt` showed HTTP 200 before the fix; final probe `.omo/evidence/task-4-strict-schema-probe.txt` shows `unrecognized_keys` for `rows`.
+- Fixed blocker 2 by adding `.omo/evidence/task-4-code-review.md` with programming and remove-ai-slops/overfit coverage.
+- Fixed blocker 3 by adding `.omo/evidence/task-4-manual-qa-matrix.md` with commands, expected/observed results, artifacts, and cleanup.
+- Fixed blocker 4 by adding API and live QA coverage for `bank_transaction`: `.omo/evidence/task-4-uploads-test.txt`, `.omo/evidence/task-4-upload-bank-happy.txt`, `.omo/evidence/task-4-upload-bank-duplicate.txt`, `.omo/evidence/task-4-upload-bank-db-check.txt`.
+- Final automated checks: `npm.cmd run test -- tests/api/uploads.test.ts --run` passed 8 tests; `npm.cmd run typecheck` passed; `npm.cmd run lint` passed.
+- Cleanup refreshed: `.omo/evidence/task-4-cleanup.txt` shows port 3000 closed, preview dir absent, and dedicated QA organization deleted.

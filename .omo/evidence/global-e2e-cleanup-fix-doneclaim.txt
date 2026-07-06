@@ -1,0 +1,80 @@
+DoneClaim: global E2E upload-center cleanup fix
+
+Root cause
+- Final2 code-quality report identified tests/e2e/upload-center.spec.ts:27-29 as globally destructive: beforeEach opened prisma/dev.db directly and executed DELETE FROM bank_transactions, DELETE FROM tax_invoices, and DELETE FROM upload_batches without fixture scoping.
+- Because playwright.config.ts does not isolate DATABASE_URL for this spec, those raw deletes could remove unrelated local/QA upload data from prisma/dev.db.
+
+Changed files
+- tests/e2e/upload-center.spec.ts
+  - Replaced shared org-biopia/org-biologis setup with dedicated E2E fixture organizations:
+    org-upload-center-e2e-biopia
+    org-upload-center-e2e-biologis
+  - Changed beforeEach cleanup to delete only rows for those fixture organization IDs.
+  - Scoped annotation_audit_logs and transaction_annotations cleanup through source IDs owned by fixture tax/bank rows.
+  - Changed browser tests to select the fixture organization by explicit value instead of index 0.
+  - Added Playwright sentinel test "preserves non-fixture upload data during upload-center cleanup".
+- .omo/evidence/global-e2e-cleanup-fix-doneclaim.txt
+
+Red evidence
+- Scenario: final2 code-quality blocker for unsafe E2E DB cleanup.
+- Invocation/source: inspected .omo/evidence/global-review-final2-code-quality.txt and the original tests/e2e/upload-center.spec.ts.
+- Binary observable: report HIGH finding states raw DELETE FROM bank_transactions, tax_invoices, upload_batches in beforeEach against prisma/dev.db with no fixture scoping.
+- Captured artifact path: .omo/evidence/global-review-final2-code-quality.txt
+
+Green commands and observables
+- Scenario: TypeScript compile for changed TS test code.
+  Invocation: npm.cmd run typecheck
+  Binary observable: exit 0, tsc --noEmit passed.
+  Artifact: .omo/evidence/global-e2e-cleanup-typecheck.log
+- Scenario: existing Vitest suite after E2E helper/test change.
+  Invocation: npm.cmd run test -- --run
+  Binary observable: exit 0, 10 test files passed, 44 tests passed.
+  Artifact: .omo/evidence/global-e2e-cleanup-vitest.log
+- Scenario: focused Upload Center E2E through browser and DB sentinel safety check.
+  Server: npm.cmd run dev -- --hostname 127.0.0.1 --port 3000
+  Invocation: npx.cmd playwright test tests/e2e/upload-center.spec.ts --project=chromium --reporter=line
+  Binary observable: rerun exit 0, 3 passed.
+  Artifact: .omo/evidence/global-e2e-cleanup-playwright-rerun.log
+  Browser artifacts:
+    .omo/evidence/task-5-upload-375.png
+    .omo/evidence/task-5-upload-768.png
+    .omo/evidence/task-5-upload-1280.png
+    .omo/evidence/task-5-upload-error.png
+- Scenario: no unscoped raw/upload/annotation table deletes remain in E2E/source scans.
+  Invocation: rg -n -P 'DELETE FROM (bank_transactions|tax_invoices|upload_batches|transaction_annotations|annotation_audit_logs)\s*(?=[;"`])' tests\e2e tests src scripts prisma --glob '!prisma/dev.db'
+  Binary observable: exit 0 wrapper with no matches, "no unscoped raw/upload/annotation deletes found".
+  Artifact: .omo/evidence/global-e2e-cleanup-unscoped-delete-scan.log
+- Scenario: broader destructive-operation visibility check.
+  Invocation: rg -n "DELETE FROM|deleteMany\(\)|DROP TABLE|TRUNCATE" tests\e2e tests src scripts prisma --glob "!prisma/dev.db"
+  Binary observable: only scoped fixture/sentinel deletes in tests/e2e/upload-center.spec.ts and existing scoped Prisma helpers.
+  Artifact: .omo/evidence/global-e2e-cleanup-destructive-scan.log
+- Scenario: lint surface for changed file.
+  Invocation: npm.cmd run lint -- tests/e2e/upload-center.spec.ts
+  Binary observable: exit 0; one pre-existing warning remains in src/features/transactions/transactions-table.tsx:98.
+  Artifact: .omo/evidence/global-e2e-cleanup-eslint.log
+- Scenario: post-write size/no-excuse checks.
+  Invocation: pure LOC count for tests/e2e/upload-center.spec.ts
+  Binary observable: pure_loc=187.
+  Artifact: .omo/evidence/global-e2e-cleanup-loc.log
+  Invocation: scripts/typescript/check-no-excuse-rules.ts availability check
+  Binary observable: script absent; strict coverage provided by typecheck/lint.
+  Artifact: .omo/evidence/global-e2e-cleanup-no-excuse.log
+
+Sentinel safety proof
+- Scenario: non-fixture dev DB rows survive upload-center cleanup.
+- Invocation: Playwright test "preserves non-fixture upload data during upload-center cleanup" inserts sentinel organization, upload_batches, tax_invoices, bank_transactions, transaction_annotations, and annotation_audit_logs, inserts fixture-owned upload rows, calls cleanupUploadCenterFixtureUploads(), then asserts sentinel counts remain 1 and fixture counts become 0.
+- Binary observable: included in focused Playwright run, exit 0, 3 passed.
+- Captured artifact path: .omo/evidence/global-e2e-cleanup-playwright-rerun.log
+
+Cleanup receipt
+- Scenario: verify test fixture/sentinel DB rows are not left behind.
+- Invocation: node better-sqlite3 count query against prisma/dev.db after Playwright afterAll.
+- Binary observable: {"fixtureOrganizations":0,"fixtureBatches":0,"sentinelOrganizations":0,"sentinelBatches":0}
+- Captured artifact path: .omo/evidence/global-e2e-cleanup-db-receipt.log
+- Scenario: verify upload preview temp directory is absent after run.
+- Binary observable: .data/upload-previews absent
+- Captured artifact path: .omo/evidence/global-e2e-cleanup-preview-receipt.log
+
+Risks
+- This spec still uses prisma/dev.db directly, but destructive cleanup is now constrained to E2E-prefixed fixture organization IDs and sentinel IDs.
+- If a user manually reuses org-upload-center-e2e-* IDs for real data, the spec will treat those rows as test fixtures. The IDs are explicit E2E names and are removed by afterAll to reduce that risk.

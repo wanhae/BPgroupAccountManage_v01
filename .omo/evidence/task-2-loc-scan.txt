@@ -1,0 +1,12 @@
+Pure LOC scan (nonblank, non-comment)
+prisma/seed.ts	25
+prisma.config.ts	12
+src/lib/db/prisma.ts	5
+src/lib/db/organizations.ts	15
+src/lib/db/upload-batches.ts	18
+src/lib/db/tax-invoices.ts	28
+src/lib/db/bank-transactions.ts	32
+src/lib/db/transaction-annotations.ts	91
+tests/db/schema.test.ts	90
+tests/db/raw-readonly.test.ts	26
+scripts/qa/print-db-summary.ts	33

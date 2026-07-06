@@ -1,0 +1,79 @@
+## verify tail
+
+> bpgroup-account-manage@0.1.0 verify
+> npm run typecheck && npm run lint && npm run test -- --run && npm run build
+
+
+> bpgroup-account-manage@0.1.0 typecheck
+> tsc --noEmit
+
+
+> bpgroup-account-manage@0.1.0 lint
+> eslint .
+
+
+D:\vibecoding\BPgroupAccountManage_v01\src\features\transactions\transactions-table.tsx
+  98:17  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+D:\vibecoding\BPgroupAccountManage_v01\src\features\transactions\transactions-table.tsx:98:17
+   96 |     [props.query.sortBy, props.query.sortDir]
+   97 |   )
+>  98 |   const table = useReactTable({
+      |                 ^^^^^^^^^^^^^ TanStack Table's `useReactTable()` API returns functions that cannot be memoized safely
+   99 |     data: [...props.data.rows],
+  100 |     columns: props.columns,
+  101 |     getCoreRowModel: getCoreRowModel(),  react-hooks/incompatible-library
+
+??1 problem (0 errors, 1 warning)
+
+
+> bpgroup-account-manage@0.1.0 test
+> vitest --run
+
+
+ RUN  v4.1.9 D:/vibecoding/BPgroupAccountManage_v01
+
+
+ Test Files  7 passed (7)
+      Tests  29 passed (29)
+   Start at  19:52:37
+   Duration  6.90s (transform 395ms, setup 0ms, import 2.44s, tests 2.09s, environment 1ms)
+
+
+> bpgroup-account-manage@0.1.0 build
+> next build
+
+??Next.js 16.2.10 (Turbopack)
+- Environments: .env
+
+  Creating an optimized production build ...
+??Compiled successfully in 3.9s
+  Running TypeScript ...
+  Finished TypeScript in 5.2s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/4) ...
+  Generating static pages using 7 workers (1/4) 
+  Generating static pages using 7 workers (2/4) 
+  Generating static pages using 7 workers (3/4) 
+??Generating static pages using 7 workers (4/4) in 219ms
+  Finalizing page optimization ...
+
+Route (app)
+????/
+????/_not-found
+??? /api/annotations/tags
+??? /api/annotations/tags/bulk
+??? /api/transactions/bank-transactions
+??? /api/transactions/tax-invoices
+??? /api/uploads/batches
+??? /api/uploads/confirm
+??? /api/uploads/preview
+??? /transactions
+??? /uploads
+
+
+?? (Static)   prerendered as static content
+?  (Dynamic)  server-rendered on demand
+

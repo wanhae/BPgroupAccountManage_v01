@@ -1,0 +1,8 @@
+
+> bpgroup-account-manage@0.1.0 typecheck
+> tsc --noEmit
+
+scripts/qa/make-sample-workbooks.ts(4,23): error TS2307: Cannot find module 'xlsx' or its corresponding type declarations.
+src/features/uploads/parse-workbook.ts(4,23): error TS2307: Cannot find module 'xlsx' or its corresponding type declarations.
+tests/api/upload-test-helpers.ts(3,23): error TS2307: Cannot find module 'xlsx' or its corresponding type declarations.
+tests/uploads/parsers.test.ts(2,23): error TS2307: Cannot find module 'xlsx' or its corresponding type declarations.

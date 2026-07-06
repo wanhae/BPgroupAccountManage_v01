@@ -1,0 +1,126 @@
+Global Review Lane 3 - Code Quality
+Workspace: D:\vibecoding\BPgroupAccountManage_v01
+Plan: .omo/plans/bp-excel-upload-annotations.md
+Report path: .omo/evidence/global-review-code-quality.txt
+
+Verdict: FAIL
+codeQualityStatus: BLOCK
+recommendation: REQUEST_CHANGES
+Confidence: 0.86
+
+Summary
+- Fresh lint, typecheck, build, design-token scan, and a clean rerun of the Vitest suite passed.
+- The first fresh Vitest run failed because the active database contained leftover "Task 8 Full Flow" fixture state. A later rerun passed after cleanup, which confirms state coupling rather than a stable compile error.
+- Two high-severity findings remain: untrusted previewId values are used as filesystem path components, and the test suite is coupled to mutable local DB state.
+- No product debug statements, root scratch artifacts, skipped/focused tests, authored TypeScript escape hatches, production raw transaction mutation leaks, oversized hand-written files, direct chart dependencies, or token drift were found.
+
+Skill Perspective Check
+- Ran: yes.
+- Loaded and consulted omo:remove-ai-slops and omo:programming SKILL.md files before maintainability/test relevance judgment.
+- Loaded the programming TypeScript reference README for TS/React review criteria.
+- remove-ai-slops result: no deletion-only tests, tests that merely verify a requested removal, tautological mocks, implementation-constant-only tests, or unnecessary production extraction/parsing/normalization found in the inspected scope.
+- programming result: two violations remain. The previewId boundary does not parse untrusted input into a path-safe value before filesystem use, and the DB tests are not isolated/deterministic against a temporary database.
+
+Commands Run
+- `npm run lint`: exit 1 in PowerShell because npm.ps1 execution is blocked by local policy. Retried with npm.cmd.
+- `npm run typecheck`: exit 1 in PowerShell because npm.ps1 execution is blocked by local policy. Retried with npm.cmd.
+- `npm.cmd run lint`: exit 0, with one known non-blocking React Compiler/TanStack warning at src/features/transactions/transactions-table.tsx:98.
+- `npm.cmd run typecheck`: exit 0.
+- `npm.cmd run test -- --run`: first run exit 1. tests/db/schema.test.ts expected 2 organizations but found 3, including "Task 8 Full Flow".
+- `npm.cmd run build`: exit 0.
+- `npm.cmd run test -- --run`: rerun exit 0, 7 test files and 29 tests passed.
+- `npx.cmd tsx scripts/qa/print-db-summary.ts`: exit 0 after cleanup, showing only the two seeded organizations and zero imported rows.
+- `node scripts/qa/check-design-tokens.mjs`: exit 0.
+- `rg` scans over src/tests/scripts/prisma/configs/README for TypeScript escape hatches, skipped/focused tests, product debug statements, raw mutation leaks, chart imports, storage drift, and dangerous HTML APIs.
+- Pure LOC scan over authored TS/TSX/MJS/CSS/Prisma files excluding src/generated/prisma.
+
+CRITICAL
+- None.
+
+HIGH
+1. Untrusted previewId is used as a filesystem path component before it is constrained to a safe identifier.
+   - References:
+     - src/features/uploads/upload-schemas.ts:75
+     - src/features/uploads/preview-store.ts:25
+     - src/features/uploads/preview-store.ts:29
+     - src/features/uploads/preview-store.ts:33
+     - src/features/uploads/upload-confirm-service.ts:22
+   - Evidence:
+     - `confirmRequestSchema` only applies `z.string().trim().min(1)`.
+     - `previewArtifactPath`, `previewConsumedPath`, and `previewLockPath` interpolate previewId into `join(PREVIEW_DIR, ...)`.
+     - `confirmUploadPreview` passes the request previewId into the lock/read path before any UUID/path-safe validation.
+   - Risk:
+     - A caller can submit path traversal-like IDs such as `../...`; Node path joining can resolve lock, consumed, and artifact paths outside `.data/upload-previews`.
+     - This violates the plan's server-side preview artifact boundary and the programming "parse, don't validate" rule at an external input/filesystem boundary.
+   - Required fix:
+     - Parse previewId at the API boundary as a UUID or equivalent branded path-safe token, and ensure preview-store path builders cannot resolve outside the preview directory. Add an adversarial test for traversal-like preview IDs.
+
+2. The test suite is coupled to mutable local database state and produced a real failed gate before cleanup made a rerun pass.
+   - References:
+     - tests/db/schema.test.ts:11
+     - tests/db/schema.test.ts:20
+     - src/lib/db/prisma.ts:4
+     - vitest.config.ts:10
+   - Evidence:
+     - Fresh `npm.cmd run test -- --run` failed with `expected ... to have a length of 2 but got 3`; the received organizations included "Task 8 Full Flow".
+     - A later clean rerun passed, and `scripts/qa/print-db-summary.ts` then showed only seeded organizations.
+     - `tests/db/schema.test.ts` asserts the active DB contains exactly two seeded organizations instead of creating/owning an isolated fixture DB.
+     - The Vitest config does not set a per-run temporary `DATABASE_URL`; `src/lib/db/prisma.ts` defaults to the local development database when DATABASE_URL is absent.
+   - Risk:
+     - Test results depend on previous QA/manual state and test execution timing. This creates false confidence and makes final verification evidence stale quickly.
+     - The plan explicitly called for Vitest with temporary SQLite test databases; this implementation does not meet that test-isolation standard.
+   - Required fix:
+     - Run Vitest against a dedicated temporary SQLite database per suite/run or reset/seed deterministically before schema tests. Avoid assertions that require the shared local dev DB to be globally clean.
+
+MEDIUM
+- Warning-band file sizes are close to the 250 pure LOC ceiling:
+  - scripts/qa/print-annotation-audit.ts: 250 pure LOC
+  - scripts/qa/check-design-tokens.mjs: 250 pure LOC
+  - tests/uploads/parsers.test.ts: 238 pure LOC
+  - src/features/transactions/transaction-query-service.ts: 225 pure LOC
+  - tests/api/uploads.test.ts: 220 pure LOC
+  - src/lib/db/transaction-annotations.ts: 205 pure LOC
+  These are not over the hard limit, but future edits should split by responsibility before adding more code.
+
+LOW
+- Lint reports the known non-blocking React Compiler warning for TanStack Table `useReactTable()` at src/features/transactions/transactions-table.tsx:98. ESLint exits 0.
+- Existing final QA evidence includes an initial Playwright failure under `127.0.0.1` due Next dev allowed-origin behavior, then a passing rerun under `localhost`. This is not a code-quality blocker for the app flow, but evidence consumers should rely on the passing localhost rerun.
+
+Clean Checks
+- No authored `as any`, `: any`, `Promise<any>`, `@ts-ignore`, `@ts-expect-error`, `ts-nocheck`, or product `eslint-disable` matches outside generated Prisma client.
+- No skipped or focused tests found.
+- No production `taxInvoice.update/delete/upsert/updateMany/deleteMany` or `bankTransaction.update/delete/upsert/updateMany/deleteMany` calls under src excluding generated code.
+- Raw deleteMany calls are limited to tests and QA fixture cleanup scripts.
+- No product `console.*` or `debugger` statements found under src.
+- No direct app chart dependency or app source chart import found. `chart.js` exists only as Prisma Studio transitive dev tooling and the checker explicitly allows it.
+- Design token checker passes.
+- Root scratch artifact check passes; the prior zero-byte `match[1]))]` artifact is absent.
+- No hand-written authored file exceeds 250 pure LOC; generated Prisma client was excluded as generated code and is ignored by .gitignore.
+
+Evidence Inspected
+- .omo/plans/bp-excel-upload-annotations.md
+- .omo/evidence/final-code-quality.txt
+- .omo/evidence/final-code-quality-rerun.txt
+- .omo/evidence/final-plan-compliance-rerun.txt
+- .omo/evidence/final-scope-fidelity.txt
+- .omo/evidence/final-manual-qa-rerun.txt
+- .omo/evidence/final-fix-root-artifact-check.txt
+- package.json
+- .gitignore
+- vitest.config.ts
+- src/features/uploads/upload-schemas.ts
+- src/features/uploads/preview-store.ts
+- src/features/uploads/upload-confirm-service.ts
+- src/features/annotations/annotation-tag-api.ts
+- src/lib/db/transaction-annotations.ts
+- tests/db/schema.test.ts
+- tests/api/uploads.test.ts
+- tests/api/annotations.test.ts
+- scripts/qa/full-flow.ts
+- scripts/qa/check-design-tokens.mjs
+
+Blocking Issues
+- Blocker 1: constrain and test previewId before filesystem path use.
+- Blocker 2: make database tests isolated/deterministic so `npm.cmd run test -- --run` cannot fail based on leftover local QA fixture state.
+
+Final Status: FAIL

@@ -1,0 +1,57 @@
+AdversarialVerify {
+  verdict: "needs-fix",
+  evidence: [".omo/evidence/final-manual-qa.txt"],
+  findings: [
+    "Fresh browser rerun failed: `npx.cmd playwright test tests/e2e/full-flow.spec.ts --project=chromium --reporter=line` against `npm run start -- --hostname 127.0.0.1 --port 3000` exited 1.",
+    "Failure location: `tests/e2e/full-flow.spec.ts:62`, expected `.transaction-table tbody tr` count 2, received 3.",
+    "Failure snapshot showed the tax table contained `Beta Co`, `Alpha Co`, and an older Korean counterparty fixture row from `schema-test.xlsx`, with page text `3 rows available from imported Excel data.`",
+    "Because the fresh run stopped at the tablet tax-table step, the rerun did not freshly reach the bank table display, single tag edit, bulk tag edit, reload persistence, DB assertion, or 1280px tag screenshot steps.",
+    "Database cleanup is incomplete for the manual QA environment: after the failed run and explicit `scripts/qa/full-flow.ts cleanup`, `scripts/qa/print-db-summary.ts` still reported `upload_batches=2`, `tax_invoices=1`, `bank_transactions=1`, `transaction_annotations=0`.",
+    "Direct DB probe identified the leftover batches as `schema-test.xlsx` and `bank-schema-test.xlsx`; these are fixture records outside the full-flow cleanup scope and contaminate browser table assertions.",
+    "The 375px upload screenshot was refreshed by the failed rerun at 2026-07-03 19:20:24. The 768px table and 1280px tags screenshots remain from the earlier Task 8 run at 2026-07-03 18:51:45/18:51:46, so they are not fresh evidence from this F3 rerun.",
+    "Existing Task 8 artifacts were inspected: `task-8-full-flow.txt`, `task-8-playwright.txt`, `task-8-full-flow-db.txt`, `task-8-upload-375.png`, `task-8-table-768.png`, `task-8-tags-1280.png`, `task-8-code-review.md`, and `task-8-reverify-gate-review.md`. They show a prior pass, but the fresh rerun supersedes them for F3.",
+    "Manual screenshot inspection: existing 375/768/1280 images are nonblank and generally readable. The 768 table screenshot shows only the horizontally visible left portion of a wide table; it proves rendering but not full horizontal usability by itself.",
+    "Cleanup status after verifier intervention: no port 3000 listener, `.data` is empty/no `upload-previews`, and generated `test-results` from the failed rerun was removed after recording the failure details.",
+    "Server cleanup caveat: stopping the npm wrapper did not stop the child Next process; a lingering `next start` child on port 3000 had to be stopped manually during the audit. Final state is clean, but the run procedure needs child-process cleanup handling.",
+    "Remove-ai-slops/programming direct pass: the full-flow test is a real browser journey, not a tautological deletion-only test, but it is overfit to an empty/global DB state. Its cleanup only deletes `sample-tax.xlsx`/`sample-bank.xlsx` batches, leaving other test fixtures that make the user-visible table state non-deterministic.",
+    "The Task 8 code-review report now explicitly covers programming and remove-ai-slops criteria, but report coverage does not resolve the fresh F3 blocker."
+  ],
+  confidence: 0.91
+}
+
+Original intent:
+Verify F3 real manual QA for `.omo/plans/bp-excel-upload-annotations.md`: run or inspect/rerun the Playwright full-flow browser spec, cover upload preview/import, duplicate import, tax/bank table display, single tag edit, bulk tag edit, responsive screenshots at 375/768/1280, inspect Task 8 screenshots, and confirm no server/preview artifacts/fixtures remain.
+
+Desired outcome:
+A fresh browser-backed full-flow pass with clean setup/teardown and current responsive evidence, so the user can trust the upload/table/tag slice works end-to-end in the current workspace.
+
+Commands and checks performed:
+- Loaded/consulted `omo:remove-ai-slops`, `omo:programming`, and `omo:visual-qa`.
+- Inspected plan: `.omo/plans/bp-excel-upload-annotations.md`.
+- Inspected spec/source: `tests/e2e/full-flow.spec.ts`, `scripts/qa/full-flow.ts`, `playwright.config.ts`, `package.json`.
+- Inspected evidence/reviews: `.omo/evidence/task-8-full-flow.txt`, `.omo/evidence/task-8-playwright.txt`, `.omo/evidence/task-8-full-flow-db.txt`, `.omo/evidence/task-8-code-review.md`, `.omo/evidence/task-8-gate-review.md`, `.omo/evidence/task-8-reverify-gate-review.md`, `.omo/evidence/task-8-design-token-check.txt`.
+- Opened screenshots: `.omo/evidence/task-8-upload-375.png`, `.omo/evidence/task-8-table-768.png`, `.omo/evidence/task-8-tags-1280.png`.
+- Started local server with `npm.cmd run start -- --hostname 127.0.0.1 --port 3000`.
+- Reran `npx.cmd playwright test tests/e2e/full-flow.spec.ts --project=chromium --reporter=line`.
+- Ran cleanup/status checks: `npx.cmd tsx scripts/qa/full-flow.ts cleanup`, `npx.cmd tsx scripts/qa/print-db-summary.ts`, direct Prisma read-only probe, port 3000 listener check, `.data` inspection, and `test-results` cleanup.
+
+Fresh rerun result:
+FAIL. Playwright exited 1 at `tests/e2e/full-flow.spec.ts:62` because the tax table had 3 body rows instead of 2.
+
+Exact failure excerpt:
+`Error: expect(locator).toHaveCount(expected) failed`
+`Locator: locator('.transaction-table tbody tr')`
+`Expected: 2`
+`Received: 3`
+
+Observed failure cause:
+The failure snapshot showed an extra older fixture tax row between the two full-flow rows. The visible table rows were `Beta Co`, an older Korean counterparty fixture row from `schema-test.xlsx`, and `Alpha Co`. The app also reported `3 rows available from imported Excel data.` The persistent DB state after cleanup still contains fixture upload batches from `schema-test.xlsx` and `bank-schema-test.xlsx`.
+
+Cleanup result:
+- Server: clean final state, no port 3000 listener.
+- Preview artifacts: clean final state, `.data` is empty and no `.data/upload-previews` exists.
+- Playwright artifacts: generated failed-run `test-results` directory was removed after recording the error context.
+- Fixture data: not clean. The local database still contains 2 upload batches, 1 tax invoice, and 1 bank transaction from earlier schema fixtures. I did not delete them because they are product database state, not disposable evidence files.
+
+Verdict:
+needs-fix. The current artifacts do not confirm F3 because the fresh browser flow failed and the environment is not fixture-clean.

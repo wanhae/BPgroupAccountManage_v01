@@ -1,0 +1,13 @@
+SCENARIO: app shell serves root route
+DEV_SERVER: npm run dev -- --hostname 127.0.0.1 --port 3000
+URL: http://127.0.0.1:3000/
+COMMAND: npx playwright test tests/e2e/app-shell.spec.ts --project=chromium --reporter=line
+
+Running 1 test using 1 worker
+
+
+(node:20176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/1] [chromium] › tests\e2e\app-shell.spec.ts:3:5 › shows shell navigation when the root app opens
+  1 passed (2.0s)

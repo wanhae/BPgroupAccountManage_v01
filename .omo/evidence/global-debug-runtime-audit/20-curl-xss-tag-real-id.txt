@@ -1,0 +1,9 @@
+HTTP/1.1 200 OK
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+content-type: application/json
+Date: Fri, 03 Jul 2026 10:55:43 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"annotation":{"sourceType":"bank_transaction","sourceId":"cmr4th8ox000688vdn6n0m2io","tags":["<img src=x onerror=alert(1)>","safe-tag"]}}

@@ -1,0 +1,6 @@
+full-flow assertions passed
+taxRows=Alpha Co|Beta Co
+bankRows=Customer deposit|Vendor payout
+uploadBatches=tax_invoice:2|bank_transaction:2
+bankAnnotations=분류완료|검토+urgent+분류완료
+bankTagAuditLogs=3

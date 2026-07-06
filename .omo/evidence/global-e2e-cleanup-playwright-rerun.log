@@ -1,0 +1,50 @@
+
+Running 3 tests using 1 worker
+
+
+(node:40896) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/3] [chromium] › tests\e2e\upload-center.spec.ts:101:5 › preserves non-fixture upload data during upload-center cleanup
+
+[chromium] › tests\e2e\upload-center.spec.ts:101:5 › preserves non-fixture upload data during upload-center cleanup
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[2/3] [chromium] › tests\e2e\upload-center.spec.ts:153:5 › previews and imports tax and bank workbooks through Upload Center
+
+[chromium] › tests\e2e\upload-center.spec.ts:153:5 › previews and imports tax and bank workbooks through Upload Center
+
+[3/3] [chromium] › tests\e2e\upload-center.spec.ts:216:5 › shows workbook errors and keeps confirm disabled for a bad bank workbook
+
+[chromium] › tests\e2e\upload-center.spec.ts:216:5 › shows workbook errors and keeps confirm disabled for a bad bank workbook
+
+
+
+
+
+  3 passed (5.1s)

@@ -1,0 +1,24 @@
+SyntaxError: D:\vibecoding\BPgroupAccountManage_v01\.omo\evidence\global-debug-runtime-audit\adversarial-render.spec.ts: Unexpected character ''. (6:23)
+
+  4 |   const events: string[] = []
+  5 |   page.on('dialog', async dialog => {
+> 6 |     events.push(dialog::)
+    |                        ^
+  7 |     await dialog.dismiss()
+  8 |   })
+  9 |   page.on('pageerror', error => events.push(pageerror:))
+
+   at adversarial-render.spec.ts:6
+
+  4 |   const events: string[] = []
+  5 |   page.on('dialog', async dialog => {
+> 6 |     events.push(dialog::)
+    |                       ^
+  7 |     await dialog.dismiss()
+  8 |   })
+  9 |   page.on('pageerror', error => events.push(pageerror:))
+
+Error: No tests found.
+Make sure that arguments are regular expressions matching test files.
+You may need to escape symbols like "$" or "*" and quote the arguments.
+

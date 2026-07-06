@@ -1,0 +1,58 @@
+DoneClaim {
+  fixedBlockers: [
+    {
+      blocker: "confirmRequestSchema accepted extra rows",
+      fix: "Changed confirmRequestSchema to strict Zod object so extra client fields are rejected.",
+      files: ["src/features/uploads/upload-schemas.ts"],
+      evidence: [".omo/evidence/task-4-red-strict-bank.txt", ".omo/evidence/task-4-strict-schema-probe.txt", ".omo/evidence/task-4-uploads-test.txt"]
+    },
+    {
+      blocker: "missing programming/remove-ai-slops code review artifact",
+      fix: "Added explicit code review covering programming, remove-ai-slops, overfit, LOC, and escape-hatch checks.",
+      files: [".omo/evidence/task-4-code-review.md"],
+      evidence: [".omo/evidence/task-4-code-review.md", ".omo/evidence/task-4-loc-review.txt", ".omo/evidence/task-4-escape-scan.txt"]
+    },
+    {
+      blocker: "missing manual QA matrix",
+      fix: "Added matrix with exact commands, expected and observed results, artifacts, and cleanup.",
+      files: [".omo/evidence/task-4-manual-qa-matrix.md"],
+      evidence: [".omo/evidence/task-4-manual-qa-matrix.md"]
+    },
+    {
+      blocker: "no bank_transaction preview/confirm/import/duplicate proof",
+      fix: "Added API coverage and live HTTP QA evidence for bank_transaction happy and duplicate paths.",
+      files: ["tests/api/uploads.test.ts", "tests/api/upload-test-helpers.ts"],
+      evidence: [
+        ".omo/evidence/task-4-uploads-test.txt",
+        ".omo/evidence/task-4-upload-bank-happy.txt",
+        ".omo/evidence/task-4-upload-bank-duplicate.txt",
+        ".omo/evidence/task-4-upload-bank-db-check.txt"
+      ]
+    }
+  ],
+  filesChanged: [
+    "src/features/uploads/upload-schemas.ts",
+    "tests/api/uploads.test.ts",
+    "tests/api/upload-test-helpers.ts",
+    ".omo/evidence/task-4-code-review.md",
+    ".omo/evidence/task-4-manual-qa-matrix.md",
+    ".omo/evidence/task-4-notepad.txt",
+    ".omo/evidence/task-4-doneclaim.txt"
+  ],
+  commandResults: [
+    { command: "npm.cmd run test -- tests/api/uploads.test.ts --run", result: "PASS, 8 tests", artifact: ".omo/evidence/task-4-uploads-test.txt" },
+    { command: "npm.cmd run typecheck", result: "PASS", artifact: ".omo/evidence/task-4-typecheck.txt" },
+    { command: "npm.cmd run lint", result: "PASS", artifact: ".omo/evidence/task-4-lint.txt" },
+    { command: "npx.cmd tsx scripts/qa/make-sample-workbooks.ts .omo/evidence", result: "PASS", artifact: ".omo/evidence/task-4-sample-workbooks.txt" },
+    { command: "live tax happy/duplicate QA", result: "PASS, duplicate insertedRows=0", artifact: ".omo/evidence/task-4-upload-happy.txt; .omo/evidence/task-4-upload-duplicate.txt" },
+    { command: "live bank happy/duplicate QA", result: "PASS, duplicate insertedRows=0; DB bankRows=2 bankBatches=2", artifact: ".omo/evidence/task-4-upload-bank-happy.txt; .omo/evidence/task-4-upload-bank-duplicate.txt; .omo/evidence/task-4-upload-bank-db-check.txt" }
+  ],
+  cleanup: {
+    result: "PASS",
+    artifact: ".omo/evidence/task-4-cleanup.txt",
+    observed: ["port3000Open=False", "previewDirExists=False", "qaOrganizationDeleted=true"]
+  },
+  risks: [
+    "tests/api/uploads.test.ts is 220 pure LOC, in warning band but below the 250 pure-LOC defect threshold; not split to preserve blocker-only scope."
+  ]
+}

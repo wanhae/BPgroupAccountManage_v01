@@ -1,0 +1,13 @@
+
+> bpgroup-account-manage@0.1.0 test
+> vitest --run tests/db/database-url.test.ts tests/api/uploads.test.ts tests/uploads/parsers.test.ts
+
+
+ RUN  v4.1.9 D:/vibecoding/BPgroupAccountManage_v01
+
+
+ Test Files  3 passed (3)
+      Tests  17 passed (17)
+   Start at  20:09:20
+   Duration  2.18s (transform 183ms, setup 0ms, import 1.08s, tests 597ms, environment 0ms)
+

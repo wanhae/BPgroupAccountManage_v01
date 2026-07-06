@@ -1,0 +1,35 @@
+﻿# Cleanup invocation:
+# - Stop listener on port 3138 and recorded cmd PID
+# - npx.cmd tsx scripts/qa/full-flow.ts cleanup
+# - npx.cmd tsx scripts/qa/seed-transactions-e2e.ts reset
+# - remove Playwright transient reports outside retained evidence
+# - verify port 3138 and preview dir
+## listeners before stop
+
+LocalAddress LocalPort OwningProcess
+------------ --------- -------------
+::                3138         24760
+
+
+
+stopped listener pid 24760
+stopped recorded server pid 11740
+## full-flow cleanup
+cleanup removed Task 8 full-flow fixtures and preview artifacts
+## e2e reset cleanup
+## remove transient playwright outputs
+no root test-results-audit
+no playwright-report
+## listeners after cleanup
+NO_LISTENER_ON_3138_AFTER_CLEANUP
+## preview dir after cleanup
+MISSING .data/upload-previews
+## db summary after cleanup
+Organizations:
+- 바이오로지스 consolidation=true active=true
+- 바이오피아 consolidation=true active=true
+Counts:
+- upload_batches=2
+- tax_invoices=1
+- bank_transactions=1
+- transaction_annotations=0

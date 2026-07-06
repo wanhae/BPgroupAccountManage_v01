@@ -4,7 +4,7 @@ status: plan-written
 intent: clear
 review_required: true
 pending-action: write .omo/plans/bp-excel-upload-annotations.md
-approach: Next.js App Router full-stack TypeScript app with SQLite/Prisma, SheetJS parsing, TanStack Table, CSS design tokens from DESIGN.md, and chart-ready React data boundaries.
+approach: Next.js App Router full-stack TypeScript app with SQLite/Prisma, ExcelJS `.xlsx` parsing, TanStack Table, CSS design tokens from DESIGN.md, and chart-ready React data boundaries.
 ---
 
 # Draft: bp-excel-upload-annotations
@@ -42,6 +42,7 @@ approach: Next.js App Router full-stack TypeScript app with SQLite/Prisma, Sheet
 - No production auth/roles now: resolved as a local-first implementation slice. PRD roles remain future work; this slice uses `local-editor` only for audit records.
 - No master data, classification, allocation, forecast, or matching now: resolved by staged implementation. These are explicitly deferred and must not enter this slice.
 - No real sample workbook requirement before implementation: generated fixture workbooks and declared header aliases are enough for the first parser contract. If real user workbooks are supplied later, mapping aliases can be expanded in a later slice or during implementation only if they do not change scope.
+- Legacy `.xls` support is deferred/unsupported in this slice because the security-approved parser path is ExcelJS-based `.xlsx` handling only. Do not restore `.xls` support with the vulnerable `xlsx`/SheetJS package.
 
 ## Findings (cited - path:lines)
 - prd.md:116-126 says MVP includes tax invoice upload, bank transaction upload, preview/deduplication, web tables, and annotation management.
@@ -71,7 +72,7 @@ approach: Next.js App Router full-stack TypeScript app with SQLite/Prisma, Sheet
 ## Decisions (with rationale)
 - Use Next.js App Router full-stack TypeScript as the foundation. It satisfies responsive web requirements now and keeps future visual dashboards natural because chart components can live as isolated client components fed by server queries.
 - Use SQLite with Prisma for the first local database. It keeps the project easy to run while preserving a typed schema/migration path that can later move to Postgres if deployment requires it.
-- Use SheetJS/xlsx for Excel parsing. It supports workbook/sheet processing in Node and can parse both the all-sheets tax invoice case and the named bank sheet case.
+- Use ExcelJS for `.xlsx` Excel parsing. It supports workbook/sheet processing in Node for the all-sheets tax invoice case and the named bank sheet case without restoring the vulnerable `xlsx`/SheetJS package.
 - Use TanStack Table as a headless table engine. It gives sorting/filtering/pagination/selection/editing behavior while allowing the UI to follow DESIGN.md instead of inheriting a third-party visual system.
 - Use CSS custom properties and CSS Modules for the first design layer. Every color, radius, font, and spacing token must trace to DESIGN.md.
 - Defer any chart package until the first dashboard task. This keeps the first slice small while keeping the architecture chart-ready.
@@ -83,7 +84,7 @@ approach: Next.js App Router full-stack TypeScript app with SQLite/Prisma, Sheet
 - Create a root Next.js App Router TypeScript app in this repo.
 - Add Prisma/SQLite schema, migrations, generated client, and seed data for 바이오피아 and 바이오로지스.
 - Add tax invoice and bank transaction raw tables, upload batches, transaction annotations, and annotation audit logs.
-- Add Excel parsing and validation for tax invoices and bank transactions based on PRD fields.
+- Add `.xlsx` Excel parsing and validation for tax invoices and bank transactions based on PRD fields.
 - Add row_hash duplicate detection for both source types.
 - Add Upload Center UI with preview counts, row preview, confirm import, and upload history.
 - Add tax invoice and bank transaction table UI with raw read-only fields.

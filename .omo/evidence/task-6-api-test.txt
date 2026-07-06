@@ -1,0 +1,15 @@
+COMMAND: npm.cmd run test -- tests/api/transactions.test.ts --run 
+
+> bpgroup-account-manage@0.1.0 test
+> vitest tests/api/transactions.test.ts --run
+
+
+ RUN  v4.1.9 D:/vibecoding/BPgroupAccountManage_v01
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  17:25:53
+   Duration  933ms (transform 184ms, setup 0ms, import 464ms, tests 291ms, environment 0ms)
+
+EXIT_CODE: 0 
