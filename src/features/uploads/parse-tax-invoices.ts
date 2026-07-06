@@ -43,14 +43,16 @@ export type ParsedTaxInvoiceRow = ParsedWorkbookRowBase & {
 const TAX_HEADER_SPECS: readonly HeaderSpec<TaxField>[] = [
   { field: "write_date", aliases: ["작성일자", "write_date"] },
   { field: "issue_date", aliases: ["발급일자", "issue_date"] },
-  { field: "invoice_direction", aliases: ["매출/매입 유형", "매출매입", "invoice_direction"] },
-  { field: "counterparty_name", aliases: ["거래처명", "counterparty_name"] },
-  { field: "business_number", aliases: ["거래처 사업자번호", "사업자번호", "business_number"] },
+  { field: "invoice_direction", aliases: ["매출/매입 유형", "매출 매입 유형", "매출매입", "invoice_direction"] },
+  { field: "counterparty_name", aliases: ["거래처명", "거래처 상호", "counterparty_name"] },
+  { field: "business_number", aliases: ["거래처 사업자번호", "거래처 사업자등록번호", "사업자번호", "business_number"] },
   { field: "item_name", aliases: ["대표 품목", "품목명", "item_name"] },
   { field: "supply_amount", aliases: ["공급가액", "supply_amount"] },
   { field: "vat_amount", aliases: ["세액", "vat_amount"] },
   { field: "total_amount", aliases: ["합계금액", "total_amount"] }
 ]
+
+const TAX_INTEGRATED_SHEET_NAME = "전체"
 
 export async function parseTaxInvoicesWorkbook(
   workbookBuffer: Buffer,
@@ -60,8 +62,10 @@ export async function parseTaxInvoicesWorkbook(
   const workbook = await readWorkbook(workbookBuffer)
   const rows: ParsedTaxInvoiceRow[] = []
   const errors: RowValidationError[] = []
+  const integratedSheet = workbook.getWorksheet(TAX_INTEGRATED_SHEET_NAME)
+  const sheets = integratedSheet === undefined ? workbook.worksheets : [integratedSheet]
 
-  for (const sheet of workbook.worksheets) {
+  for (const sheet of sheets) {
     const sheetName = sheet.name
     const sheetRows = rowsFromSheet(sheet)
     const header = sheetRows[0]

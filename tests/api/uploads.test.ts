@@ -176,6 +176,29 @@ describe("upload preview and confirm APIs", () => {
     await expect(prisma.taxInvoice.count({ where: { organizationId } })).resolves.toBe(1)
   })
 
+  it("counts duplicate rows inside one preview and imports only the first occurrence", async () => {
+    // Given: a workbook containing the same normalized tax invoice row twice.
+    const organizationId = await createOrganization()
+    const workbook = await taxWorkbook([
+      ["2026-03-21", "2026-03-22", "sales", "Echo Co", "1010101010", "Service E", 5000, 500, 5500],
+      ["2026-03-21", "2026-03-22", "sales", "Echo Co", "1010101010", "Service E", 5000, 500, 5500]
+    ])
+
+    // When: the workbook is previewed and confirmed.
+    const preview = await readJson<PreviewResponse>(
+      await makePreviewRequest({ organizationId, sourceType: "tax_invoice", fileName: "internal-duplicates.xlsx", workbook })
+    )
+    const confirm = await confirmPreview(preview.previewId)
+    const confirmBody = await readJson<ConfirmResponse>(confirm)
+
+    // Then: only the first occurrence is inserted and the second is counted as duplicate.
+    expect(preview.counts).toEqual({ totalRows: 2, newRows: 1, duplicateRows: 1, errorRows: 0 })
+    expect(preview.rows.map((row) => row.status)).toEqual(["new", "duplicate"])
+    expect(confirm.status).toBe(200)
+    expect(confirmBody.counts).toEqual({ totalRows: 2, insertedRows: 1, duplicateRows: 1, errorRows: 0 })
+    await expect(prisma.taxInvoice.count({ where: { organizationId } })).resolves.toBe(1)
+  })
+
   it("previews, confirms, and duplicate-protects bank transaction uploads", async () => {
     // Given: a bank transaction workbook with one deposit and one withdrawal row.
     const organizationId = await createOrganization()

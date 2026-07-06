@@ -2,7 +2,7 @@
 
 import { AlertCircle, CheckCircle2, History, Loader2, RefreshCw, UploadCloud } from "lucide-react"
 import type { ChangeEvent, FormEvent } from "react"
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 import {
   confirmPreview,
@@ -31,6 +31,7 @@ const sourceLabels = {
 
 export function UploadCenter({ organizations }: UploadCenterProps) {
   const firstOrganization = organizations[0]?.id ?? ""
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const [organizationId, setOrganizationId] = useState(firstOrganization)
   const [sourceType, setSourceType] = useState<UploadSourceType>("tax_invoice")
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
@@ -43,9 +44,33 @@ export function UploadCenter({ organizations }: UploadCenterProps) {
   const canPreview = organizationId.length > 0 && selectedFile !== null && status === "idle"
   const canConfirm = preview !== null && preview.counts.newRows > 0 && preview.counts.errorRows === 0 && status === "idle"
 
+  const updateSelectedFile = useCallback((input: HTMLInputElement): void => {
+    setSelectedFile(input.files?.item(0) ?? null)
+    clearPreviewState()
+  }, [])
+
   useEffect(() => {
     void refreshBatchHistory()
   }, [])
+
+  useEffect(() => {
+    const fileInput = fileInputRef.current
+    if (fileInput === null) {
+      return
+    }
+    const selectedFileInput = fileInput
+
+    function handleNativeFileInput(): void {
+      updateSelectedFile(selectedFileInput)
+    }
+
+    selectedFileInput.addEventListener("input", handleNativeFileInput)
+    selectedFileInput.addEventListener("change", handleNativeFileInput)
+    return () => {
+      selectedFileInput.removeEventListener("input", handleNativeFileInput)
+      selectedFileInput.removeEventListener("change", handleNativeFileInput)
+    }
+  }, [updateSelectedFile])
 
   async function refreshBatchHistory(): Promise<void> {
     try {
@@ -64,8 +89,11 @@ export function UploadCenter({ organizations }: UploadCenterProps) {
   }
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>): void {
-    setSelectedFile(event.currentTarget.files?.item(0) ?? null)
-    clearPreviewState()
+    updateSelectedFile(event.currentTarget)
+  }
+
+  function handleFileInput(event: FormEvent<HTMLInputElement>): void {
+    updateSelectedFile(event.currentTarget)
   }
 
   async function handlePreview(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -149,7 +177,14 @@ export function UploadCenter({ organizations }: UploadCenterProps) {
 
           <label className={styles["field"]}>
             <span>Excel workbook</span>
-            <input accept=".xlsx" className={styles["fileInput"]} onChange={handleFileChange} type="file" />
+            <input
+              accept=".xlsx"
+              className={styles["fileInput"]}
+              onChange={handleFileChange}
+              onInput={handleFileInput}
+              ref={fileInputRef}
+              type="file"
+            />
           </label>
 
           <div className={styles["actions"]}>

@@ -41,7 +41,7 @@ export function PreviewTable(props: Readonly<{ sourceType: PreviewSourceType; ro
         </thead>
         <tbody>
           {props.rows.map((row) => (
-            <tr key={row.rowHash}>
+            <tr key={`${row.sheetName}-${row.rowNumber}-${row.rowHash}`}>
               {columns.map((column) => (
                 <td key={column.key}>{previewCellValue(row, column.key)}</td>
               ))}

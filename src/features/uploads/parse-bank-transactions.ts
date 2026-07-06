@@ -114,8 +114,8 @@ function parseBankTransactionRow(input: ParseBankRowInput): ParsedBankRowResult 
   const depositAmount = normalizeBankMoney(input, "deposit_amount", errors)
   const withdrawalAmount = normalizeBankMoney(input, "withdrawal_amount", errors)
   const balanceAfter = normalizeBalanceAfter(input, errors)
-  const summary = normalizeRequiredText(cellInput(input, "summary"), errors)
   const transactionType = normalizeOptionalText(valueFor(input, "transaction_type"))
+  const summary = normalizeBankSummary(input, transactionType, errors)
 
   if (
     transactionAt === undefined ||
@@ -178,6 +178,21 @@ function normalizeBalanceAfter(input: ParseBankRowInput, errors: RowValidationEr
     return null
   }
   return normalizeMoney(cellInput(input, "balance_after"), errors)
+}
+
+function normalizeBankSummary(
+  input: ParseBankRowInput,
+  transactionType: string | null,
+  errors: RowValidationError[]
+): string | undefined {
+  const summary = normalizeOptionalText(valueFor(input, "summary"))
+  if (summary !== null) {
+    return summary
+  }
+  if (transactionType !== null) {
+    return transactionType
+  }
+  return normalizeRequiredText(cellInput(input, "summary"), errors)
 }
 
 function subtractMoney(left: string, right: string): string {

@@ -31,7 +31,7 @@ export async function createUploadPreview(input: PreviewUploadInput): Promise<Up
 async function createTaxPreview(input: PreviewUploadInput): Promise<UploadPreviewArtifact> {
   const result = await parseTaxInvoicesWorkbook(input.fileBuffer, { organizationId: input.organizationId })
   const duplicateHashes = await existingRowHashes(input.organizationId, input.sourceType, result.rows.map((row) => row.rowHash))
-  const rows: TaxPreviewRow[] = result.rows.map((row) => ({ ...row, status: rowStatus(duplicateHashes.has(row.rowHash)) }))
+  const rows: TaxPreviewRow[] = rowsWithStatus(result.rows, duplicateHashes)
   const artifact: UploadPreviewArtifact = {
     ...artifactBase(input, countPreviewRows(rows, result.errors)),
     sourceType: "tax_invoice",
@@ -45,7 +45,7 @@ async function createTaxPreview(input: PreviewUploadInput): Promise<UploadPrevie
 async function createBankPreview(input: PreviewUploadInput): Promise<UploadPreviewArtifact> {
   const result = await parseBankTransactionsWorkbook(input.fileBuffer, { organizationId: input.organizationId })
   const duplicateHashes = await existingRowHashes(input.organizationId, input.sourceType, result.rows.map((row) => row.rowHash))
-  const rows: BankPreviewRow[] = result.rows.map((row) => ({ ...row, status: rowStatus(duplicateHashes.has(row.rowHash)) }))
+  const rows: BankPreviewRow[] = rowsWithStatus(result.rows, duplicateHashes)
   const artifact: UploadPreviewArtifact = {
     ...artifactBase(input, countPreviewRows(rows, result.errors)),
     sourceType: "bank_transaction",
@@ -58,6 +58,18 @@ async function createBankPreview(input: PreviewUploadInput): Promise<UploadPrevi
 
 function rowStatus(duplicate: boolean): "new" | "duplicate" {
   return duplicate ? "duplicate" : "new"
+}
+
+function rowsWithStatus<Row extends { readonly rowHash: string }>(
+  rows: readonly Row[],
+  duplicateHashes: ReadonlySet<string>
+): (Row & { readonly status: "new" | "duplicate" })[] {
+  const seenHashes = new Set<string>()
+  return rows.map((row) => {
+    const duplicate = duplicateHashes.has(row.rowHash) || seenHashes.has(row.rowHash)
+    seenHashes.add(row.rowHash)
+    return { ...row, status: rowStatus(duplicate) }
+  })
 }
 
 function artifactBase(input: PreviewUploadInput, counts: UploadCounts): Omit<UploadPreviewArtifact, "sourceType" | "rows" | "rowErrors"> {

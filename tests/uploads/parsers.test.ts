@@ -138,6 +138,60 @@ describe("Excel upload parsers", () => {
     expect(first.rowHash).toBe(third.rowHash)
   })
 
+  it("uses the integrated tax sheet when a real download includes sales, purchase, and metadata sheets", async () => {
+    // Given: a real tax download shape with a canonical all-rows sheet plus derived and metadata sheets.
+    const workbook = await workbookBuffer([
+      {
+        name: "전체",
+        rows: [
+          [
+            "발급일자",
+            "작성일자",
+            "매출 매입 유형",
+            "과세 유형",
+            "거래처 상호",
+            "거래처 사업자등록번호",
+            "대표 품목",
+            "공급가액",
+            "세액",
+            "합계금액"
+          ],
+          ["2026-06-29", "2026-06-29", "매출", "일반", "Alpha Co", "123-45-67890", "Service A", 1000, 100, 1100]
+        ]
+      },
+      {
+        name: "매출",
+        rows: [
+          TAX_KOREAN_HEADERS,
+          ["2026-06-29", "2026-06-29", "매출", "Alpha Co", "123-45-67890", "Service A", 1000, 100, 1100]
+        ]
+      },
+      {
+        name: "메타정보",
+        rows: [
+          ["세금계산서"],
+          ["메타 정보"],
+          [],
+          ["워크스페이스", "바이오피아"]
+        ]
+      }
+    ])
+
+    // When: the workbook is parsed for one organization.
+    const result = await parseTaxInvoicesWorkbook(workbook, { organizationId: ORGANIZATION_ID })
+
+    // Then: only the integrated sheet is imported and metadata sheets are ignored.
+    expect(result.errors).toEqual([])
+    expect(result.rows).toHaveLength(1)
+    expect(result.rows[0]).toMatchObject({
+      sheetName: "전체",
+      invoiceDirection: "sales",
+      counterpartyNameRaw: "Alpha Co",
+      counterpartyBusinessNumber: "1234567890",
+      itemName: "Service A"
+    })
+  })
+
   it("parses bank transactions only from the integrated sheet and normalizes signed amount hashes", async () => {
     // Given: a bank workbook with a decoy sheet and the required integrated transaction sheet.
     const workbook = await workbookBuffer([
@@ -182,6 +236,30 @@ describe("Excel upload parsers", () => {
     })
     expect(withdrawal.signedAmount).toBe("-2000")
     expect(deposit.rowHash).toMatch(/^[a-f0-9]{64}$/)
+  })
+
+  it("uses transaction type as the bank summary when a real bank row has an empty summary", async () => {
+    // Given: a bank workbook row with an empty summary but a populated transaction type.
+    const workbook = await workbookBuffer([
+      {
+        name: INTEGRATED_BANK_SHEET_NAME,
+        rows: [
+          BANK_KOREAN_HEADERS,
+          ["2026-06-20 02:59", "KEB하나", "145-910026-22404", "Main", "124", "", "499043", "", "예금이자"]
+        ]
+      }
+    ])
+
+    // When: the workbook is parsed for one organization.
+    const result = await parseBankTransactionsWorkbook(workbook, { organizationId: ORGANIZATION_ID })
+
+    // Then: the row remains valid and summary falls back to transaction type.
+    expect(result.errors).toEqual([])
+    expect(result.rows).toHaveLength(1)
+    expect(result.rows[0]).toMatchObject({
+      summary: "예금이자",
+      transactionType: "예금이자"
+    })
   })
 
   it("keeps bank row hashes stable for equivalent normalized duplicate fields", async () => {
